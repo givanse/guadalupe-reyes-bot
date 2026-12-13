@@ -1,6 +1,7 @@
 services:
   bot:
     build: .
+    image: ghcr.io/givanse/guadalupe-reyes-bot:latest
     env_file: .env
     environment:
       DATA_DIR: /data

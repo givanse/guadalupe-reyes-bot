@@ -63,3 +63,63 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      packages: read
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      INSTANCE: guadalupe-reyes-bot
+      ZONE: us-central1-a
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Copy deploy files
+        run: |
+          set -euo pipefail
+          gcloud compute ssh "$INSTANCE" \
+            --tunnel-through-iap \
+            --quiet \
+            --zone "$ZONE" \
+            --project "$GCP_PROJECT_ID" \
+            --command "mkdir -p /tmp/deploy"
+          gcloud compute scp \
+            --tunnel-through-iap \
+            --quiet \
+            --zone "$ZONE" \
+            --project "$GCP_PROJECT_ID" \
+            docker-compose.yml \
+            scripts/backup.sh \
+            scripts/deploy-remote.sh \
+            "${INSTANCE}:/tmp/deploy/"
+
+      - name: Start the new image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | gcloud compute ssh "$INSTANCE" \
+            --tunnel-through-iap \
+            --quiet \
+            --zone "$ZONE" \
+            --project "$GCP_PROJECT_ID" \
+            --command "sudo bash /tmp/deploy/deploy-remote.sh \"$GITHUB_ACTOR\""
