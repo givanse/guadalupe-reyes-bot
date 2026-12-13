@@ -103,25 +103,23 @@ The bot makes outbound connections only. Allow SSH, and leave every other inboun
 
 Run one copy of a WhatsApp session. A second VM, a second container, or a laptop process using the same `auth.sqlite` makes WhatsApp replace the session. The bot then stops and asks you to shut the other process down.
 
-1. Create the VM with the settings above.
-2. Install Docker Engine and the Compose plugin. On Debian:
+1. Create the VM with `scripts/host-setup.sh` as its startup script. The script installs Docker Engine and the Compose plugin from Docker's apt repository for Debian 12, installs `sqlite3` and `git`, adds 1 GB of swap, and creates `/opt/guadalupe-reyes-bot/data` owned by uid 1000. It marks itself done with `/var/lib/bot-host-ready`, so a reboot does not repeat it.
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y docker.io docker-compose-plugin sqlite3
-sudo usermod -aG docker "$USER"
+gcloud compute instances create guadalupe-reyes-bot \
+  --zone=us-central1-a --machine-type=e2-micro \
+  --provisioning-model=STANDARD \
+  --image-family=debian-12 --image-project=debian-cloud \
+  --boot-disk-size=10GB --boot-disk-type=pd-standard \
+  --scopes=https://www.googleapis.com/auth/devstorage.read_write,https://www.googleapis.com/auth/logging.write \
+  --metadata-from-file=startup-script=scripts/host-setup.sh
 ```
 
-Log out and back in so the docker group applies.
-
-3. Add 1 GB of swap:
+2. Wait a few minutes for the script to finish. Check with `ls /var/lib/bot-host-ready` after you connect over SSH.
+3. Add your user to the docker group, then log out and back in:
 
 ```bash
-sudo fallocate -l 1G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+sudo usermod -aG docker "$USER"
 ```
 
 4. Clone this repo on the VM. In `docker-compose.yml`, replace `build: .` with the image pushed by `.github/workflows/build.yml`:
