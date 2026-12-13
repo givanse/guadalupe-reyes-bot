@@ -51,7 +51,6 @@ export type CommandOf<K extends CommandKind> = {
 export type Command = { [K in CommandKind]: CommandOf<K> }[CommandKind];
 
 export enum CommandParseError {
-  UnknownCommand = 'unknown_command',
   MissingArguments = 'missing_arguments',
   InvalidDate = 'invalid_date',
   InvalidTimeZone = 'invalid_time_zone',
@@ -68,11 +67,7 @@ export type CommandParseResult =
   | { kind: CommandParseResultKind.Parsed; command: Command }
   | {
       kind: CommandParseResultKind.Invalid;
-      error: CommandParseError.UnknownCommand;
-    }
-  | {
-      kind: CommandParseResultKind.Invalid;
-      error: Exclude<CommandParseError, CommandParseError.UnknownCommand>;
+      error: CommandParseError;
       commandKind: CommandKind;
     };
 

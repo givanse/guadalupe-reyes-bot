@@ -13,12 +13,12 @@ import {
 import type { Logger } from '../../src/logger.js';
 import {
   ADMIN_ONLY,
-  UNKNOWN_COMMAND,
   futureDate,
   memberNotFound,
   nothingToRemove,
   submissionAdded,
   submissionAlreadyExists,
+  submissionRecorded,
   submissionRemoved,
 } from '../../src/messages/es.js';
 import type {
@@ -230,12 +230,15 @@ describe('message handler', () => {
     expect(lastReply()).toContain('Ana');
   });
 
-  it('replies with a hint to an unknown command and does not count it', async () => {
-    await handle(message({ text: '!hola' }));
+  it.each(['!!! qué bien', '!vamos que se puede'])(
+    'counts "%s" as a submission with the normal reply',
+    async (text) => {
+      await handle(message({ text }));
 
-    expect(sender.texts()).toEqual([UNKNOWN_COMMAND]);
-    expect(submittedDates(ANA)).toEqual([]);
-  });
+      expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+      expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+    },
+  );
 
   it('replies with the usage line to an invalid command', async () => {
     await handle(message({ text: '!zona Mars/Olympus' }));

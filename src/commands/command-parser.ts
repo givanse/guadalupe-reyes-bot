@@ -24,10 +24,7 @@ const KINDS_BY_NAME = new Map<string, CommandKind>(
 
 type ArgumentsResult =
   | { ok: true; command: Command }
-  | {
-      ok: false;
-      error: Exclude<CommandParseError, CommandParseError.UnknownCommand>;
-    };
+  | { ok: false; error: CommandParseError };
 
 function parseCommandDate(token: string): CommandDate | null {
   const word = token.toLowerCase();
@@ -119,10 +116,7 @@ export function parseCommand(text: string): CommandParseResult {
     });
   const kind = KINDS_BY_NAME.get(name.toLowerCase());
   if (kind === undefined) {
-    return {
-      kind: CommandParseResultKind.Invalid,
-      error: CommandParseError.UnknownCommand,
-    };
+    return { kind: CommandParseResultKind.NotACommand };
   }
   const result = parseArguments(kind, args);
   if (!result.ok) {

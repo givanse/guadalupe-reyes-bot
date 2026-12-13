@@ -61,9 +61,6 @@ const ADMIN_COMMANDS = [
   CommandKind.RemoveSubmission,
 ] as const;
 
-export const UNKNOWN_COMMAND =
-  'No conozco ese comando. Escribe !ayuda para ver la lista.';
-
 export const ADMIN_ONLY = 'Ese comando es solo para administradores.';
 
 export const NO_MEMBERS_YET = 'Todavía no hay nadie registrado.';
@@ -91,9 +88,7 @@ export function usage(kind: CommandKind): string {
   return `Uso: ${COMMAND_SYNTAX[kind]}`;
 }
 
-function parseErrorReason(
-  error: Exclude<CommandParseError, CommandParseError.UnknownCommand>,
-): string {
+function parseErrorReason(error: CommandParseError): string {
   switch (error) {
     case CommandParseError.MissingArguments: {
       return 'Faltan datos.';
@@ -112,7 +107,7 @@ function parseErrorReason(
 }
 
 export function invalidCommand(
-  error: Exclude<CommandParseError, CommandParseError.UnknownCommand>,
+  error: CommandParseError,
   kind: CommandKind,
 ): string {
   return `${parseErrorReason(error)}\n${usage(kind)}`;

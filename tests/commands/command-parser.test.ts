@@ -130,17 +130,17 @@ describe('parseCommand', () => {
     });
   });
 
-  it.each(['!hola', '!', '!   '])(
-    'reports an unknown command for "%s"',
-    (text) => {
-      expect(parseCommand(text)).toEqual({
-        kind: CommandParseResultKind.Invalid,
-        error: CommandParseError.UnknownCommand,
-      });
-    },
-  );
-
-  it.each(['listo, 30 minutos de bici', '¡Listo!', 'hoy corrí 5k !yo', ''])(
+  it.each([
+    'listo, 30 minutos de bici',
+    '¡Listo!',
+    'hoy corrí 5k !yo',
+    '',
+    '!hola',
+    '!',
+    '!   ',
+    '!!! qué bien',
+    '!vamos que se puede',
+  ])(
     'treats "%s" as not a command',
     (text) => {
       expect(parseCommand(text)).toEqual({

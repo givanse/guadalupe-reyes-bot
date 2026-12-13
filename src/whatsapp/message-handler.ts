@@ -6,15 +6,8 @@ import type { Repositories } from '../db/create-repositories.js';
 import { toLocalDate } from '../domain/day-boundary.js';
 import { computeStreaks } from '../domain/streaks.js';
 import type { Logger } from '../logger.js';
-import {
-  invalidCommand,
-  submissionRecorded,
-  UNKNOWN_COMMAND,
-} from '../messages/es.js';
-import {
-  CommandParseError,
-  CommandParseResultKind,
-} from '../types/command-types.js';
+import { invalidCommand, submissionRecorded } from '../messages/es.js';
+import { CommandParseResultKind } from '../types/command-types.js';
 import type { CommandParseResult } from '../types/command-types.js';
 import type { GroupId } from '../types/identifiers.js';
 import type { Member } from '../types/member-types.js';
@@ -68,9 +61,6 @@ export function createMessageHandler(
         now: clock.now(),
         repositories,
       });
-    }
-    if (result.error === CommandParseError.UnknownCommand) {
-      return UNKNOWN_COMMAND;
     }
     return invalidCommand(result.error, result.commandKind);
   }
