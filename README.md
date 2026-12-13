@@ -74,7 +74,7 @@ npm run lint
 3. Scan the QR code the process prints. In WhatsApp, open Linked devices and link a device. Use a spare number. See Ban risk.
 4. Post once in the real group.
 5. Read the log. The first message from each group that is not `GROUP_ID` is logged once, with the field `groupId`, and the message `ignoring message from a group that is not GROUP_ID`.
-6. Copy that `groupId` into `GROUP_ID` and restart.
+6. Copy that `groupId` into `GROUP_ID`, then recreate the container with `docker compose up -d`. `docker compose restart` does not re-read `.env`.
 7. In the group, send `!id` from each admin account. Put those ids in `ADMIN_IDS`.
 8. WhatsApp may show `@lid` ids. `!id` prints the id the bot stored. The bot prefers a phone JID when WhatsApp sends both a lid and a phone JID. If `!id` shows a lid, a bare phone number in `ADMIN_IDS` will not match that person.
 
@@ -190,7 +190,7 @@ Use a spare number that you can lose. Link it by scanning the QR from the logs.
 2. Send `!ayuda`. The reply lists the commands.
 3. Send `!yo`. The reply includes your streak.
 4. Restart the container with `docker compose restart`. It reconnects without a new QR code.
-5. Set `SUMMARY_CRON` to the next minute in the summary time zone, restart, and confirm the summary arrives in the group. Put the cron back to `0 21 * * *` when you are done.
+5. Set `SUMMARY_CRON` to the next minute in the summary time zone, run `docker compose up -d`, and confirm the summary arrives in the group. Put the cron back to `0 21 * * *` when you are done.
 
 ## Ban risk
 
