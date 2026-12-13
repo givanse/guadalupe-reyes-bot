@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import {
+  parseLocalDate,
+  parseTimeZoneId,
+} from '../../src/domain/identifiers.js';
+import {
+  days,
+  invalidCommand,
+  plural,
+  submissionRecorded,
+  timeZoneChanged,
+} from '../../src/messages/es.js';
+import {
+  CommandKind,
+  CommandParseError,
+} from '../../src/types/command-types.js';
+
+describe('es messages', () => {
+  it('pluralizes days', () => {
+    expect(days(0)).toBe('0 días');
+    expect(days(1)).toBe('1 día');
+    expect(days(3)).toBe('3 días');
+  });
+
+  it('pluralizes arbitrary nouns', () => {
+    expect(plural(1, 'registro', 'registros')).toBe('1 registro');
+    expect(plural(12, 'registro', 'registros')).toBe('12 registros');
+  });
+
+  it('interpolates the name and streak in the check-in reply', () => {
+    const one = submissionRecorded('Tía Lupe', 1);
+    const many = submissionRecorded('Tía Lupe', 5);
+
+    expect(one).toContain('Tía Lupe');
+    expect(one).toContain('1 día');
+    expect(one).not.toContain('1 días');
+    expect(many).toContain('5 días');
+    expect(one.startsWith('¡')).toBe(true);
+  });
+
+  it('interpolates zone and date in the time zone confirmation', () => {
+    const zone = parseTimeZoneId('Europe/Madrid');
+    const date = parseLocalDate('2026-12-13');
+    if (zone === null || date === null) {
+      throw new Error('bad fixture');
+    }
+
+    const text = timeZoneChanged('Ana', zone, date);
+
+    expect(text).toContain('Ana');
+    expect(text).toContain('Europe/Madrid');
+    expect(text).toContain('2026-12-13');
+  });
+
+  it('includes the usage line of the intended command when invalid', () => {
+    const text = invalidCommand(
+      CommandParseError.InvalidDate,
+      CommandKind.Excuse,
+    );
+
+    expect(text).toContain('!excusar <miembro>');
+    expect(text).toContain('hoy');
+  });
+});

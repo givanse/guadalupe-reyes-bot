@@ -1,0 +1,39 @@
+import { ADMIN_ONLY } from '../messages/es.js';
+import { CommandKind } from '../types/command-types.js';
+import type {
+  CommandContext,
+  CommandOf,
+  CommandRegistry,
+} from '../types/command-types.js';
+import { addSubmissionCommand } from './handlers/admin/add-submission.js';
+import { excuseCommand } from './handlers/admin/excuse.js';
+import { removeSubmissionCommand } from './handlers/admin/remove-submission.js';
+import { helpCommand } from './handlers/help.js';
+import { identityCommand } from './handlers/identity.js';
+import { meCommand } from './handlers/me.js';
+import { rankingCommand } from './handlers/ranking.js';
+import { statsCommand } from './handlers/stats.js';
+import { timeZoneCommand } from './handlers/timezone.js';
+
+export const commandRegistry: CommandRegistry = {
+  [CommandKind.Me]: meCommand,
+  [CommandKind.Stats]: statsCommand,
+  [CommandKind.Ranking]: rankingCommand,
+  [CommandKind.TimeZone]: timeZoneCommand,
+  [CommandKind.Help]: helpCommand,
+  [CommandKind.Identity]: identityCommand,
+  [CommandKind.Excuse]: excuseCommand,
+  [CommandKind.AddSubmission]: addSubmissionCommand,
+  [CommandKind.RemoveSubmission]: removeSubmissionCommand,
+};
+
+export function runCommand<K extends CommandKind>(
+  command: CommandOf<K>,
+  context: CommandContext,
+): string {
+  const definition = commandRegistry[command.kind];
+  if (definition.adminOnly && !context.isAdmin) {
+    return ADMIN_ONLY;
+  }
+  return definition.handle(command, context);
+}
