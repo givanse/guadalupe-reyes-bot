@@ -1,0 +1,337 @@
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import {
+  DisconnectReason,
+  makeWASocket,
+  useSqliteAuthState,
+} from '@whiskeysockets/baileys';
+import type {
+  BaileysEventMap,
+  WAMessage,
+  WASocket,
+} from '@whiskeysockets/baileys';
+import qrcode from 'qrcode-terminal';
+import type { Logger } from '../logger.js';
+import type { GroupId } from '../types/identifiers.js';
+import type {
+  IncomingMessage,
+  IncomingMessageHandler,
+  WhatsAppTransport,
+} from '../types/whatsapp-types.js';
+import { mapBaileysMessage } from './baileys-message-mapper.js';
+
+export interface BaileysTransportOptions {
+  authDir: string;
+  logger: Logger;
+}
+
+export enum DisconnectAction {
+  Reconnect = 'reconnect',
+  LoggedOut = 'logged_out',
+  Replaced = 'replaced',
+}
+
+const BASE_RECONNECT_DELAY_MS = 1_000;
+const MAX_RECONNECT_DELAY_MS = 60_000;
+const SEND_OPEN_TIMEOUT_MS = 30_000;
+
+export function reconnectDelayMs(attempt: number): number {
+  const exponent = Math.max(0, attempt - 1);
+  return Math.min(
+    BASE_RECONNECT_DELAY_MS * 2 ** exponent,
+    MAX_RECONNECT_DELAY_MS,
+  );
+}
+
+export function disconnectStatusCode(error: unknown): number | undefined {
+  if (typeof error !== 'object' || error === null || !('output' in error)) {
+    return undefined;
+  }
+  const output: unknown = error.output;
+  if (
+    typeof output !== 'object' ||
+    output === null ||
+    !('statusCode' in output) ||
+    typeof output.statusCode !== 'number'
+  ) {
+    return undefined;
+  }
+  return output.statusCode;
+}
+
+export function classifyDisconnect(
+  statusCode: number | undefined,
+): DisconnectAction {
+  if (statusCode === DisconnectReason.loggedOut) {
+    return DisconnectAction.LoggedOut;
+  }
+  if (statusCode === DisconnectReason.connectionReplaced) {
+    return DisconnectAction.Replaced;
+  }
+  return DisconnectAction.Reconnect;
+}
+
+interface OpenSignal {
+  promise: Promise<void>;
+  resolve: () => void;
+  reject: (error: Error) => void;
+  settled: boolean;
+}
+
+function createOpenSignal(): OpenSignal {
+  let resolve: () => void = () => {
+    return undefined;
+  };
+  let reject: (error: Error) => void = () => {
+    return undefined;
+  };
+  const promise = new Promise<void>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  promise.catch(() => {
+    return undefined;
+  });
+  const signal: OpenSignal = {
+    promise,
+    resolve: () => {
+      signal.settled = true;
+      resolve();
+    },
+    reject: (error) => {
+      signal.settled = true;
+      reject(error);
+    },
+    settled: false,
+  };
+  return signal;
+}
+
+type AuthStore = Awaited<ReturnType<typeof useSqliteAuthState>>;
+
+export class BaileysTransport implements WhatsAppTransport {
+  private readonly authDir: string;
+  private readonly logger: Logger;
+  private auth: AuthStore | null = null;
+  private socket: WASocket | null = null;
+  private onMessage: IncomingMessageHandler | null = null;
+  private open: OpenSignal = createOpenSignal();
+  private reconnectTimer: NodeJS.Timeout | null = null;
+  private attempt = 0;
+  private stopped = false;
+  private deliveries: Promise<void> = Promise.resolve();
+
+  constructor(options: BaileysTransportOptions) {
+    this.authDir = options.authDir;
+    this.logger = options.logger;
+  }
+
+  async start(onMessage: IncomingMessageHandler): Promise<void> {
+    if (this.onMessage !== null) {
+      throw new Error('BaileysTransport.start called twice');
+    }
+    this.onMessage = onMessage;
+    await mkdir(this.authDir, { recursive: true });
+    this.auth = await useSqliteAuthState({
+      dbPath: join(this.authDir, 'auth.sqlite'),
+    });
+    this.connect(this.auth);
+    await this.open.promise;
+  }
+
+  async sendText(groupId: GroupId, text: string): Promise<void> {
+    await this.waitForOpen(SEND_OPEN_TIMEOUT_MS);
+    const socket = this.socket;
+    if (socket === null) {
+      throw new Error('WhatsApp socket is not available');
+    }
+    await socket.sendMessage(groupId, { text });
+  }
+
+  async stop(): Promise<void> {
+    this.stopped = true;
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (!this.open.settled) {
+      this.open.reject(new Error('BaileysTransport stopped'));
+    }
+    const socket = this.socket;
+    this.socket = null;
+    if (socket !== null) {
+      await socket.end(undefined);
+    }
+    await this.deliveries;
+    this.auth?.close();
+    this.auth = null;
+  }
+
+  private connect(auth: AuthStore): void {
+    const socket = makeWASocket({
+      auth: auth.state,
+      logger: this.logger.child(
+        { module: 'baileys' },
+        {
+          level: this.logger.isLevelEnabled('warn')
+            ? 'warn'
+            : this.logger.level,
+        },
+      ),
+      syncFullHistory: false,
+      shouldSyncHistoryMessage: () => {
+        return false;
+      },
+      markOnlineOnConnect: false,
+    });
+    this.socket = socket;
+    socket.ev.on('creds.update', () => {
+      auth.saveCreds().catch((error: unknown) => {
+        this.logger.error(
+          { err: error },
+          'failed to save WhatsApp credentials',
+        );
+      });
+    });
+    socket.ev.on('connection.update', (update) => {
+      if (this.socket === socket) {
+        this.handleConnectionUpdate(update);
+      }
+    });
+    socket.ev.on('messages.upsert', (upsert) => {
+      if (this.socket === socket) {
+        this.handleUpsert(upsert);
+      }
+    });
+  }
+
+  private handleConnectionUpdate(
+    update: BaileysEventMap['connection.update'],
+  ): void {
+    if (update.qr !== undefined) {
+      this.logger.info('scan this QR code with WhatsApp > Linked devices');
+      qrcode.generate(update.qr, { small: true });
+    }
+    if (update.connection === 'open') {
+      this.attempt = 0;
+      this.logger.info('WhatsApp connection open');
+      this.open.resolve();
+      return;
+    }
+    if (update.connection !== 'close') {
+      return;
+    }
+    this.socket = null;
+    if (this.open.settled) {
+      this.open = createOpenSignal();
+    }
+    if (this.stopped) {
+      return;
+    }
+    const statusCode = disconnectStatusCode(update.lastDisconnect?.error);
+    const action = classifyDisconnect(statusCode);
+    switch (action) {
+      case DisconnectAction.LoggedOut: {
+        this.stopWithError(
+          `WhatsApp logged this device out. Stop the bot, delete the auth directory "${this.authDir}", and restart it to relink with a new QR code.`,
+        );
+        return;
+      }
+      case DisconnectAction.Replaced: {
+        this.stopWithError(
+          'Another WhatsApp Web session with the same credentials replaced this one. Stop the other process before restarting the bot.',
+        );
+        return;
+      }
+      case DisconnectAction.Reconnect: {
+        this.scheduleReconnect(statusCode);
+        return;
+      }
+      default: {
+        const unhandled: never = action;
+        throw new Error(`unhandled disconnect action ${String(unhandled)}`);
+      }
+    }
+  }
+
+  private stopWithError(message: string): void {
+    this.logger.error(message);
+    this.stopped = true;
+    this.open.reject(new Error(message));
+  }
+
+  private scheduleReconnect(statusCode: number | undefined): void {
+    this.attempt += 1;
+    const delayMs = reconnectDelayMs(this.attempt);
+    this.logger.warn(
+      { statusCode, attempt: this.attempt, delayMs },
+      'WhatsApp connection closed, reconnecting',
+    );
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      if (!this.stopped && this.auth !== null) {
+        this.connect(this.auth);
+      }
+    }, delayMs);
+  }
+
+  private handleUpsert(upsert: BaileysEventMap['messages.upsert']): void {
+    if (upsert.type !== 'notify') {
+      return;
+    }
+    for (const raw of upsert.messages) {
+      const message = this.mapSafely(raw);
+      if (message !== null) {
+        this.enqueue(message);
+      }
+    }
+  }
+
+  private mapSafely(raw: WAMessage): IncomingMessage | null {
+    try {
+      return mapBaileysMessage(raw);
+    } catch (error) {
+      this.logger.error(
+        { err: error, messageId: raw.key.id },
+        'failed to map WhatsApp message',
+      );
+      return null;
+    }
+  }
+
+  private enqueue(message: IncomingMessage): void {
+    const handler = this.onMessage;
+    if (handler === null) {
+      return;
+    }
+    this.deliveries = this.deliveries.then(async () => {
+      try {
+        await handler(message);
+      } catch (error) {
+        this.logger.error(
+          { err: error, messageId: message.messageId },
+          'message handler failed',
+        );
+      }
+    });
+  }
+
+  private async waitForOpen(timeoutMs: number): Promise<void> {
+    if (this.stopped) {
+      throw new Error('BaileysTransport is stopped');
+    }
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        reject(
+          new Error(`WhatsApp connection did not open within ${timeoutMs} ms`),
+        );
+      }, timeoutMs);
+    });
+    try {
+      await Promise.race([this.open.promise, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
