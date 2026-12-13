@@ -3,6 +3,7 @@ import type { LocalDate, TimeZoneId } from '../types/identifiers.js';
 import type { RankingEntry } from '../types/stats-types.js';
 
 export const COMMAND_NAMES: Record<CommandKind, string> = {
+  [CommandKind.CheckIn]: 'listo',
   [CommandKind.Me]: 'yo',
   [CommandKind.Stats]: 'stats',
   [CommandKind.Ranking]: 'ranking',
@@ -22,6 +23,7 @@ export const RELATIVE_DATE_WORDS = {
 const DATE_PLACEHOLDER = '<fecha: AAAA-MM-DD, hoy o ayer>';
 
 const COMMAND_SYNTAX: Record<CommandKind, string> = {
+  [CommandKind.CheckIn]: '!listo',
   [CommandKind.Me]: '!yo',
   [CommandKind.Stats]: '!stats',
   [CommandKind.Ranking]: '!ranking',
@@ -35,6 +37,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
 };
 
 const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
+  [CommandKind.CheckIn]: 'registra tu ejercicio de hoy',
   [CommandKind.Me]: 'tu racha y tu progreso',
   [CommandKind.Stats]: 'cómo va el grupo hoy',
   [CommandKind.Ranking]: 'la tabla de rachas',
@@ -47,6 +50,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
 };
 
 const MEMBER_COMMANDS = [
+  CommandKind.CheckIn,
   CommandKind.Me,
   CommandKind.Stats,
   CommandKind.Ranking,
@@ -118,7 +122,7 @@ export function help(isAdmin: boolean): string {
     return `• ${COMMAND_SYNTAX[kind]}: ${COMMAND_DESCRIPTIONS[kind]}`;
   };
   const lines = [
-    '¡Hola! Manda cualquier mensaje o foto al grupo para registrar tu ejercicio del día.',
+    '¡Hola! Para registrar tu ejercicio del día, manda !listo.',
     '',
     'Comandos:',
     ...MEMBER_COMMANDS.map(describe),
@@ -134,6 +138,10 @@ export function submissionRecorded(
   currentStreak: number,
 ): string {
   return `¡Bien, ${name}! 💪 Llevas ${days(currentStreak)} de racha.`;
+}
+
+export function alreadyCheckedIn(name: string, currentStreak: number): string {
+  return `Hoy ya cumpliste, ${name}. Llevas ${days(currentStreak)} de racha.`;
 }
 
 export function identity(id: string): string {
@@ -166,7 +174,7 @@ export function me(summary: MeSummary): string {
     `📅 Total: ${days(summary.total)}`,
     summary.submittedToday
       ? '✅ Hoy ya cumpliste.'
-      : '⏳ Hoy todavía no reportas.',
+      : '⏳ Hoy todavía no reportas. Manda !listo.',
     `Tu fecha: ${summary.today} (${summary.timeZone})`,
   ].join('\n');
 }

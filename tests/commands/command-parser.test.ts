@@ -119,6 +119,38 @@ describe('parseCommand', () => {
   );
 
   it.each([
+    '!listo',
+    '!Listo!',
+    '!LISTO',
+    '!listo💪',
+    '!listo💪 hoy',
+    '!listo hice pesas',
+  ])('parses "%s" as a check-in and drops the rest', (text) => {
+    expect(parseCommand(text)).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: { kind: CommandKind.CheckIn },
+    });
+  });
+
+  it('parses !zona America/Montevideo', () => {
+    expect(parseCommand('!zona America/Montevideo')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: { kind: CommandKind.TimeZone, timeZone: 'America/Montevideo' },
+    });
+  });
+
+  it('parses !excusar with a two-word member name', () => {
+    expect(parseCommand('!excusar Maria Lopez 2026-12-01')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.Excuse,
+        memberReference: 'Maria Lopez',
+        date: { kind: CommandDateKind.Absolute, date: '2026-12-01' },
+      },
+    });
+  });
+
+  it.each([
     '!excusar Ana mañana',
     '!excusar Ana 2026-02-30',
     '!excusar Ana 12/10/2026',
@@ -140,6 +172,8 @@ describe('parseCommand', () => {
     '!   ',
     '!!! qué bien',
     '!vamos que se puede',
+    '!listos',
+    '!vamos',
   ])(
     'treats "%s" as not a command',
     (text) => {

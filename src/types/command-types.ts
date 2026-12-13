@@ -1,8 +1,10 @@
 import type { Repositories } from '../db/create-repositories.js';
 import type { LocalDate, TimeZoneId } from './identifiers.js';
 import type { Member } from './member-types.js';
+import type { IncomingMessage } from './whatsapp-types.js';
 
 export enum CommandKind {
+  CheckIn = 'check_in',
   Me = 'me',
   Stats = 'stats',
   Ranking = 'ranking',
@@ -33,6 +35,7 @@ export interface MemberDateArguments {
 }
 
 export interface CommandArguments {
+  [CommandKind.CheckIn]: NoArguments;
   [CommandKind.Me]: NoArguments;
   [CommandKind.Stats]: NoArguments;
   [CommandKind.Ranking]: NoArguments;
@@ -76,11 +79,12 @@ export interface CommandContext {
   isAdmin: boolean;
   now: Date;
   repositories: Repositories;
+  message: Pick<IncomingMessage, 'messageId' | 'sentAt'>;
 }
 
 export interface CommandDefinition<K extends CommandKind> {
   adminOnly: boolean;
-  handle(command: CommandOf<K>, context: CommandContext): string;
+  handle(command: CommandOf<K>, context: CommandContext): string | null;
 }
 
 export type CommandRegistry = { [K in CommandKind]: CommandDefinition<K> };

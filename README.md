@@ -1,6 +1,6 @@
 # Guadalupe Reyes bot
 
-Private WhatsApp check-in bot for one family group of 16. People post in the group when they exercise. The bot trusts the message. It replies in Spanish with streaks and a daily summary. Nothing here proves that anyone exercised.
+Private WhatsApp check-in bot for one family group of 16. A member checks in by sending `!listo` in the group. The bot trusts that command. It replies in Spanish with streaks and a daily summary. Nothing here proves that anyone exercised.
 
 ## Stack
 
@@ -28,12 +28,13 @@ Docker Compose sets `DATA_DIR=/data` on the service. The process writes to the `
 
 ## Commands
 
-Send these in the group. A message that is not one of these records that person's exercise for their local day. A photo, video, or other media message counts too. The bot reads the caption when there is one, and it does not download the file.
+Send these in the group. `!listo` records that member's exercise for their local day. Words after `!listo` are ignored. A photo, video, or other media message counts when the caption is `!listo`, with or without more words. Any other message is ignored. The bot reads a caption when there is one, and it does not download the file.
 
 `!excusar`, `!agregar`, and `!borrar` take a member and a date. The member is their display name or their phone digits, and the match must be unique. The date is `YYYY-MM-DD`, `hoy`, or `ayer`.
 
 | Command | Who | Effect |
 | --- | --- | --- |
+| `!listo` | anyone | Records your exercise for today. |
 | `!yo` | anyone | Your streak and your progress. |
 | `!stats` | anyone | How the group is doing today. |
 | `!ranking` | anyone | The streak table. |
@@ -55,6 +56,8 @@ npm run sim
 ```
 
 `npm run sim` runs the terminal simulator. It does not link a WhatsApp account. Inside it, the commands are `/as`, `/media`, `/day`, `/time`, `/summary`, `/members`, `/help`, and `/quit`. Type `/help` there for the arguments.
+
+`/as Maria !listo` records a check-in. `/media Maria !listo` records a check-in from a photo caption. Other text does not.
 
 ```bash
 npm run test:unit
@@ -168,7 +171,7 @@ To restore, stop the bot, extract the archive, copy `bot.sqlite` to `DATA_DIR`, 
 
 Use a spare number that you can lose. Link it by scanning the QR from the logs.
 
-1. Send a normal message in the group. The bot replies in Spanish that the day was recorded.
+1. Send `!listo` in the group. The bot replies in Spanish that the day was recorded.
 2. Send `!ayuda`. The reply lists the commands.
 3. Send `!yo`. The reply includes your streak.
 4. Restart the container with `docker compose restart`. It reconnects without a new QR code.

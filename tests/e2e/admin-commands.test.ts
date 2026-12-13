@@ -21,7 +21,7 @@ describe('admin commands', () => {
   });
 
   it('refuses excuse, add, and remove from a member who is not an admin', async () => {
-    await harness.say('Ana', 'pesas');
+    await harness.say('Ana', '!listo');
     harness.clock.advanceDays(1);
     await harness.say('Maria', '!excusar Ana hoy');
     await harness.say('Maria', '!agregar Ana hoy');
@@ -34,7 +34,7 @@ describe('admin commands', () => {
     ]);
 
     harness.clock.advanceDays(1);
-    await harness.say('Ana', 'pesas');
+    await harness.say('Ana', '!listo');
 
     expect(harness.lastReply()).toBe(checkInReply('Ana', 1));
 
@@ -54,7 +54,7 @@ describe('admin commands', () => {
   });
 
   it('keeps a streak alive when an admin excuses the gap day', async () => {
-    await harness.say('Beto', 'pesas');
+    await harness.say('Beto', '!listo');
     harness.clock.advanceDays(1);
     await harness.say('Admin', '!excusar Beto hoy');
 
@@ -63,7 +63,7 @@ describe('admin commands', () => {
     );
 
     harness.clock.advanceDays(1);
-    await harness.say('Beto', 'pesas');
+    await harness.say('Beto', '!listo');
 
     expect(harness.lastReply()).toBe(checkInReply('Beto', 2));
 
@@ -83,7 +83,7 @@ describe('admin commands', () => {
   });
 
   it('removes a check-in and adds it back, including a relative date', async () => {
-    await harness.say('Ceci', 'yoga');
+    await harness.say('Ceci', '!listo');
     await harness.say('Admin', '!borrar Ceci hoy');
 
     expect(harness.lastReply()).toBe(
@@ -172,14 +172,14 @@ describe('admin commands', () => {
       groupId: harness.groupId,
       senderId: asMemberId('5215590000001@s.whatsapp.net'),
       senderName: 'Gemelo',
-      text: 'uno',
+      text: '!listo',
       sentAt: harness.clock.now(),
     });
     await harness.transport.receive({
       groupId: harness.groupId,
       senderId: asMemberId('5215590000002@s.whatsapp.net'),
       senderName: 'Gemelo',
-      text: 'dos',
+      text: '!listo',
       sentAt: harness.clock.now(),
     });
     await harness.say('Admin', '!borrar Gemelo hoy');

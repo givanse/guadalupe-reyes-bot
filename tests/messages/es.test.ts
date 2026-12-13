@@ -4,8 +4,10 @@ import {
   parseTimeZoneId,
 } from '../../src/domain/identifiers.js';
 import {
+  alreadyCheckedIn,
   days,
   invalidCommand,
+  me,
   plural,
   submissionRecorded,
   timeZoneChanged,
@@ -38,6 +40,15 @@ describe('es messages', () => {
     expect(one.startsWith('¡')).toBe(true);
   });
 
+  it('says the day is already recorded and includes the streak', () => {
+    expect(alreadyCheckedIn('Ana', 1)).toBe(
+      'Hoy ya cumpliste, Ana. Llevas 1 día de racha.',
+    );
+    expect(alreadyCheckedIn('Ana', 3)).toBe(
+      'Hoy ya cumpliste, Ana. Llevas 3 días de racha.',
+    );
+  });
+
   it('interpolates zone and date in the time zone confirmation', () => {
     const zone = parseTimeZoneId('Europe/Madrid');
     const date = parseLocalDate('2026-12-13');
@@ -50,6 +61,19 @@ describe('es messages', () => {
     expect(text).toContain('Ana');
     expect(text).toContain('Europe/Madrid');
     expect(text).toContain('2026-12-13');
+
+    const pending = me({
+      name: 'Ana',
+      current: 0,
+      longest: 0,
+      total: 0,
+      submittedToday: false,
+      today: date,
+      timeZone: zone,
+    });
+    expect(pending).toContain(
+      '⏳ Hoy todavía no reportas. Manda !listo.',
+    );
   });
 
   it('includes the usage line of the intended command when invalid', () => {

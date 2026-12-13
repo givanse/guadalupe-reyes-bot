@@ -15,7 +15,7 @@ describe('time zones', () => {
 
   it('stores the same instant on a later local day in Asia/Dubai than in UTC', async () => {
     harness.clock.set(new Date('2026-12-12T22:00:00.000Z'));
-    await harness.say('Ana', 'pesas');
+    await harness.say('Ana', '!listo');
 
     expect(harness.lastReply()).toBe(checkInReply('Ana', 1));
 
@@ -25,7 +25,7 @@ describe('time zones', () => {
       'Listo, Beto: tu zona horaria ahora es Asia/Dubai. Para ti hoy es 2026-12-13.',
     );
 
-    await harness.say('Beto', 'pesas');
+    await harness.say('Beto', '!listo');
 
     expect(harness.lastReply()).toBe(checkInReply('Beto', 1));
 
@@ -67,8 +67,8 @@ describe('time zones', () => {
       'Listo, Beto: tu zona horaria ahora es Asia/Dubai. Para ti hoy es 2026-12-12.',
     );
 
-    await harness.say('Beto', 'noche');
-    await harness.say('Ana', 'noche');
+    await harness.say('Beto', '!listo');
+    await harness.say('Ana', '!listo');
 
     expect(harness.replies().slice(1)).toEqual([
       checkInReply('Beto', 1),

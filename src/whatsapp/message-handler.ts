@@ -3,15 +3,12 @@ import { parseCommand } from '../commands/command-parser.js';
 import { runCommand } from '../commands/command-registry.js';
 import type { Config } from '../config.js';
 import type { Repositories } from '../db/create-repositories.js';
-import { toLocalDate } from '../domain/day-boundary.js';
-import { computeStreaks } from '../domain/streaks.js';
 import type { Logger } from '../logger.js';
-import { invalidCommand, submissionRecorded } from '../messages/es.js';
+import { invalidCommand } from '../messages/es.js';
 import { CommandParseResultKind } from '../types/command-types.js';
 import type { CommandParseResult } from '../types/command-types.js';
 import type { GroupId } from '../types/identifiers.js';
 import type { Member } from '../types/member-types.js';
-import { SubmissionRecordResult } from '../types/submission-types.js';
 import type {
   IncomingMessage,
   IncomingMessageHandler,
@@ -53,40 +50,18 @@ export function createMessageHandler(
       { kind: CommandParseResultKind.NotACommand }
     >,
     member: Member,
-  ): string {
+    message: IncomingMessage,
+  ): string | null {
     if (result.kind === CommandParseResultKind.Parsed) {
       return runCommand(result.command, {
         sender: member,
         isAdmin: config.adminIds.has(member.id),
         now: clock.now(),
         repositories,
+        message,
       });
     }
     return invalidCommand(result.error, result.commandKind);
-  }
-
-  function recordSubmission(
-    message: IncomingMessage,
-    member: Member,
-  ): string | null {
-    const localDate = toLocalDate(message.sentAt, member.timeZone);
-    const result = repositories.submissions.record({
-      memberId: member.id,
-      localDate,
-      messageId: message.messageId,
-      submittedAt: message.sentAt,
-    });
-    if (result !== SubmissionRecordResult.Recorded) {
-      return null;
-    }
-    const streaks = computeStreaks({
-      submitted:
-        repositories.submissions.listDatesByMember().get(member.id) ?? [],
-      excused:
-        repositories.excusedDays.listDatesByMember().get(member.id) ?? [],
-      today: localDate,
-    });
-    return submissionRecorded(member.displayName, streaks.current);
   }
 
   async function handle(message: IncomingMessage): Promise<void> {
@@ -103,12 +78,12 @@ export function createMessageHandler(
       }
       return;
     }
-    const member = registerSender(message);
     const parsed = parseCommand(message.text);
-    const reply =
-      parsed.kind === CommandParseResultKind.NotACommand
-        ? recordSubmission(message, member)
-        : replyToCommand(parsed, member);
+    if (parsed.kind === CommandParseResultKind.NotACommand) {
+      return;
+    }
+    const member = registerSender(message);
+    const reply = replyToCommand(parsed, member, message);
     if (reply !== null) {
       await sender.sendText(config.groupId, reply);
     }

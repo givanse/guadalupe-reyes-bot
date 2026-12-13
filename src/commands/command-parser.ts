@@ -74,6 +74,7 @@ function parseArguments(
   args: readonly string[],
 ): ArgumentsResult {
   switch (kind) {
+    case CommandKind.CheckIn:
     case CommandKind.Me:
     case CommandKind.Stats:
     case CommandKind.Ranking:
@@ -103,22 +104,35 @@ function parseArguments(
   }
 }
 
+function commandName(body: string): string | null {
+  const match = /^\p{L}+/u.exec(body);
+  if (match === null) {
+    return null;
+  }
+  return match[0];
+}
+
+function argumentTokens(rest: string): string[] {
+  return rest.split(/\s+/).filter((token) => {
+    return token !== '';
+  });
+}
+
 export function parseCommand(text: string): CommandParseResult {
   const trimmed = text.trim();
   if (!trimmed.startsWith(COMMAND_PREFIX)) {
     return { kind: CommandParseResultKind.NotACommand };
   }
-  const [name = '', ...args] = trimmed
-    .slice(COMMAND_PREFIX.length)
-    .split(/\s+/)
-    .filter((token) => {
-      return token !== '';
-    });
+  const body = trimmed.slice(COMMAND_PREFIX.length);
+  const name = commandName(body);
+  if (name === null) {
+    return { kind: CommandParseResultKind.NotACommand };
+  }
   const kind = KINDS_BY_NAME.get(name.toLowerCase());
   if (kind === undefined) {
     return { kind: CommandParseResultKind.NotACommand };
   }
-  const result = parseArguments(kind, args);
+  const result = parseArguments(kind, argumentTokens(body.slice(name.length)));
   if (!result.ok) {
     return {
       kind: CommandParseResultKind.Invalid,

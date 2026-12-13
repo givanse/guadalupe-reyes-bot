@@ -17,10 +17,10 @@ describe('restart', () => {
   });
 
   it('keeps members, streaks, and check-ins after a restart', async () => {
-    await harness.say('Ana', 'lunes');
-    await harness.say('Beto', 'lunes');
+    await harness.say('Ana', '!listo');
+    await harness.say('Beto', '!listo');
     harness.clock.advanceDays(1);
-    await harness.say('Ana', 'martes');
+    await harness.say('Ana', '!listo');
 
     expect(harness.lastReply()).toBe(checkInReply('Ana', 2));
 
@@ -52,14 +52,14 @@ describe('restart', () => {
 
   it('does not count a redelivered message id again after a restart', async () => {
     const replay = asMessageId('replay-lunes');
-    await harness.say('Ana', 'lunes', replay);
-    await harness.say('Beto', 'lunes');
+    await harness.say('Ana', '!listo', replay);
+    await harness.say('Beto', '!listo');
     harness.clock.advanceDays(1);
     await harness.restart();
 
     expect(harness.replies()).toEqual([]);
 
-    await harness.say('Ana', 'lunes otra vez', replay);
+    await harness.say('Ana', '!listo otra vez', replay);
 
     expect(harness.replies()).toEqual([]);
 
@@ -77,7 +77,7 @@ describe('restart', () => {
       }),
     );
 
-    await harness.say('Ana', 'martes');
+    await harness.say('Ana', '!listo');
 
     expect(harness.lastReply()).toBe(checkInReply('Ana', 2));
   });

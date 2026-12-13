@@ -5,15 +5,15 @@ import type { Harness } from './harness.js';
 const DEC_10 = new Date('2026-12-10T12:00:00.000Z');
 
 async function checkInThreeDays(harness: Harness): Promise<void> {
-  await harness.say('Ana', 'día 1');
-  await harness.say('Beto', 'día 1');
+  await harness.say('Ana', '!listo');
+  await harness.say('Beto', '!listo');
   harness.clock.advanceDays(1);
-  await harness.say('Ana', 'día 2');
-  await harness.say('Ceci', 'día 1');
+  await harness.say('Ana', '!listo');
+  await harness.say('Ceci', '!listo');
   harness.clock.advanceDays(1);
-  await harness.say('Ana', 'día 3');
-  await harness.say('Beto', 'día 3');
-  await harness.say('Ceci', 'día 2');
+  await harness.say('Ana', '!listo');
+  await harness.say('Beto', '!listo');
+  await harness.say('Ceci', '!listo');
 }
 
 describe('streaks', () => {

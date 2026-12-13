@@ -50,6 +50,10 @@ export function checkInReply(name: string, streak: number): string {
   return `¡Bien, ${name}! 💪 Llevas ${dayCount(streak)} de racha.`;
 }
 
+export function alreadyCheckedInReply(name: string, streak: number): string {
+  return `Hoy ya cumpliste, ${name}. Llevas ${dayCount(streak)} de racha.`;
+}
+
 export function meReply(summary: {
   name: string;
   current: number;
@@ -61,7 +65,7 @@ export function meReply(summary: {
 }): string {
   const todayLine = summary.submittedToday
     ? '✅ Hoy ya cumpliste.'
-    : '⏳ Hoy todavía no reportas.';
+    : '⏳ Hoy todavía no reportas. Manda !listo.';
   return [
     `${summary.name}, así vas:`,
     `🔥 Racha actual: ${dayCount(summary.current)}`,

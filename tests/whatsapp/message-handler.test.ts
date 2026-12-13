@@ -13,6 +13,7 @@ import {
 import type { Logger } from '../../src/logger.js';
 import {
   ADMIN_ONLY,
+  alreadyCheckedIn,
   futureDate,
   memberNotFound,
   nothingToRemove,
@@ -93,7 +94,7 @@ describe('message handler', () => {
       senderId: ANA,
       senderName: 'Ana',
       kind: MessageKind.Text,
-      text: 'listo, 30 minutos de bici',
+      text: '!listo',
       sentAt: clock.now(),
       fromMe: false,
       ...overrides,
@@ -153,26 +154,71 @@ describe('message handler', () => {
       timeZone: MEXICO,
     });
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.sent).toHaveLength(1);
-    expect(sender.sent[0]?.groupId).toBe(GROUP);
-    expect(sender.sent[0]?.text).toContain('Ana');
-    expect(sender.sent[0]?.text).toContain('1 día');
+    expect(sender.sent).toEqual([
+      { groupId: GROUP, text: submissionRecorded('Ana', 1) },
+    ]);
   });
 
-  it('stays silent and does not double count a second message the same day', async () => {
-    await handle(message());
-    clock.advanceMs(60 * 60 * 1000);
-    await handle(message({ text: 'y también estiramientos' }));
+  it('counts !listo with trailing text and does not echo that text', async () => {
+    await handle(message({ text: '!listo hice pesas' }));
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.sent).toHaveLength(1);
+    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+    expect(lastReply()).not.toContain('pesas');
   });
 
-  it('counts a media message with an empty caption', async () => {
+  it('replies that today is already recorded and does not double count', async () => {
+    await handle(message({ text: '!listo' }));
+    clock.advanceMs(60 * 60 * 1000);
+    await handle(message({ text: '!listo hice pesas' }));
+
+    expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+    expect(sender.texts()).toEqual([
+      submissionRecorded('Ana', 1),
+      alreadyCheckedIn('Ana', 1),
+    ]);
+  });
+
+  it('stays silent when the same message id is delivered again', async () => {
+    const first = message({ text: '!listo' });
+    await handle(first);
+    await handle(first);
+
+    expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+  });
+
+  it('counts a photo whose caption is !listo', async () => {
+    await handle(message({ kind: MessageKind.Media, text: '!listo' }));
+
+    expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+  });
+
+  it('counts a photo whose caption is !listo plus text', async () => {
+    await handle(
+      message({ kind: MessageKind.Media, text: '!listo 45 min de bici' }),
+    );
+
+    expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+    expect(lastReply()).not.toContain('bici');
+  });
+
+  it('ignores a photo with no caption', async () => {
     await handle(message({ kind: MessageKind.Media, text: '' }));
 
-    expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.sent).toHaveLength(1);
+    expect(repositories.members.list()).toEqual([]);
+    expect(submittedDates(ANA)).toEqual([]);
+    expect(sender.sent).toEqual([]);
+  });
+
+  it('ignores a photo whose caption is not a command', async () => {
+    await handle(message({ kind: MessageKind.Media, text: 'mira la bici' }));
+
+    expect(repositories.members.list()).toEqual([]);
+    expect(submittedDates(ANA)).toEqual([]);
+    expect(sender.sent).toEqual([]);
   });
 
   it('reports the streak including the new submission', async () => {
@@ -222,16 +268,17 @@ describe('message handler', () => {
     expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
   });
 
-  it('does not count a command as a submission', async () => {
+  it('answers !yo for a member who has never checked in', async () => {
     await handle(message({ text: '!yo' }));
 
+    expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
     expect(submittedDates(ANA)).toEqual([]);
-    expect(sender.sent).toHaveLength(1);
-    expect(lastReply()).toContain('Ana');
+    expect(lastReply()).toContain('todavía no reportas');
+    expect(lastReply()).toContain('!listo');
   });
 
-  it.each(['!!! qué bien', '!vamos que se puede'])(
-    'counts "%s" as a submission with the normal reply',
+  it.each(['!Listo!', '!LISTO', '!listo💪', '!listo💪 hoy'])(
+    'counts %s as a check-in',
     async (text) => {
       await handle(message({ text }));
 
@@ -239,6 +286,43 @@ describe('message handler', () => {
       expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
     },
   );
+
+  it.each(['hola a todos', '!listos', '!vamos', '!!! qué bien'])(
+    'ignores "%s" and does not register the sender',
+    async (text) => {
+      await handle(message({ text }));
+
+      expect(repositories.members.list()).toEqual([]);
+      expect(submittedDates(ANA)).toEqual([]);
+      expect(sender.sent).toEqual([]);
+    },
+  );
+
+  it('leaves a chatterer out of !ranking', async () => {
+    await handle(
+      message({ senderId: BETO, senderName: 'Beto', text: 'hola a todos' }),
+    );
+    await handle(message({ text: '!listo' }));
+    await handle(message({ text: '!ranking' }));
+
+    expect(repositories.members.findById(BETO)).toBeUndefined();
+    expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
+    expect(lastReply()).toContain('Ana');
+    expect(lastReply()).not.toContain('Beto');
+  });
+
+  it('records a late message on the local day of sentAt, not the clock', async () => {
+    clock.set(new Date('2026-12-13T06:00:00.000Z'));
+    await handle(
+      message({
+        text: '!listo',
+        sentAt: new Date('2026-12-13T05:30:00.000Z'),
+      }),
+    );
+
+    expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+  });
 
   it('replies with the usage line to an invalid command', async () => {
     await handle(message({ text: '!zona Mars/Olympus' }));
@@ -258,8 +342,10 @@ describe('message handler', () => {
     );
     clock.set(new Date('2026-12-13T05:30:00.000Z'));
 
-    await handle(message());
-    await handle(message({ senderId: BETO, senderName: 'Beto' }));
+    await handle(message({ text: '!listo' }));
+    await handle(
+      message({ senderId: BETO, senderName: 'Beto', text: '!listo' }),
+    );
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
     expect(submittedDates(BETO)).toEqual(['2026-12-13']);
@@ -269,7 +355,7 @@ describe('message handler', () => {
     clock.set(new Date('2026-12-12T16:00:00.000Z'));
 
     await handle(message({ text: '!zona Asia/Tokyo' }));
-    await handle(message());
+    await handle(message({ text: '!listo' }));
 
     expect(sender.texts()[0]).toContain('Asia/Tokyo');
     expect(sender.texts()[0]).toContain('2026-12-13');
@@ -330,12 +416,13 @@ describe('message handler', () => {
     expect(submittedDates(ANA)).toEqual([]);
   });
 
-  it('lets an admin add their own day without double counting a later message', async () => {
+  it('lets an admin add their own day and a later !listo does not double count', async () => {
     await adminSays('!agregar Papá hoy');
 
     expect(submittedDates(ADMIN)).toEqual(['2026-12-12']);
-    await adminSays('ya hice mi rutina');
+    await adminSays('!listo');
     expect(submittedDates(ADMIN)).toEqual(['2026-12-12']);
+    expect(lastReply()).toBe(alreadyCheckedIn('Papá', 1));
   });
 
   it('reports unknown and ambiguous member references', async () => {

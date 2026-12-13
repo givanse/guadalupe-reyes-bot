@@ -8,6 +8,7 @@ import type {
 import { addSubmissionCommand } from './handlers/admin/add-submission.js';
 import { excuseCommand } from './handlers/admin/excuse.js';
 import { removeSubmissionCommand } from './handlers/admin/remove-submission.js';
+import { checkInCommand } from './handlers/check-in.js';
 import { helpCommand } from './handlers/help.js';
 import { identityCommand } from './handlers/identity.js';
 import { meCommand } from './handlers/me.js';
@@ -16,6 +17,7 @@ import { statsCommand } from './handlers/stats.js';
 import { timeZoneCommand } from './handlers/timezone.js';
 
 export const commandRegistry: CommandRegistry = {
+  [CommandKind.CheckIn]: checkInCommand,
   [CommandKind.Me]: meCommand,
   [CommandKind.Stats]: statsCommand,
   [CommandKind.Ranking]: rankingCommand,
@@ -30,7 +32,7 @@ export const commandRegistry: CommandRegistry = {
 export function runCommand<K extends CommandKind>(
   command: CommandOf<K>,
   context: CommandContext,
-): string {
+): string | null {
   const definition = commandRegistry[command.kind];
   if (definition.adminOnly && !context.isAdmin) {
     return ADMIN_ONLY;

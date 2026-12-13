@@ -64,7 +64,23 @@ describe('command registry', () => {
   }
 
   function context(sender: Member, isAdmin = false): CommandContext {
-    return { sender, isAdmin, now: clock.now(), repositories };
+    return {
+      sender,
+      isAdmin,
+      now: clock.now(),
+      repositories,
+      message: {
+        messageId: asMessageId(`ctx-${sender.id}`),
+        sentAt: clock.now(),
+      },
+    };
+  }
+
+  function requireReply(reply: string | null): string {
+    if (reply === null) {
+      throw new Error('expected a reply');
+    }
+    return reply;
   }
 
   beforeEach(() => {
@@ -97,6 +113,7 @@ describe('command registry', () => {
     expect(reply).toContain('2026-12-12');
     expect(reply).toContain('America/Mexico_City');
     expect(reply).toContain('todavía no');
+    expect(reply).toContain('Manda !listo');
   });
 
   it('!yo says today is done after a submission today', () => {
@@ -107,6 +124,7 @@ describe('command registry', () => {
 
     expect(reply).toContain('1 día');
     expect(reply).not.toContain('todavía no');
+    expect(reply).not.toContain('!listo');
   });
 
   it('!stats reports done today of N, the top streak and the last 7 days', () => {
@@ -137,7 +155,9 @@ describe('command registry', () => {
     submit(second.id, ['2026-12-10', '2026-12-11', '2026-12-12']);
     submit(first.id, ['2026-12-01', '2026-12-12']);
 
-    const lines = runCommand({ kind: CommandKind.Ranking }, context(first))
+    const lines = requireReply(
+      runCommand({ kind: CommandKind.Ranking }, context(first)),
+    )
       .split('\n')
       .filter((line) => {
         return /^\d+\. /.test(line);
@@ -151,12 +171,18 @@ describe('command registry', () => {
   it('!ayuda shows admin commands only to admins', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
 
-    const memberHelp = runCommand({ kind: CommandKind.Help }, context(ana));
-    const adminHelp = runCommand(
-      { kind: CommandKind.Help },
-      context(ana, true),
+    const memberHelp = requireReply(
+      runCommand({ kind: CommandKind.Help }, context(ana)),
+    );
+    const adminHelp = requireReply(
+      runCommand({ kind: CommandKind.Help }, context(ana, true)),
     );
 
+    const listoAt = memberHelp.indexOf('!listo');
+    const yoAt = memberHelp.indexOf('!yo');
+    expect(listoAt).toBeGreaterThanOrEqual(0);
+    expect(listoAt).toBeLessThan(yoAt);
+    expect(memberHelp).not.toContain('cualquier');
     expect(memberHelp).toContain('!yo');
     expect(memberHelp).toContain('!zona');
     expect(memberHelp).not.toContain('!agregar');

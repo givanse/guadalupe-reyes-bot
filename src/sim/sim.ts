@@ -279,6 +279,9 @@ function printHelp(): void {
     '/quit',
     'A name is one word. Spelling that matches ignoring case is one member.',
     'Admin is an administrator. The prompt is the sim date.',
+    '/as Maria !listo',
+    '/media Maria !listo',
+    'Only !listo records a day. Other group text is ignored.',
   ];
   for (const line of lines) {
     console.log(`sim: ${line}`);
