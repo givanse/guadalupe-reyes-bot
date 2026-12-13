@@ -163,6 +163,66 @@ describe('parseCommand', () => {
   });
 
   it.each([
+    ['!alias red fox', 'red fox', null],
+    ['!alias red fox 5512345678', 'red fox', '5512345678'],
+    ['!alias red fox 55 1234 5678', 'red fox', '5512345678'],
+    ['!alias red fox 55 1234-5678', 'red fox', '5512345678'],
+    ['!alias red fox 55-1234-5678', 'red fox', '5512345678'],
+    ['!alias red fox +55 1234 5678', 'red fox', '5512345678'],
+    ['!alias red fox +55-1234-5678', 'red fox', '5512345678'],
+    ['!alias red fox +52 155-1111-1111', 'red fox', '5215511111111'],
+    ['!alias fox 123456', 'fox', '123456'],
+    ['!alias fox 123456789012345', 'fox', '123456789012345'],
+    ['!alias  RED   FOX  ', 'red fox', null],
+    ['!ALIAS Red Fox', 'red fox', null],
+  ])('parses %s', (text, alias, phone) => {
+    expect(parseCommand(text)).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: { kind: CommandKind.Alias, alias, phone },
+    });
+  });
+
+  it.each(['!alias', '!alias   '])(
+    'reports missing arguments for "%s"',
+    (text) => {
+      expect(parseCommand(text)).toEqual({
+        kind: CommandParseResultKind.Invalid,
+        error: CommandParseError.MissingArguments,
+        commandKind: CommandKind.Alias,
+      });
+    },
+  );
+
+  it.each([
+    '!alias 5512345678',
+    '!alias 55 1234 5678',
+    '!alias +5512345678',
+    '!alias +55 1234 5678',
+    '!alias 12345',
+  ])('reports a missing shorthand for "%s"', (text) => {
+    expect(parseCommand(text)).toEqual({
+      kind: CommandParseResultKind.Invalid,
+      error: CommandParseError.InvalidAlias,
+      commandKind: CommandKind.Alias,
+    });
+  });
+
+  it.each([
+    '!alias fox 12345',
+    '!alias red fox 12 34',
+    '!alias fox 1234567890123456',
+  ])(
+    'reports an invalid phone for "%s"',
+    (text) => {
+      expect(parseCommand(text)).toEqual({
+        kind: CommandParseResultKind.Invalid,
+        error: CommandParseError.InvalidPhone,
+        commandKind: CommandKind.Alias,
+      });
+    },
+  );
+
+  it.each([
     'listo, 30 minutos de bici',
     '¡Listo!',
     'hoy corrí 5k !yo',

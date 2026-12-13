@@ -85,4 +85,25 @@ describe('es messages', () => {
     expect(text).toContain('!excusar <miembro>');
     expect(text).toContain('hoy');
   });
+
+  it('explains alias parse errors and shows the usage', () => {
+    const missing = invalidCommand(
+      CommandParseError.MissingArguments,
+      CommandKind.Alias,
+    );
+    const phone = invalidCommand(
+      CommandParseError.InvalidPhone,
+      CommandKind.Alias,
+    );
+    const alias = invalidCommand(
+      CommandParseError.InvalidAlias,
+      CommandKind.Alias,
+    );
+
+    expect(missing).toContain('Faltan datos.');
+    expect(missing).toContain('!alias <apodo> [número]');
+    expect(phone).toContain('entre 6 y 15 dígitos');
+    expect(alias).toContain('Falta el apodo.');
+    expect(alias).toContain('!alias <apodo> [número]');
+  });
 });

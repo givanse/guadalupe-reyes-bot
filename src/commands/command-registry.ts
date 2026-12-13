@@ -8,6 +8,7 @@ import type {
 import { addSubmissionCommand } from './handlers/admin/add-submission.js';
 import { excuseCommand } from './handlers/admin/excuse.js';
 import { removeSubmissionCommand } from './handlers/admin/remove-submission.js';
+import { aliasCommand } from './handlers/alias.js';
 import { checkInCommand } from './handlers/check-in.js';
 import { helpCommand } from './handlers/help.js';
 import { identityCommand } from './handlers/identity.js';
@@ -24,6 +25,7 @@ export const commandRegistry: CommandRegistry = {
   [CommandKind.TimeZone]: timeZoneCommand,
   [CommandKind.Help]: helpCommand,
   [CommandKind.Identity]: identityCommand,
+  [CommandKind.Alias]: aliasCommand,
   [CommandKind.Excuse]: excuseCommand,
   [CommandKind.AddSubmission]: addSubmissionCommand,
   [CommandKind.RemoveSubmission]: removeSubmissionCommand,

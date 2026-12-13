@@ -1,5 +1,7 @@
+import { normalizeAlias } from '../domain/alias.js';
 import { addDays } from '../domain/day-boundary.js';
 import { parseLocalDate, parseTimeZoneId } from '../domain/identifiers.js';
+import { isPhoneDigits } from '../domain/phone.js';
 import { COMMAND_NAMES, RELATIVE_DATE_WORDS } from '../messages/es.js';
 import {
   CommandDateKind,
@@ -15,6 +17,8 @@ import type {
 import type { LocalDate, TimeZoneId } from '../types/identifiers.js';
 
 const COMMAND_PREFIX = '!';
+const DIGITS_AND_DASHES = /^(?=.*\d)[\d-]+$/;
+const PLUS_THEN_DIGITS_AND_DASHES = /^(?=.*\d)\+[\d-]+$/;
 
 const KINDS_BY_NAME = new Map<string, CommandKind>(
   Object.values(CommandKind).map((kind) => {
@@ -46,6 +50,49 @@ function canonicalTimeZone(value: string): TimeZoneId | null {
   return parseTimeZoneId(
     new Intl.DateTimeFormat('en-US', { timeZone }).resolvedOptions().timeZone,
   );
+}
+
+function trailingPhoneStart(tokens: readonly string[]): number {
+  let start = tokens.length;
+  for (let index = tokens.length - 1; index >= 0; index -= 1) {
+    const token = tokens[index];
+    if (token === undefined || !DIGITS_AND_DASHES.test(token)) {
+      break;
+    }
+    start = index;
+  }
+  const leading = tokens[start - 1];
+  if (leading !== undefined && PLUS_THEN_DIGITS_AND_DASHES.test(leading)) {
+    return start - 1;
+  }
+  return start;
+}
+
+function parseAlias(args: readonly string[]): ArgumentsResult {
+  if (args.length === 0) {
+    return { ok: false, error: CommandParseError.MissingArguments };
+  }
+  const phoneStart = trailingPhoneStart(args);
+  const aliasTokens = args.slice(0, phoneStart);
+  const phoneTokens = args.slice(phoneStart);
+  if (aliasTokens.length === 0) {
+    return { ok: false, error: CommandParseError.InvalidAlias };
+  }
+  const phone =
+    phoneTokens.length === 0
+      ? null
+      : phoneTokens.join('').replace(/\D/g, '');
+  if (phone !== null && !isPhoneDigits(phone)) {
+    return { ok: false, error: CommandParseError.InvalidPhone };
+  }
+  return {
+    ok: true,
+    command: {
+      kind: CommandKind.Alias,
+      alias: normalizeAlias(aliasTokens.join(' ')),
+      phone,
+    },
+  };
 }
 
 function parseMemberDate(
@@ -81,6 +128,9 @@ function parseArguments(
     case CommandKind.Help:
     case CommandKind.Identity: {
       return { ok: true, command: { kind } };
+    }
+    case CommandKind.Alias: {
+      return parseAlias(args);
     }
     case CommandKind.TimeZone: {
       if (args.length === 0) {

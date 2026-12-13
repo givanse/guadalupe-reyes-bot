@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { z } from 'zod';
 import type { LevelWithSilent } from 'pino';
 import { asGroupId, asMemberId, parseTimeZoneId } from './domain/identifiers.js';
+import { isPhoneDigits } from './domain/phone.js';
 import type { GroupId, MemberId, TimeZoneId } from './types/identifiers.js';
 
 export interface Config {
@@ -39,7 +40,6 @@ const LOG_LEVELS = [
 ] as const satisfies readonly LevelWithSilent[];
 
 const JID_PATTERN = /^[^@\s]+@[^@\s]+$/;
-const PHONE_PATTERN = /^\+?\d{6,15}$/;
 
 function optionalString(value: string | undefined): string | undefined {
   if (value === undefined || value.trim() === '') {
@@ -69,7 +69,7 @@ const adminIdsSchema = z.string().transform((value, ctx) => {
     }
     if (JID_PATTERN.test(entry)) {
       ids.add(asMemberId(entry));
-    } else if (PHONE_PATTERN.test(entry)) {
+    } else if (isPhoneDigits(entry.replace(/^\+/, ''))) {
       ids.add(asMemberId(`${entry.replace(/^\+/, '')}@s.whatsapp.net`));
     } else {
       ctx.addIssue({

@@ -3,6 +3,7 @@ import { parseCommand } from '../commands/command-parser.js';
 import { runCommand } from '../commands/command-registry.js';
 import type { Config } from '../config.js';
 import type { Repositories } from '../db/create-repositories.js';
+import { jidDigits } from '../domain/jid.js';
 import type { Logger } from '../logger.js';
 import { invalidCommand } from '../messages/es.js';
 import { CommandParseResultKind } from '../types/command-types.js';
@@ -21,10 +22,6 @@ export interface MessageHandlerDeps {
   clock: Clock;
   sender: Pick<WhatsAppTransport, 'sendText'>;
   logger: Logger;
-}
-
-function jidDigits(id: string): string {
-  return (id.split(/[@:]/)[0] ?? '').replace(/\D/g, '');
 }
 
 export function createMessageHandler(

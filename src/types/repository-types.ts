@@ -19,6 +19,16 @@ export interface MembersRepository {
   setTimeZone(id: MemberId, timeZone: TimeZoneId): void;
 }
 
+export interface AliasRecord {
+  alias: string;
+  phone: string;
+}
+
+export interface AliasesRepository {
+  findByAlias(alias: string): AliasRecord | undefined;
+  set(alias: string, phone: string): void;
+}
+
 export interface SubmissionsRepository {
   record(submission: Submission): SubmissionRecordResult;
   remove(memberId: MemberId, localDate: LocalDate): boolean;

@@ -10,6 +10,7 @@ export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.TimeZone]: 'zona',
   [CommandKind.Help]: 'ayuda',
   [CommandKind.Identity]: 'id',
+  [CommandKind.Alias]: 'alias',
   [CommandKind.Excuse]: 'excusar',
   [CommandKind.AddSubmission]: 'agregar',
   [CommandKind.RemoveSubmission]: 'borrar',
@@ -31,6 +32,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
     '!zona <zona horaria, por ejemplo America/Mexico_City>',
   [CommandKind.Help]: '!ayuda',
   [CommandKind.Identity]: '!id',
+  [CommandKind.Alias]: '!alias <apodo> [número]',
   [CommandKind.Excuse]: `!excusar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.AddSubmission]: `!agregar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.RemoveSubmission]: `!borrar <miembro> ${DATE_PLACEHOLDER}`,
@@ -44,6 +46,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.TimeZone]: 'cambia tu zona horaria',
   [CommandKind.Help]: 'esta ayuda',
   [CommandKind.Identity]: 'tu id de WhatsApp',
+  [CommandKind.Alias]: 'vincula un apodo a un número',
   [CommandKind.Excuse]: 'excusa un día sin romper la racha',
   [CommandKind.AddSubmission]: 'registra un día a mano',
   [CommandKind.RemoveSubmission]: 'borra el registro de un día',
@@ -56,6 +59,7 @@ const MEMBER_COMMANDS = [
   CommandKind.Ranking,
   CommandKind.TimeZone,
   CommandKind.Identity,
+  CommandKind.Alias,
   CommandKind.Help,
 ] as const;
 
@@ -102,6 +106,12 @@ function parseErrorReason(error: CommandParseError): string {
     }
     case CommandParseError.InvalidTimeZone: {
       return 'No reconozco esa zona horaria.';
+    }
+    case CommandParseError.InvalidPhone: {
+      return 'El número tiene que tener entre 6 y 15 dígitos.';
+    }
+    case CommandParseError.InvalidAlias: {
+      return 'Falta el apodo.';
     }
     default: {
       const unreachable: never = error;
@@ -248,6 +258,14 @@ export function summary(
     '🔥 Mejores rachas:',
     ...topLines,
   ].join('\n');
+}
+
+export function aliasPointsTo(alias: string, phone: string): string {
+  return `Listo: "${alias}" ahora apunta a +${phone}.`;
+}
+
+export function aliasChangeRefused(alias: string): string {
+  return `El apodo "${alias}" ya apunta a otro número. Solo un administrador puede cambiarlo.`;
 }
 
 export function memberNotFound(reference: string): string {

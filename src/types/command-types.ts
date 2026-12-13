@@ -11,6 +11,7 @@ export enum CommandKind {
   TimeZone = 'timezone',
   Help = 'help',
   Identity = 'identity',
+  Alias = 'alias',
   Excuse = 'excuse',
   AddSubmission = 'add_submission',
   RemoveSubmission = 'remove_submission',
@@ -34,6 +35,11 @@ export interface MemberDateArguments {
   date: CommandDate;
 }
 
+export interface AliasArguments {
+  alias: string;
+  phone: string | null;
+}
+
 export interface CommandArguments {
   [CommandKind.CheckIn]: NoArguments;
   [CommandKind.Me]: NoArguments;
@@ -42,6 +48,7 @@ export interface CommandArguments {
   [CommandKind.TimeZone]: { timeZone: TimeZoneId };
   [CommandKind.Help]: NoArguments;
   [CommandKind.Identity]: NoArguments;
+  [CommandKind.Alias]: AliasArguments;
   [CommandKind.Excuse]: MemberDateArguments;
   [CommandKind.AddSubmission]: MemberDateArguments;
   [CommandKind.RemoveSubmission]: MemberDateArguments;
@@ -57,6 +64,8 @@ export enum CommandParseError {
   MissingArguments = 'missing_arguments',
   InvalidDate = 'invalid_date',
   InvalidTimeZone = 'invalid_time_zone',
+  InvalidPhone = 'invalid_phone',
+  InvalidAlias = 'invalid_alias',
 }
 
 export enum CommandParseResultKind {

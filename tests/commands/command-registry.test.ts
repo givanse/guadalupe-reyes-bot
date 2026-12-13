@@ -185,6 +185,8 @@ describe('command registry', () => {
     expect(memberHelp).not.toContain('cualquier');
     expect(memberHelp).toContain('!yo');
     expect(memberHelp).toContain('!zona');
+    expect(memberHelp).toContain('!alias <apodo> [número]');
+    expect(memberHelp).toContain('vincula un apodo a un número');
     expect(memberHelp).not.toContain('!agregar');
     expect(adminHelp).toContain('!agregar');
     expect(adminHelp).toContain('!borrar');
@@ -228,5 +230,182 @@ describe('command registry', () => {
     ).toBe(ADMIN_ONLY);
     expect(repositories.submissions.listDatesByMember().size).toBe(0);
     expect(repositories.excusedDays.listDatesByMember().size).toBe(0);
+  });
+
+  it('links an alias to the sender phone', () => {
+    const ana = register('5215511111111:7@s.whatsapp.net', 'Ana');
+
+    const reply = runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      context(ana),
+    );
+
+    expect(reply).toBe('Listo: "red fox" ahora apunta a +5215511111111.');
+    expect(repositories.aliases.findByAlias('red fox')).toEqual({
+      alias: 'red fox',
+      phone: '5215511111111',
+    });
+  });
+
+  it('links an alias to an explicit phone', () => {
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+
+    const reply = runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: '5215522222222' },
+      context(ana),
+    );
+
+    expect(reply).toBe('Listo: "red fox" ahora apunta a +5215522222222.');
+    expect(repositories.aliases.findByAlias('RED FOX')?.phone).toBe(
+      '5215522222222',
+    );
+  });
+
+  it('treats the same alias and phone as success', () => {
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+    const beto = register('5215522222222@s.whatsapp.net', 'Beto');
+    runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      context(ana),
+    );
+
+    const reply = runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: '5215511111111' },
+      context(beto),
+    );
+
+    expect(reply).toBe('Listo: "red fox" ahora apunta a +5215511111111.');
+    expect(repositories.aliases.findByAlias('red fox')?.phone).toBe(
+      '5215511111111',
+    );
+  });
+
+  it('refuses to retarget an alias when the sender is not an admin', () => {
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+    const beto = register('5215522222222@s.whatsapp.net', 'Beto');
+    runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      context(ana),
+    );
+
+    const reply = runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      context(beto),
+    );
+
+    expect(reply).toBe(
+      'El apodo "red fox" ya apunta a otro número. Solo un administrador puede cambiarlo.',
+    );
+    expect(repositories.aliases.findByAlias('red fox')?.phone).toBe(
+      '5215511111111',
+    );
+  });
+
+  it('lets an admin point an alias at a different phone', () => {
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+    runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      context(ana),
+    );
+
+    const reply = runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: '5215522222222' },
+      context(admin, true),
+    );
+
+    expect(reply).toBe('Listo: "red fox" ahora apunta a +5215522222222.');
+    expect(repositories.aliases.findByAlias('red fox')?.phone).toBe(
+      '5215522222222',
+    );
+  });
+
+  it('excuses the member an alias points at', () => {
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+    runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      context(ana),
+    );
+
+    const reply = runCommand(
+      {
+        kind: CommandKind.Excuse,
+        memberReference: 'Red Fox',
+        date: { kind: CommandDateKind.Today },
+      },
+      context(admin, true),
+    );
+
+    expect(reply).toBe(
+      'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
+    );
+  });
+
+  it('does not let an alias beat a matching display name', () => {
+    const named = register('5215511111111@s.whatsapp.net', 'red fox');
+    const other = register('5215522222222@s.whatsapp.net', 'Beto');
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+    runCommand(
+      { kind: CommandKind.Alias, alias: 'red fox', phone: '5215522222222' },
+      context(other),
+    );
+
+    const reply = runCommand(
+      {
+        kind: CommandKind.Excuse,
+        memberReference: 'red fox',
+        date: { kind: CommandDateKind.Today },
+      },
+      context(admin, true),
+    );
+
+    expect(reply).toBe(
+      'Listo: red fox queda excusado el 2026-12-12. Su racha no se rompe.',
+    );
+    expect(repositories.excusedDays.listDatesByMember().get(named.id)).toEqual([
+      '2026-12-12',
+    ]);
+    expect(repositories.excusedDays.listDatesByMember().has(other.id)).toBe(
+      false,
+    );
+  });
+
+  it('keeps the member-not-found reply when the alias phone is not registered', () => {
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+
+    expect(
+      runCommand(
+        { kind: CommandKind.Alias, alias: 'fantasma', phone: '5215599999999' },
+        context(ana),
+      ),
+    ).toBe('Listo: "fantasma" ahora apunta a +5215599999999.');
+    expect(
+      runCommand(
+        {
+          kind: CommandKind.Excuse,
+          memberReference: 'fantasma',
+          date: { kind: CommandDateKind.Today },
+        },
+        context(admin, true),
+      ),
+    ).toBe(
+      'No encontré a un solo miembro que coincida con "fantasma". Usa su nombre completo o su número.',
+    );
+  });
+
+  it('asks for a number when the sender id has no usable phone', () => {
+    const lid = register('abc@lid', 'Lid');
+
+    expect(
+      runCommand(
+        { kind: CommandKind.Alias, alias: 'zorro', phone: null },
+        context(lid),
+      ),
+    ).toBe(
+      'El número tiene que tener entre 6 y 15 dígitos.\nUso: !alias <apodo> [número]',
+    );
+    expect(repositories.aliases.findByAlias('zorro')).toBeUndefined();
   });
 });

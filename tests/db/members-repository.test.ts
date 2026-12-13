@@ -196,8 +196,39 @@ describe('members repository', () => {
         displayName: 'ANA',
         defaultTimeZone: MADRID,
       });
+      repositories.aliases.set('ana', '5215522222222');
 
       expect(repositories.members.findByReference('ana')).toBeUndefined();
+    });
+
+    it('resolves an alias when no member name matches', () => {
+      repositories.aliases.set('Red Fox', '5215511111111');
+
+      expect(repositories.members.findByReference('red   fox')?.id).toBe(ANA);
+      expect(repositories.members.findByReference('@RED FOX')?.id).toBe(ANA);
+    });
+
+    it('resolves an alias against a JID with a device suffix', () => {
+      repositories.aliases.set('beto alias', '5215522222222');
+
+      expect(repositories.members.findByReference('beto alias')?.id).toBe(BETO);
+    });
+
+    it('prefers a display name over an alias', () => {
+      repositories.members.registerOrTouch({
+        id: CARLA,
+        displayName: 'red fox',
+        defaultTimeZone: MADRID,
+      });
+      repositories.aliases.set('red fox', '5215511111111');
+
+      expect(repositories.members.findByReference('Red Fox')?.id).toBe(CARLA);
+    });
+
+    it('returns undefined when the alias phone is not a member', () => {
+      repositories.aliases.set('fantasma', '5215599999999');
+
+      expect(repositories.members.findByReference('fantasma')).toBeUndefined();
     });
 
     it('returns undefined for an unknown reference', () => {

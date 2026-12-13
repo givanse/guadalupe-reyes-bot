@@ -33,6 +33,16 @@ export const submissions = sqliteTable(
   },
 );
 
+export const aliases = sqliteTable('aliases', {
+  alias: text('alias').primaryKey(),
+  phone: text('phone').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .$defaultFn(() => {
+      return new Date();
+    }),
+});
+
 export const excusedDays = sqliteTable(
   'excused_days',
   {

@@ -30,7 +30,7 @@ Docker Compose sets `DATA_DIR=/data` on the service. The process writes to the `
 
 Send these in the group. `!listo` records that member's exercise for their local day. Words after `!listo` are ignored. A photo, video, or other media message counts when the caption is `!listo`, with or without more words. Any other message is ignored. The bot reads a caption when there is one, and it does not download the file.
 
-`!excusar`, `!agregar`, and `!borrar` take a member and a date. The member is their display name or their phone digits, and the match must be unique. The date is `YYYY-MM-DD`, `hoy`, or `ayer`.
+`!excusar`, `!agregar`, and `!borrar` take a member and a date. The member is a display name, phone digits, or an alias from `!alias`. The match must be unique. A matching display name wins over an alias. The date is `YYYY-MM-DD`, `hoy`, or `ayer`.
 
 | Command | Who | Effect |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ Send these in the group. `!listo` records that member's exercise for their local
 | `!zona <IANA>` | anyone | Sets your time zone. Example: `!zona America/Mexico_City`. |
 | `!ayuda` | anyone | The help text. |
 | `!id` | anyone | The WhatsApp id the bot stored for you. |
+| `!alias <apodo> [número]` | anyone | Links the shorthand to a phone number. The number defaults to yours. Only an admin can point an existing shorthand at a different number. |
 | `!excusar <miembro> <fecha>` | admin | Excuses a day without breaking the streak. |
 | `!agregar <miembro> <fecha>` | admin | Records a day by hand. |
 | `!borrar <miembro> <fecha>` | admin | Deletes the record for a day. |
@@ -99,6 +100,8 @@ Stop with `docker compose down`. That leaves `./data` in place.
 
 Use one non-preemptible e2-micro in `us-central1`, `us-west1`, or `us-east1`. Give it a standard persistent disk. 10 GB is enough. Attach an ephemeral external IP, and leave the address ephemeral.
 
+The VM, the 10 GB standard disk, and egress are in the Compute Engine free tier. The ephemeral external IPv4 address costs about $0.005 per hour. That is $3.65 per month. The free tier includes one hour of that address per month.
+
 The bot makes outbound connections only. Allow SSH, and leave every other inbound port closed.
 
 Run one copy of a WhatsApp session. A second VM, a second container, or a laptop process using the same `auth.sqlite` makes WhatsApp replace the session. The bot then stops and asks you to shut the other process down.
@@ -122,28 +125,32 @@ gcloud compute instances create guadalupe-reyes-bot \
 sudo usermod -aG docker "$USER"
 ```
 
-4. Clone this repo on the VM. In `docker-compose.yml`, replace `build: .` with the image pushed by `.github/workflows/build.yml`:
-
-```yaml
-image: ghcr.io/OWNER/guadalupe-reyes-bot:latest
-```
-
-`OWNER/guadalupe-reyes-bot` is `${{ github.repository }}` in lowercase. GitHub Container Registry rejects an uppercase name.
-
-5. If the package is private, log in, then pull and start:
+4. On your machine, run the one-time setup.
 
 ```bash
-echo "$GITHUB_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin
-mkdir -p data
-sudo chown 1000:1000 data
-docker compose pull
-docker compose up -d --no-build
+scripts/gcp-deploy-setup.sh
+```
+
+The script prints three `gh variable set` commands. Run them. They set `GCP_PROJECT_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, and `GCP_SERVICE_ACCOUNT`.
+
+Grant your user `roles/compute.osAdminLogin` on the project. OS Login requires that role for SSH. The script grants it to the deployer service account.
+
+5. Create `/opt/guadalupe-reyes-bot/.env` before the first deploy. Copy it from `.env.example`. This is the only file you write by hand. Deploys do not create or overwrite it.
+
+```bash
+gcloud compute ssh guadalupe-reyes-bot --zone=us-central1-a --tunnel-through-iap
+```
+
+6. A push to `main` deploys. The first deploy starts the bot. On the VM, from `/opt/guadalupe-reyes-bot`, read the logs and scan the QR.
+
+```bash
+cd /opt/guadalupe-reyes-bot
 docker compose logs -f
 ```
 
-Scan the QR from those logs.
+If Docker says permission denied, repeat the `usermod` command in step 3 and open a new SSH session.
 
-6. Schedule the backup. The script runs on the host, against the bind mount, so `DATA_DIR` is the host path `./data`, not the container path `/data`. `sqlite3 .backup` snapshots a database the bot still has open.
+7. Schedule the backup. The script runs on the host, against the bind mount, so `DATA_DIR` is the host path `./data`, not the container path `/data`. `sqlite3 .backup` snapshots a database the bot still has open.
 
 ```bash
 crontab -e
@@ -155,7 +162,17 @@ crontab -e
 
 Set `BACKUP_BUCKET` in that crontab line when you want a copy in Cloud Storage. Example: `BACKUP_BUCKET=gs://PROJECT-bot-backups ./scripts/backup.sh`. The VM service account needs permission to write objects in that bucket.
 
-7. In Billing, open Budgets and alerts. Create a budget of 1 USD for this project and send email at 50, 90, and 100 percent.
+8. In Billing, open Budgets and alerts. Create a monthly budget of 5 USD for this project and send email at 50, 90, and 100 percent. The IPv4 address costs about $3.65 per month. A 1 USD budget alerts on that charge while the VM, disk, and egress stay in the free tier.
+
+## Continuous deployment
+
+A push to `main` runs `test`, then `image`, then `deploy`. `test` runs the unit tests and the end to end tests. `image` pushes `ghcr.io/givanse/guadalupe-reyes-bot:latest` and `ghcr.io/givanse/guadalupe-reyes-bot:<sha>`. `deploy` runs after `image` succeeds.
+
+`deploy` authenticates to Google Cloud with Workload Identity Federation. It copies `docker-compose.yml`, `scripts/backup.sh`, and `scripts/deploy-remote.sh` to the VM through IAP. On the VM, `scripts/deploy-remote.sh` logs in to GHCR with the workflow token and pulls the image. It then runs `docker compose up -d --no-build`.
+
+Re-run the workflow to redeploy the current `main` image. Re-run an older workflow run to roll back. To pin a build on the VM, edit the image line in `/opt/guadalupe-reyes-bot/docker-compose.yml` to `ghcr.io/givanse/guadalupe-reyes-bot:<sha>`. Run `docker compose up -d --no-build` from that directory. The next deploy overwrites that edit with the repo copy, which uses `:latest`.
+
+Secrets stay in `/opt/guadalupe-reyes-bot/.env` on the VM. The workflow does not write that file.
 
 ## Backups
 

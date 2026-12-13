@@ -1,8 +1,10 @@
 import { asc, eq, sql } from 'drizzle-orm';
 import { asMemberId, parseTimeZoneId } from '../../domain/identifiers.js';
+import { jidLocalPart } from '../../domain/jid.js';
 import type { MemberId, TimeZoneId } from '../../types/identifiers.js';
 import type { Member } from '../../types/member-types.js';
 import type {
+  AliasesRepository,
   MembersRepository,
   RegisterMemberInput,
 } from '../../types/repository-types.js';
@@ -13,7 +15,6 @@ type MemberRow = typeof members.$inferSelect;
 
 const PHONE_SEPARATORS = /[\s-]/g;
 const DIGITS_ONLY = /^\d+$/;
-const JID_LOCAL_PART_END = /[@:]/;
 
 function toMember(row: MemberRow): Member {
   const timeZone = parseTimeZoneId(row.timeZone);
@@ -29,20 +30,23 @@ function toMember(row: MemberRow): Member {
   };
 }
 
-function jidLocalPart(id: string): string {
-  return id.split(JID_LOCAL_PART_END)[0] ?? '';
+function referencePhone(reference: string): string | null {
+  const phone = reference.replace(/^\+/, '').replace(PHONE_SEPARATORS, '');
+  if (!DIGITS_ONLY.test(phone)) {
+    return null;
+  }
+  return phone;
 }
 
-function matchesReference(member: Member, reference: string): boolean {
-  const phone = reference.replace(/^\+/, '').replace(PHONE_SEPARATORS, '');
-  if (DIGITS_ONLY.test(phone)) {
+function withLocalPart(registered: readonly Member[], phone: string): Member[] {
+  return registered.filter((member) => {
     return jidLocalPart(member.id) === phone;
-  }
-  return member.displayName.toLowerCase() === reference.toLowerCase();
+  });
 }
 
 export function createMembersRepository(
   database: AppDatabase,
+  aliases: AliasesRepository,
 ): MembersRepository {
   const { orm } = database;
 
@@ -65,10 +69,25 @@ export function createMembersRepository(
     if (normalized === '') {
       return undefined;
     }
-    const matches = list().filter((member) => {
-      return matchesReference(member, normalized);
-    });
-    return matches.length === 1 ? matches[0] : undefined;
+    const registered = list();
+    const phone = referencePhone(normalized);
+    const memberMatches =
+      phone === null
+        ? registered.filter((member) => {
+            return (
+              member.displayName.toLowerCase() === normalized.toLowerCase()
+            );
+          })
+        : withLocalPart(registered, phone);
+    if (memberMatches.length > 0) {
+      return memberMatches.length === 1 ? memberMatches[0] : undefined;
+    }
+    const alias = aliases.findByAlias(normalized);
+    if (alias === undefined) {
+      return undefined;
+    }
+    const aliasMatches = withLocalPart(registered, alias.phone);
+    return aliasMatches.length === 1 ? aliasMatches[0] : undefined;
   }
 
   function registerOrTouch(input: RegisterMemberInput): Member {
