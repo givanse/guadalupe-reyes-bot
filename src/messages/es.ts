@@ -181,7 +181,7 @@ export function ranking(entries: readonly RankingEntry[]): string {
   return [
     '🏆 Ranking',
     ...entries.map((entry, index) => {
-      return `${index + 1}. ${entry.member.displayName}: ${days(entry.current)} de racha, ${entry.total} en total`;
+      return `${index + 1}. ${entry.member.displayName}: ${entry.current} racha, ${entry.total} total`;
     }),
   ].join('\n');
 }

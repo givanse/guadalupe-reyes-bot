@@ -164,8 +164,8 @@ describe('command registry', () => {
       });
 
     expect(lines).toHaveLength(16);
-    expect(lines[0]).toMatch(/^1\. Primo 01: 3 días .*3 en total/);
-    expect(lines[1]).toMatch(/^2\. Primo 00: 1 día .*2 en total/);
+    expect(lines[0]).toMatch(/^1\. Primo 01: 3 racha, 3 total$/);
+    expect(lines[1]).toMatch(/^2\. Primo 00: 1 racha, 2 total$/);
   });
 
   it('!ayuda shows admin commands only to admins', () => {
