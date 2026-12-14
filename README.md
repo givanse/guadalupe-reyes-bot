@@ -44,7 +44,7 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | `!zona <IANA>` | anyone | Sets your time zone. Example: `!zona America/Mexico_City`. |
 | `!ayuda` | anyone | The help text. |
 | `!id` | anyone | The WhatsApp id the bot stored for you. |
-| `!alias <apodo> [número]` | anyone | Links the shorthand to a phone number. The number defaults to yours. Only an admin can point an existing shorthand at a different number. |
+| `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. Only an admin can point an existing shorthand at a different number. |
 | `!excusar <miembro> <fecha>` | admin | Excuses a day without breaking the streak. |
 | `!agregar <miembro> <fecha>` | admin | Records a day by hand. |
 | `!borrar <miembro> <fecha>` | admin | Deletes the record for a day. |

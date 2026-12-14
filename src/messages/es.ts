@@ -32,7 +32,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
     '!zona <zona horaria, por ejemplo America/Mexico_City>',
   [CommandKind.Help]: '!ayuda',
   [CommandKind.Identity]: '!id',
-  [CommandKind.Alias]: '!alias <apodo> [número]',
+  [CommandKind.Alias]: '!alias <apodo> [número] o !alias @persona <apodo>',
   [CommandKind.Excuse]: `!excusar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.AddSubmission]: `!agregar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.RemoveSubmission]: `!borrar <miembro> ${DATE_PLACEHOLDER}`,
@@ -45,7 +45,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.TimeZone]: 'cambia tu zona horaria',
   [CommandKind.Help]: 'esta ayuda',
   [CommandKind.Identity]: 'tu id de WhatsApp',
-  [CommandKind.Alias]: 'vincula un apodo a un número',
+  [CommandKind.Alias]: 'vincula un apodo a un número o a alguien mencionado',
   [CommandKind.Excuse]: 'excusa un día sin romper la racha',
   [CommandKind.AddSubmission]: 'registra un día a mano',
   [CommandKind.RemoveSubmission]: 'borra el registro de un día',
@@ -110,6 +110,9 @@ function parseErrorReason(error: CommandParseError): string {
     }
     case CommandParseError.InvalidAlias: {
       return 'Falta el apodo.';
+    }
+    case CommandParseError.MissingMention: {
+      return 'Menciona a la persona escribiendo @ y eligiéndola de la lista.';
     }
     default: {
       const unreachable: never = error;

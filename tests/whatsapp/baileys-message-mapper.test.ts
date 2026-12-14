@@ -39,9 +39,26 @@ describe('mapBaileysMessage', () => {
       senderName: 'Tía Lupe',
       kind: MessageKind.Text,
       text: 'hice 5km',
+      mentionedIds: [],
       sentAt: new Date(SENT_AT_SECONDS * 1000),
       fromMe: false,
     });
+  });
+
+  it('maps phone and resolved LID mentions and drops unresolved ones', () => {
+    const lid = '100000000000001@lid';
+    const unknownLid = '100000000000002@lid';
+    const phoneJid = '5215599999999@s.whatsapp.net';
+    const mapped = mapBaileysMessage(
+      groupMessage({
+        extendedTextMessage: {
+          text: '!alias @gaston givanse',
+          contextInfo: { mentionedJid: [SENDER, lid, unknownLid] },
+        },
+      }),
+      new Map([[lid, phoneJid]]),
+    );
+    expect(mapped?.mentionedIds).toEqual([SENDER, phoneJid]);
   });
 
   it('maps a direct message with the sender as the chat', () => {

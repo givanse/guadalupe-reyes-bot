@@ -16,6 +16,7 @@ export interface LocalIncomingInput {
   senderId: MemberId;
   senderName?: string;
   text?: string;
+  mentions?: MemberId[];
   media?: boolean;
   sentAt: Date;
   messageId?: MessageId;

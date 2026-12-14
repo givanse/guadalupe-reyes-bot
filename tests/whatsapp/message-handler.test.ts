@@ -104,6 +104,7 @@ describe('message handler', () => {
       senderName: 'Ana',
       kind: MessageKind.Text,
       text: '!listo',
+      mentionedIds: [],
       sentAt: clock.now(),
       fromMe: false,
       ...overrides,

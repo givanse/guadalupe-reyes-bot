@@ -43,6 +43,33 @@ function mapContent(content: WAMessageContent): MappedContent | null {
   return null;
 }
 
+export function mentionedJidsOf(raw: WAMessage): string[] {
+  const content = normalizeMessageContent(raw.message);
+  if (content === undefined) {
+    return [];
+  }
+  const withContext =
+    content.extendedTextMessage ??
+    content.imageMessage ??
+    content.videoMessage ??
+    content.documentMessage;
+  return withContext?.contextInfo?.mentionedJid ?? [];
+}
+
+function resolveMentionedIds(
+  raw: WAMessage,
+  phoneJidByLid: ReadonlyMap<string, string>,
+): MemberId[] {
+  const ids: MemberId[] = [];
+  for (const jid of mentionedJidsOf(raw)) {
+    const phoneJid = isLidUser(jid) === true ? phoneJidByLid.get(jid) : jid;
+    if (phoneJid !== undefined && isPnUser(phoneJid) === true) {
+      ids.push(asMemberId(jidNormalizedUser(phoneJid)));
+    }
+  }
+  return ids;
+}
+
 function resolveSenderId(key: WAMessageKey): MemberId | null {
   const participant = key.participant;
   if (participant == null || participant === '') {
@@ -113,7 +140,10 @@ function isGroupStatus(raw: WAMessage): boolean {
   );
 }
 
-export function mapBaileysMessage(raw: WAMessage): IncomingMessage | null {
+export function mapBaileysMessage(
+  raw: WAMessage,
+  phoneJidByLid: ReadonlyMap<string, string> = new Map(),
+): IncomingMessage | null {
   const { key } = raw;
   const chat = resolveChat(key);
   if (chat === null) {
@@ -146,6 +176,7 @@ export function mapBaileysMessage(raw: WAMessage): IncomingMessage | null {
     senderName: raw.pushName ?? '',
     kind: mapped.kind,
     text: mapped.text,
+    mentionedIds: resolveMentionedIds(raw, phoneJidByLid),
     sentAt: new Date(timestampSeconds * 1000),
     fromMe: key.fromMe === true,
   };

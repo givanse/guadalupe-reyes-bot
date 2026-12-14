@@ -17,6 +17,15 @@ function buildContent(input: LocalIncomingInput): WAMessageContent {
   if (input.media === true) {
     return { imageMessage: { caption: input.text ?? null } };
   }
+  const mentions = input.mentions ?? [];
+  if (mentions.length > 0) {
+    return {
+      extendedTextMessage: {
+        text: input.text ?? '',
+        contextInfo: { mentionedJid: [...mentions] },
+      },
+    };
+  }
   return { conversation: input.text ?? '' };
 }
 

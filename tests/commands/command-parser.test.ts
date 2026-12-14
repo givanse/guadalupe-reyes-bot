@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseCommand } from '../../src/commands/command-parser.js';
 import {
   CommandDateKind,
+  AliasTargetKind,
   CommandKind,
   CommandParseError,
   CommandParseResultKind,
@@ -177,7 +178,41 @@ describe('parseCommand', () => {
   ])('parses %s', (text, alias, phone) => {
     expect(parseCommand(text)).toEqual({
       kind: CommandParseResultKind.Parsed,
-      command: { kind: CommandKind.Alias, alias, phone },
+      command: {
+        kind: CommandKind.Alias,
+        alias,
+        target:
+          phone === null
+            ? { kind: AliasTargetKind.Sender }
+            : { kind: AliasTargetKind.Phone, phone },
+      },
+    });
+  });
+
+  it.each([
+    ['!alias @5215511111111 givanse', 'givanse'],
+    ['!alias @gaston Red   Fox', 'red fox'],
+    ['!alias   @5215511111111   GIVANSE  ', 'givanse'],
+  ])('parses %s as an alias for a mentioned person', (text, alias) => {
+    expect(parseCommand(text)).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.Alias,
+        alias,
+        target: { kind: AliasTargetKind.Mention },
+      },
+    });
+  });
+
+  it.each([
+    '!alias @5215511111111',
+    '!alias @5215511111111 5512345678',
+    '!alias @5215511111111 +55 1234 5678',
+  ])('reports a missing shorthand for the mention in "%s"', (text) => {
+    expect(parseCommand(text)).toEqual({
+      kind: CommandParseResultKind.Invalid,
+      error: CommandParseError.InvalidAlias,
+      commandKind: CommandKind.Alias,
     });
   });
 

@@ -9,8 +9,17 @@ import {
   parseLocalDate,
   parseTimeZoneId,
 } from '../../src/domain/identifiers.js';
-import { ADMIN_ONLY, streakStatus } from '../../src/messages/es.js';
-import { CommandDateKind, CommandKind } from '../../src/types/command-types.js';
+import {
+  ADMIN_ONLY,
+  invalidCommand,
+  streakStatus,
+} from '../../src/messages/es.js';
+import {
+  AliasTargetKind,
+  CommandDateKind,
+  CommandKind,
+  CommandParseError,
+} from '../../src/types/command-types.js';
 import type { CommandContext } from '../../src/types/command-types.js';
 import type {
   LocalDate,
@@ -77,6 +86,7 @@ describe('command registry', () => {
         messageId: asMessageId(`ctx-${sender.id}`),
         sentAt: clock.now(),
         chatKind: ChatKind.Group,
+        mentionedIds: [],
       },
     };
   }
@@ -228,7 +238,11 @@ describe('command registry', () => {
     const ana = register('5215511111111:7@s.whatsapp.net', 'Ana');
 
     const reply = runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Sender },
+      },
       context(ana),
     );
 
@@ -243,7 +257,11 @@ describe('command registry', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
 
     const reply = runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: '5215522222222' },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Phone, phone: '5215522222222' },
+      },
       context(ana),
     );
 
@@ -257,12 +275,20 @@ describe('command registry', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
     const beto = register('5215522222222@s.whatsapp.net', 'Beto');
     runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Sender },
+      },
       context(ana),
     );
 
     const reply = runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: '5215511111111' },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Phone, phone: '5215511111111' },
+      },
       context(beto),
     );
 
@@ -276,12 +302,20 @@ describe('command registry', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
     const beto = register('5215522222222@s.whatsapp.net', 'Beto');
     runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Sender },
+      },
       context(ana),
     );
 
     const reply = runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Sender },
+      },
       context(beto),
     );
 
@@ -297,12 +331,20 @@ describe('command registry', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
     const admin = register('5215500000000@s.whatsapp.net', 'Papá');
     runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Sender },
+      },
       context(ana),
     );
 
     const reply = runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: '5215522222222' },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Phone, phone: '5215522222222' },
+      },
       context(admin, true),
     );
 
@@ -316,7 +358,11 @@ describe('command registry', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
     const admin = register('5215500000000@s.whatsapp.net', 'Papá');
     runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: null },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Sender },
+      },
       context(ana),
     );
 
@@ -339,7 +385,11 @@ describe('command registry', () => {
     const other = register('5215522222222@s.whatsapp.net', 'Beto');
     const admin = register('5215500000000@s.whatsapp.net', 'Papá');
     runCommand(
-      { kind: CommandKind.Alias, alias: 'red fox', phone: '5215522222222' },
+      {
+        kind: CommandKind.Alias,
+        alias: 'red fox',
+        target: { kind: AliasTargetKind.Phone, phone: '5215522222222' },
+      },
       context(other),
     );
 
@@ -369,7 +419,11 @@ describe('command registry', () => {
 
     expect(
       runCommand(
-        { kind: CommandKind.Alias, alias: 'fantasma', phone: '5215599999999' },
+        {
+          kind: CommandKind.Alias,
+          alias: 'fantasma',
+          target: { kind: AliasTargetKind.Phone, phone: '5215599999999' },
+        },
         context(ana),
       ),
     ).toBe('Listo: "fantasma" ahora apunta a +5215599999999.');
@@ -392,12 +446,14 @@ describe('command registry', () => {
 
     expect(
       runCommand(
-        { kind: CommandKind.Alias, alias: 'zorro', phone: null },
+        {
+          kind: CommandKind.Alias,
+          alias: 'zorro',
+          target: { kind: AliasTargetKind.Sender },
+        },
         context(lid),
       ),
-    ).toBe(
-      'El número tiene que tener entre 6 y 15 dígitos.\nUso: !alias <apodo> [número]',
-    );
+    ).toBe(invalidCommand(CommandParseError.InvalidPhone, CommandKind.Alias));
     expect(repositories.aliases.findByAlias('zorro')).toBeUndefined();
   });
 });

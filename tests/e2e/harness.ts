@@ -105,6 +105,17 @@ export class Harness {
     await this.deliver(name, { text, messageId });
   }
 
+  async sayMentioning(
+    name: string,
+    text: string,
+    mentionedName: string,
+  ): Promise<void> {
+    await this.deliver(name, {
+      text,
+      mentions: [this.memberId(mentionedName)],
+    });
+  }
+
   async sayMedia(name: string, caption?: string): Promise<void> {
     await this.deliver(name, { text: caption, media: true });
   }
@@ -172,7 +183,12 @@ export class Harness {
 
   private async deliver(
     name: string,
-    input: { text?: string; media?: boolean; messageId?: MessageId },
+    input: {
+      text?: string;
+      media?: boolean;
+      messageId?: MessageId;
+      mentions?: MemberId[];
+    },
   ): Promise<void> {
     const displayName = name.trim();
     await this.transport.receive({
@@ -181,6 +197,7 @@ export class Harness {
       senderName: displayName,
       text: input.text,
       media: input.media,
+      mentions: input.mentions,
       sentAt: this.clock.now(),
       messageId: input.messageId ?? this.nextMessageId(),
     });

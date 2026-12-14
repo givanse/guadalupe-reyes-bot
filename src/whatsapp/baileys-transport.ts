@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   DisconnectReason,
+  isLidUser,
   makeWASocket,
   useSqliteAuthState,
 } from '@whiskeysockets/baileys';
@@ -20,7 +21,10 @@ import type {
   MessageRef,
   WhatsAppTransport,
 } from '../types/whatsapp-types.js';
-import { mapBaileysMessage } from './baileys-message-mapper.js';
+import {
+  mapBaileysMessage,
+  mentionedJidsOf,
+} from './baileys-message-mapper.js';
 
 export interface BaileysTransportOptions {
   authDir: string;
@@ -308,16 +312,36 @@ export class BaileysTransport implements WhatsAppTransport {
       return;
     }
     for (const raw of upsert.messages) {
-      const message = this.mapSafely(raw);
-      if (message !== null) {
-        this.enqueue(message);
-      }
+      this.enqueue(raw);
     }
   }
 
-  private mapSafely(raw: WAMessage): IncomingMessage | null {
+  private async phoneJidsByLid(
+    socket: WASocket,
+    raw: WAMessage,
+  ): Promise<Map<string, string>> {
+    const phoneJids = new Map<string, string>();
+    for (const jid of mentionedJidsOf(raw)) {
+      if (isLidUser(jid) !== true) {
+        continue;
+      }
+      const phoneJid =
+        await socket.signalRepository.lidMapping.getPNForLID(jid);
+      if (phoneJid !== null) {
+        phoneJids.set(jid, phoneJid);
+      }
+    }
+    return phoneJids;
+  }
+
+  private async mapSafely(raw: WAMessage): Promise<IncomingMessage | null> {
     try {
-      return mapBaileysMessage(raw);
+      const socket = this.socket;
+      const phoneJids =
+        socket === null
+          ? new Map<string, string>()
+          : await this.phoneJidsByLid(socket, raw);
+      return mapBaileysMessage(raw, phoneJids);
     } catch (error) {
       this.logger.error(
         { err: error, messageId: raw.key.id },
@@ -327,12 +351,16 @@ export class BaileysTransport implements WhatsAppTransport {
     }
   }
 
-  private enqueue(message: IncomingMessage): void {
+  private enqueue(raw: WAMessage): void {
     const handler = this.onMessage;
     if (handler === null) {
       return;
     }
     this.deliveries = this.deliveries.then(async () => {
+      const message = await this.mapSafely(raw);
+      if (message === null) {
+        return;
+      }
       try {
         await handler(message);
       } catch (error) {

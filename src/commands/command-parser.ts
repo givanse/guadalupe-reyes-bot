@@ -4,6 +4,7 @@ import { parseLocalDate, parseTimeZoneId } from '../domain/identifiers.js';
 import { isPhoneDigits } from '../domain/phone.js';
 import { COMMAND_NAMES, RELATIVE_DATE_WORDS } from '../messages/es.js';
 import {
+  AliasTargetKind,
   CommandDateKind,
   CommandKind,
   CommandParseError,
@@ -17,6 +18,7 @@ import type {
 import type { LocalDate, TimeZoneId } from '../types/identifiers.js';
 
 const COMMAND_PREFIX = '!';
+const MENTION_PREFIX = '@';
 const DIGITS_AND_DASHES = /^(?=.*\d)[\d-]+$/;
 const PLUS_THEN_DIGITS_AND_DASHES = /^(?=.*\d)\+[\d-]+$/;
 
@@ -68,9 +70,28 @@ function trailingPhoneStart(tokens: readonly string[]): number {
   return start;
 }
 
+function parseMentionAlias(args: readonly string[]): ArgumentsResult {
+  const aliasTokens = args.slice(1);
+  if (aliasTokens.length === 0 || trailingPhoneStart(aliasTokens) === 0) {
+    return { ok: false, error: CommandParseError.InvalidAlias };
+  }
+  return {
+    ok: true,
+    command: {
+      kind: CommandKind.Alias,
+      alias: normalizeAlias(aliasTokens.join(' ')),
+      target: { kind: AliasTargetKind.Mention },
+    },
+  };
+}
+
 function parseAlias(args: readonly string[]): ArgumentsResult {
-  if (args.length === 0) {
+  const first = args[0];
+  if (first === undefined) {
     return { ok: false, error: CommandParseError.MissingArguments };
+  }
+  if (first.startsWith(MENTION_PREFIX)) {
+    return parseMentionAlias(args);
   }
   const phoneStart = trailingPhoneStart(args);
   const aliasTokens = args.slice(0, phoneStart);
@@ -78,11 +99,8 @@ function parseAlias(args: readonly string[]): ArgumentsResult {
   if (aliasTokens.length === 0) {
     return { ok: false, error: CommandParseError.InvalidAlias };
   }
-  const phone =
-    phoneTokens.length === 0
-      ? null
-      : phoneTokens.join('').replace(/\D/g, '');
-  if (phone !== null && !isPhoneDigits(phone)) {
+  const phone = phoneTokens.join('').replace(/\D/g, '');
+  if (phoneTokens.length > 0 && !isPhoneDigits(phone)) {
     return { ok: false, error: CommandParseError.InvalidPhone };
   }
   return {
@@ -90,7 +108,10 @@ function parseAlias(args: readonly string[]): ArgumentsResult {
     command: {
       kind: CommandKind.Alias,
       alias: normalizeAlias(aliasTokens.join(' ')),
-      phone,
+      target:
+        phoneTokens.length === 0
+          ? { kind: AliasTargetKind.Sender }
+          : { kind: AliasTargetKind.Phone, phone },
     },
   };
 }

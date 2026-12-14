@@ -22,6 +22,7 @@ export interface IncomingMessage extends MessageRef {
   senderName: string;
   kind: MessageKind;
   text: string;
+  mentionedIds: MemberId[];
   sentAt: Date;
   fromMe: boolean;
 }

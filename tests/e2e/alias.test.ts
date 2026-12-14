@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { invalidCommand } from '../../src/messages/es.js';
+import {
+  CommandKind,
+  CommandParseError,
+} from '../../src/types/command-types.js';
 import { createHarness } from './harness.js';
 import type { Harness } from './harness.js';
 
@@ -58,6 +63,52 @@ describe('alias command', () => {
 
     expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: red fox queda excusado el 2026-12-12. Su racha no se rompe.',
+    );
+  });
+
+  it('links an alias to the person mentioned in the command', async () => {
+    await harness.say('Ana', '!id');
+    const phone = harness.lastReply().replace('Tu id es: ', '').split('@')[0];
+    await harness.say('Beto', '!listo');
+
+    await harness.sayMentioning('Beto', `!alias @${phone} givanse`, 'Ana');
+
+    expect(harness.lastDirectReply('Beto')).toBe(
+      `Listo: "givanse" ahora apunta a +${phone}.`,
+    );
+
+    await harness.say('Admin', '!excusar givanse hoy');
+
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
+    );
+  });
+
+  it('accepts an alias with spaces for a mentioned person and for the sender', async () => {
+    await harness.say('Ana', '!listo');
+
+    await harness.sayMentioning(
+      'Beto',
+      '!alias @5215500000001 the red fox',
+      'Ana',
+    );
+    await harness.say('Beto', '!alias the blue fox');
+    await harness.say('Admin', '!excusar the red fox hoy');
+
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
+    );
+    await harness.say('Admin', '!excusar the blue fox hoy');
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: Beto queda excusado el 2026-12-12. Su racha no se rompe.',
+    );
+  });
+
+  it('asks for a real mention when the @ is not a mention', async () => {
+    await harness.say('Beto', '!alias @gaston givanse');
+
+    expect(harness.lastDirectReply('Beto')).toBe(
+      invalidCommand(CommandParseError.MissingMention, CommandKind.Alias),
     );
   });
 

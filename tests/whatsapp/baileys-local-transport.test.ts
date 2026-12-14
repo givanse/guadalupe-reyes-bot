@@ -61,6 +61,7 @@ describe('BaileysLocalTransport', () => {
         text: 'corrí 5km',
         sentAt: SENT_AT,
         fromMe: false,
+        mentionedIds: [],
       },
     ]);
   });

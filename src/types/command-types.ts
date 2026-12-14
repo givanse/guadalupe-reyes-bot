@@ -34,9 +34,20 @@ export interface MemberDateArguments {
   date: CommandDate;
 }
 
+export enum AliasTargetKind {
+  Sender = 'sender',
+  Phone = 'phone',
+  Mention = 'mention',
+}
+
+export type AliasTarget =
+  | { kind: AliasTargetKind.Sender }
+  | { kind: AliasTargetKind.Phone; phone: string }
+  | { kind: AliasTargetKind.Mention };
+
 export interface AliasArguments {
   alias: string;
-  phone: string | null;
+  target: AliasTarget;
 }
 
 export interface CommandArguments {
@@ -64,6 +75,7 @@ export enum CommandParseError {
   InvalidTimeZone = 'invalid_time_zone',
   InvalidPhone = 'invalid_phone',
   InvalidAlias = 'invalid_alias',
+  MissingMention = 'missing_mention',
 }
 
 export enum CommandParseResultKind {
@@ -87,7 +99,10 @@ export interface CommandContext {
   now: Date;
   repositories: Repositories;
   react(emoji: string): void;
-  message: Pick<IncomingMessage, 'messageId' | 'sentAt' | 'chatKind'>;
+  message: Pick<
+    IncomingMessage,
+    'messageId' | 'sentAt' | 'chatKind' | 'mentionedIds'
+  >;
 }
 
 export interface CommandDefinition<K extends CommandKind> {
