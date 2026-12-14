@@ -48,6 +48,44 @@ describe('help', () => {
     expect(text).toContain('!excusar');
   });
 
+  it('formats the help with bold headings, monospace commands and blank lines', () => {
+    expect(help(false, ChatKind.Direct)).toBe(
+      [
+        '*¡Hola!* Por mensaje privado puedo hacer esto:',
+        '',
+        '*Comandos*',
+        '',
+        '`!racha`',
+        'tu racha actual, por mensaje privado',
+        '',
+        '`!ranking`',
+        'la tabla de rachas',
+        '',
+        '`!ranking-csv`',
+        'la tabla de rachas en un archivo CSV',
+        '',
+        '`!zona <zona horaria, por ejemplo America/Mexico_City>`',
+        'cambia tu zona horaria',
+        '',
+        '`!alias <apodo> [número]`',
+        '`!alias @persona <apodo>`',
+        'vincula un apodo a un número o a alguien mencionado',
+        '',
+        '`!ayuda`',
+        'esta ayuda',
+      ].join('\n'),
+    );
+  });
+
+  it('adds the admin commands as their own section after the member commands', () => {
+    const text = help(true, ChatKind.Group);
+
+    expect(text).toContain('*Para administradores*\n\n`!excusar ');
+    expect(text.indexOf('*Comandos*')).toBeLessThan(
+      text.indexOf('*Para administradores*'),
+    );
+  });
+
   it('puts the unsupported notice before the direct message help', () => {
     expect(unsupportedInDirect(false)).toBe(
       `${UNSUPPORTED_IN_DIRECT}\n\n${help(false, ChatKind.Direct)}`,

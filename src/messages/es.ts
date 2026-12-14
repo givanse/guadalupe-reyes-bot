@@ -34,7 +34,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
     '!zona <zona horaria, por ejemplo America/Mexico_City>',
   [CommandKind.Help]: '!ayuda',
   [CommandKind.Identity]: '!id',
-  [CommandKind.Alias]: '!alias <apodo> [número] o !alias @persona <apodo>',
+  [CommandKind.Alias]: '!alias <apodo> [número]\n!alias @persona <apodo>',
   [CommandKind.Excuse]: `!excusar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.AddSubmission]: `!agregar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.RemoveSubmission]: `!borrar <miembro> ${DATE_PLACEHOLDER}`,
@@ -135,25 +135,34 @@ export function invalidCommand(
 export const UNSUPPORTED_IN_DIRECT =
   'Eso no se puede usar por mensaje privado.';
 
+function helpSection(title: string, kinds: readonly CommandKind[]): string {
+  const entries = kinds.map((kind) => {
+    const syntax = COMMAND_SYNTAX[kind]
+      .split('\n')
+      .map((line) => {
+        return `\`${line}\``;
+      })
+      .join('\n');
+    return `${syntax}\n${COMMAND_DESCRIPTIONS[kind]}`;
+  });
+  return [`*${title}*`, ...entries].join('\n\n');
+}
+
 export function help(isAdmin: boolean, chatKind: ChatKind): string {
-  const describe = (kind: CommandKind): string => {
-    return `• ${COMMAND_SYNTAX[kind]}: ${COMMAND_DESCRIPTIONS[kind]}`;
-  };
   const memberOnlyDirect = chatKind === ChatKind.Direct && !isAdmin;
-  const lines = [
+  const sections = [
     memberOnlyDirect
-      ? '¡Hola! Por mensaje privado puedo hacer esto:'
-      : '¡Hola! Para registrar tu ejercicio del día, manda !listo.',
-    '',
-    'Comandos:',
-    ...(memberOnlyDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS).map(
-      describe,
+      ? '*¡Hola!* Por mensaje privado puedo hacer esto:'
+      : '*¡Hola!* Para registrar tu ejercicio del día, manda `!listo`.',
+    helpSection(
+      'Comandos',
+      memberOnlyDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS,
     ),
   ];
   if (isAdmin) {
-    lines.push('', 'Para administradores:', ...ADMIN_COMMANDS.map(describe));
+    sections.push(helpSection('Para administradores', ADMIN_COMMANDS));
   }
-  return lines.join('\n');
+  return sections.join('\n\n');
 }
 
 export const CHECK_IN_REACTION = '💪';
