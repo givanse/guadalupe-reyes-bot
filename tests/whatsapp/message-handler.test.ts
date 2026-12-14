@@ -78,6 +78,10 @@ class FailingSender {
     return Promise.reject(new Error('socket closed'));
   }
 
+  sendFile(): Promise<void> {
+    return Promise.resolve();
+  }
+
   react(): Promise<void> {
     return Promise.resolve();
   }
@@ -598,6 +602,31 @@ describe('message handler', () => {
         ...overrides,
       });
     }
+
+    describe('ranking csv', () => {
+      it('sends the file to the sender by direct message when asked in the group', async () => {
+        await handle(message({ text: '!listo' }));
+
+        await handle(message({ text: '!ranking-csv' }));
+
+        expect(sender.files).toHaveLength(1);
+        expect(sender.files[0]?.chatId).toBe(ANA);
+        expect(sender.files[0]?.file.fileName).toBe('ranking-2026-12-12.csv');
+        expect(sender.texts()).toEqual([]);
+      });
+
+      it('sends the file in the same chat when asked by direct message', async () => {
+        await handle(message({ text: '!listo' }));
+
+        await handle(direct(ANA, '!ranking-csv', { senderName: 'Ana' }));
+
+        expect(
+          sender.files.map((sent) => {
+            return sent.chatId;
+          }),
+        ).toEqual([ANA]);
+      });
+    });
 
     it('runs an admin command from an admin and replies in that chat', async () => {
       await handle(message({ text: '!listo' }));

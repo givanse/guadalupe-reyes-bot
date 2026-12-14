@@ -1,9 +1,14 @@
 import type { ChatId, MemberId, MessageId } from './identifiers.js';
-import type { MessageRef } from './whatsapp-types.js';
+import type { FileAttachment, MessageRef } from './whatsapp-types.js';
 
 export interface SentMessage {
   chatId: ChatId;
   text: string;
+}
+
+export interface SentFile {
+  chatId: ChatId;
+  file: FileAttachment;
 }
 
 export interface SentReaction {

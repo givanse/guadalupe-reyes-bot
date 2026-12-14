@@ -16,6 +16,7 @@ import qrcode from 'qrcode-terminal';
 import type { Logger } from '../logger.js';
 import type { ChatId } from '../types/identifiers.js';
 import type {
+  FileAttachment,
   IncomingMessage,
   IncomingMessageHandler,
   MessageRef,
@@ -169,6 +170,19 @@ export class BaileysTransport implements WhatsAppTransport {
       throw new Error('WhatsApp socket is not available');
     }
     await socket.sendMessage(chatId, { text });
+  }
+
+  async sendFile(chatId: ChatId, file: FileAttachment): Promise<void> {
+    await this.waitForOpen(SEND_OPEN_TIMEOUT_MS);
+    const socket = this.socket;
+    if (socket === null) {
+      throw new Error('WhatsApp socket is not available');
+    }
+    await socket.sendMessage(chatId, {
+      document: Buffer.from(file.content, 'utf8'),
+      mimetype: file.mimeType,
+      fileName: file.fileName,
+    });
   }
 
   async react(target: MessageRef, emoji: string): Promise<void> {

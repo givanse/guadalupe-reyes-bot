@@ -145,6 +145,7 @@ function parseArguments(
     case CommandKind.CheckIn:
     case CommandKind.Streak:
     case CommandKind.Ranking:
+    case CommandKind.RankingCsv:
     case CommandKind.Help:
     case CommandKind.Identity: {
       return { ok: true, command: { kind } };
@@ -175,7 +176,7 @@ function parseArguments(
 }
 
 function commandName(body: string): string | null {
-  const match = /^\p{L}+/u.exec(body);
+  const match = /^\p{L}+(?:-\p{L}+)*/u.exec(body);
   if (match === null) {
     return null;
   }

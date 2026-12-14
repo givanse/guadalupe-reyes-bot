@@ -22,6 +22,7 @@ import type {
   MessageId,
   TimeZoneId,
 } from '../../src/types/identifiers.js';
+import type { FileAttachment } from '../../src/types/whatsapp-types.js';
 import { BaileysLocalTransport } from '../../src/whatsapp/baileys-local-transport.js';
 import { FakeClock } from '../helpers/fake-clock.js';
 
@@ -146,6 +147,17 @@ export class Harness {
 
   lastGroupReply(): string {
     return this.groupReplies().at(-1) ?? '';
+  }
+
+  directFiles(name: string): FileAttachment[] {
+    const target = asDirectChatId(this.memberId(name));
+    return this.transport.files
+      .filter((sent) => {
+        return sent.chatId === target;
+      })
+      .map((sent) => {
+        return sent.file;
+      });
   }
 
   directReplies(name: string): string[] {

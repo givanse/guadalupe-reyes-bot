@@ -1,5 +1,6 @@
 import type { ChatId } from '../../src/types/identifiers.js';
 import type {
+  FileAttachment,
   MessageRef,
   WhatsAppTransport,
 } from '../../src/types/whatsapp-types.js';
@@ -9,6 +10,11 @@ export interface SentText {
   text: string;
 }
 
+export interface SentFile {
+  chatId: ChatId;
+  file: FileAttachment;
+}
+
 export interface SentReaction {
   target: MessageRef;
   emoji: string;
@@ -16,13 +22,19 @@ export interface SentReaction {
 
 export class RecordingSender implements Pick<
   WhatsAppTransport,
-  'sendText' | 'react'
+  'sendText' | 'sendFile' | 'react'
 > {
   readonly sent: SentText[] = [];
   readonly reactions: SentReaction[] = [];
+  readonly files: SentFile[] = [];
 
   sendText(chatId: ChatId, text: string): Promise<void> {
     this.sent.push({ chatId, text });
+    return Promise.resolve();
+  }
+
+  sendFile(chatId: ChatId, file: FileAttachment): Promise<void> {
+    this.files.push({ chatId, file });
     return Promise.resolve();
   }
 

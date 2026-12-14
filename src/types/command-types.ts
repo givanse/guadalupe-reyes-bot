@@ -1,12 +1,13 @@
 import type { Repositories } from '../db/create-repositories.js';
 import type { LocalDate, TimeZoneId } from './identifiers.js';
 import type { Member } from './member-types.js';
-import type { IncomingMessage } from './whatsapp-types.js';
+import type { FileAttachment, IncomingMessage } from './whatsapp-types.js';
 
 export enum CommandKind {
   CheckIn = 'check_in',
   Streak = 'streak',
   Ranking = 'ranking',
+  RankingCsv = 'ranking_csv',
   TimeZone = 'timezone',
   Help = 'help',
   Identity = 'identity',
@@ -54,6 +55,7 @@ export interface CommandArguments {
   [CommandKind.CheckIn]: NoArguments;
   [CommandKind.Streak]: NoArguments;
   [CommandKind.Ranking]: NoArguments;
+  [CommandKind.RankingCsv]: NoArguments;
   [CommandKind.TimeZone]: { timeZone: TimeZoneId };
   [CommandKind.Help]: NoArguments;
   [CommandKind.Identity]: NoArguments;
@@ -99,6 +101,7 @@ export interface CommandContext {
   now: Date;
   repositories: Repositories;
   react(emoji: string): void;
+  attach(file: FileAttachment): void;
   message: Pick<
     IncomingMessage,
     'messageId' | 'sentAt' | 'chatKind' | 'mentionedIds'

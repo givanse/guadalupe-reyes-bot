@@ -82,6 +82,9 @@ describe('command registry', () => {
       react: () => {
         return undefined;
       },
+      attach: () => {
+        return undefined;
+      },
       message: {
         messageId: asMessageId(`ctx-${sender.id}`),
         sentAt: clock.now(),

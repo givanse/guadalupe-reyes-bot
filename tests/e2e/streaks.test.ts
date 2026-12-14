@@ -53,6 +53,29 @@ describe('streaks', () => {
     );
   });
 
+  it('sends the ranking as a CSV file by direct message', async () => {
+    await checkInThreeDays(harness);
+    harness.transport.clearSent();
+
+    await harness.say('Beto', '!ranking-csv');
+
+    expect(harness.replies()).toEqual([]);
+    expect(harness.transport.files).toHaveLength(1);
+    expect(harness.directFiles('Beto')).toEqual([
+      {
+        fileName: 'ranking-2026-12-12.csv',
+        mimeType: 'text/csv',
+        content: [
+          '\uFEFFposicion,nombre,racha,racha_maxima,total',
+          '1,Ana,3,3,3',
+          '2,Ceci,2,2,2',
+          '3,Beto,1,1,2',
+          '',
+        ].join('\n'),
+      },
+    ]);
+  });
+
   it('keeps yesterday streak alive while today is still pending', async () => {
     await checkInThreeDays(harness);
     harness.clock.advanceDays(1);

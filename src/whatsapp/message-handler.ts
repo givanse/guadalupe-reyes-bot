@@ -21,16 +21,22 @@ import type { ChatId, MemberId } from '../types/identifiers.js';
 import type { Member } from '../types/member-types.js';
 import { ChatKind } from '../types/whatsapp-types.js';
 import type {
+  FileAttachment,
   IncomingMessage,
   IncomingMessageHandler,
   WhatsAppTransport,
 } from '../types/whatsapp-types.js';
 
+interface CommandEffects {
+  reactions: string[];
+  files: FileAttachment[];
+}
+
 export interface MessageHandlerDeps {
   config: Pick<Config, 'groupId' | 'adminIds' | 'defaultTimeZone'>;
   repositories: Repositories;
   clock: Clock;
-  sender: Pick<WhatsAppTransport, 'sendText' | 'react'>;
+  sender: Pick<WhatsAppTransport, 'sendText' | 'sendFile' | 'react'>;
   logger: Logger;
 }
 
@@ -59,7 +65,7 @@ export function createMessageHandler(
     >,
     member: Member,
     message: IncomingMessage,
-    reactions: string[],
+    effects: CommandEffects,
   ): string | null {
     if (result.kind === CommandParseResultKind.Parsed) {
       return runCommand(result.command, {
@@ -68,7 +74,10 @@ export function createMessageHandler(
         now: clock.now(),
         repositories,
         react: (emoji) => {
-          reactions.push(emoji);
+          effects.reactions.push(emoji);
+        },
+        attach: (file) => {
+          effects.files.push(file);
         },
         message,
       });
@@ -163,9 +172,9 @@ export function createMessageHandler(
       return;
     }
     const member = registerSender(message);
-    const reactions: string[] = [];
-    const reply = replyToCommand(parsed, member, message, reactions);
-    for (const emoji of reactions) {
+    const effects: CommandEffects = { reactions: [], files: [] };
+    const reply = replyToCommand(parsed, member, message, effects);
+    for (const emoji of effects.reactions) {
       await sender.react(
         {
           messageId: message.messageId,
@@ -175,8 +184,12 @@ export function createMessageHandler(
         emoji,
       );
     }
+    const target = replyTarget(message, member, kind);
+    for (const file of effects.files) {
+      await sender.sendFile(target, file);
+    }
     if (reply !== null) {
-      await sender.sendText(replyTarget(message, member, kind), reply);
+      await sender.sendText(target, reply);
     }
   }
 

@@ -9,6 +9,23 @@ import {
 } from '../../src/types/command-types.js';
 
 describe('parseCommand', () => {
+  it('parses the hyphenated !ranking-csv as its own command', () => {
+    expect(parseCommand('!ranking-csv')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: { kind: CommandKind.RankingCsv },
+    });
+    expect(parseCommand('!Ranking-CSV')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: { kind: CommandKind.RankingCsv },
+    });
+  });
+
+  it('does not read !ranking-unknown as !ranking', () => {
+    expect(parseCommand('!ranking-unknown')).toEqual({
+      kind: CommandParseResultKind.NotACommand,
+    });
+  });
+
   it.each([
     ['!racha', CommandKind.Streak],
     ['!ranking', CommandKind.Ranking],

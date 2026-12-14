@@ -16,6 +16,12 @@ export interface MessageRef {
   participant: string | null;
 }
 
+export interface FileAttachment {
+  fileName: string;
+  mimeType: string;
+  content: string;
+}
+
 export interface IncomingMessage extends MessageRef {
   chatKind: ChatKind;
   senderId: MemberId;
@@ -34,6 +40,7 @@ export type IncomingMessageHandler = (
 export interface WhatsAppTransport {
   start(onMessage: IncomingMessageHandler): Promise<void>;
   sendText(chatId: ChatId, text: string): Promise<void>;
+  sendFile(chatId: ChatId, file: FileAttachment): Promise<void>;
   react(target: MessageRef, emoji: string): Promise<void>;
   stop(): Promise<void>;
 }

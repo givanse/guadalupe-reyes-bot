@@ -3,10 +3,12 @@ import type { WAMessage, WAMessageContent } from '@whiskeysockets/baileys';
 import type {
   LocalIncomingInput,
   SentMessage,
+  SentFile,
   SentReaction,
 } from '../types/baileys-local-types.js';
 import type { ChatId } from '../types/identifiers.js';
 import type {
+  FileAttachment,
   IncomingMessageHandler,
   MessageRef,
   WhatsAppTransport,
@@ -32,6 +34,7 @@ function buildContent(input: LocalIncomingInput): WAMessageContent {
 export class BaileysLocalTransport implements WhatsAppTransport {
   readonly sent: SentMessage[] = [];
   readonly reactions: SentReaction[] = [];
+  readonly files: SentFile[] = [];
   private handler: IncomingMessageHandler | null = null;
   private nextMessageNumber = 1;
 
@@ -42,6 +45,11 @@ export class BaileysLocalTransport implements WhatsAppTransport {
 
   sendText(chatId: ChatId, text: string): Promise<void> {
     this.sent.push({ chatId, text });
+    return Promise.resolve();
+  }
+
+  sendFile(chatId: ChatId, file: FileAttachment): Promise<void> {
+    this.files.push({ chatId, file });
     return Promise.resolve();
   }
 
@@ -58,6 +66,7 @@ export class BaileysLocalTransport implements WhatsAppTransport {
   clearSent(): void {
     this.sent.length = 0;
     this.reactions.length = 0;
+    this.files.length = 0;
   }
 
   async receive(input: LocalIncomingInput): Promise<void> {
