@@ -68,6 +68,35 @@ describe('parseCommand', () => {
     });
   });
 
+  it.each([
+    ['UTC-6', '-06:00'],
+    ['utc+5:30', '+05:30'],
+    ['UTC +4', '+04:00'],
+    ['GMT-0930', '-09:30'],
+    ['-6', '-06:00'],
+    ['+14', '+14:00'],
+  ])('parses !zona %s as the UTC offset %s', (zone, offset) => {
+    expect(parseCommand(`!zona ${zone}`)).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.TimeZone,
+        timeZone: offset,
+        target: { kind: TimeZoneTargetKind.Sender },
+      },
+    });
+  });
+
+  it.each(['UTC+15', 'UTC-6:75', 'UTC-', 'UTC--6', '6'])(
+    'rejects the offset "%s"',
+    (zone) => {
+      expect(parseCommand(`!zona ${zone}`)).toEqual({
+        kind: CommandParseResultKind.Invalid,
+        error: CommandParseError.InvalidTimeZone,
+        commandKind: CommandKind.TimeZone,
+      });
+    },
+  );
+
   it('parses !zona with a mention as a zone for another person', () => {
     expect(parseCommand('!zona @5215511111111 america/Mexico_City')).toEqual({
       kind: CommandParseResultKind.Parsed,

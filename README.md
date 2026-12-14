@@ -44,8 +44,8 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | `!racha` | anyone | Your current streak, as a direct message. Send it to the bot's number or in the group. The reply is private either way. |
 | `!ranking` | anyone | The streak table. In the group it posts to the group. In a direct message it replies there. |
 | `!ranking-csv` | anyone | Sends the full ranking as a CSV file (`ranking-AAAA-MM-DD.csv`) in a direct message to you, with the columns `posicion`, `nombre`, `racha`, `racha_maxima`, and `total`. |
-| `!zona <IANA>` | anyone | Sets your time zone. Example: `!zona America/Mexico_City`. |
-| `!zona @persona <IANA>` | admin | Sets the time zone of the mentioned member. Pick the person from WhatsApp's mention list in the group. The reply goes to the admin by direct message. |
+| `!zona <zona>` | anyone | Sets your time zone. Write a UTC offset such as `!zona UTC-6` or `!zona UTC+5:30`. An IANA name such as `America/Mexico_City` also works. An offset never changes for daylight saving time. |
+| `!zona @persona <zona>` | admin | Sets the time zone of the mentioned member. Pick the person from WhatsApp's mention list in the group. The reply goes to the admin by direct message. |
 | `!ayuda` | anyone | The help text. |
 | `!id` | anyone | The WhatsApp id the bot stored for you. |
 | `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. Only an admin can point an existing shorthand at a different number. |

@@ -97,6 +97,19 @@ describe('time zones', () => {
     expect(harness.lastReply()).toBe(streakReply('Ana', 2));
   });
 
+  it('treats a UTC offset like the zone it matches and shows it as typed', async () => {
+    harness.clock.set(new Date('2026-12-12T22:00:00.000Z'));
+    await harness.say('Beto', '!zona UTC+4');
+
+    expect(harness.lastReply()).toBe(
+      'Listo, Beto: tu zona horaria ahora es UTC+4. Para ti hoy es 2026-12-13.',
+    );
+
+    await harness.say('Admin', '!group');
+
+    expect(harness.lastDirectReply('Admin')).toContain('UTC+4');
+  });
+
   it('rolls Asia/Dubai forward at 20:00 UTC while UTC is still the same day', async () => {
     harness.clock.set(new Date('2026-12-12T19:30:00.000Z'));
     await harness.say('Beto', '!zona Asia/Dubai');

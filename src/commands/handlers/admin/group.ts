@@ -1,5 +1,9 @@
 import { jidDigits, jidLocalPart } from '../../../domain/jid.js';
-import { groupConfig, NO_MEMBERS_YET } from '../../../messages/es.js';
+import {
+  groupConfig,
+  NO_MEMBERS_YET,
+  timeZoneLabel,
+} from '../../../messages/es.js';
 import type {
   CommandDefinition,
   CommandKind,
@@ -26,7 +30,7 @@ export const groupCommand: CommandDefinition<CommandKind.Group> = {
           });
         return {
           alias: owned.length === 0 ? member.displayName : owned.join(', '),
-          timeZone: member.timeZone,
+          timeZone: timeZoneLabel(member.timeZone),
           number: jidDigits(member.id),
         };
       }),

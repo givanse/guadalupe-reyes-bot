@@ -11,6 +11,7 @@ import {
   plural,
   streakStatus,
   timeZoneChanged,
+  timeZoneLabel,
   UNSUPPORTED_IN_DIRECT,
   unsupportedInDirect,
 } from '../../src/messages/es.js';
@@ -64,7 +65,7 @@ describe('help', () => {
         '`!ranking-csv`',
         'la tabla de rachas en un archivo CSV',
         '',
-        '`!zona <zona horaria, por ejemplo America/Mexico_City>`',
+        '`!zona <zona horaria, por ejemplo UTC-6>`',
         'cambia tu zona horaria',
         '',
         '`!alias <apodo> [número]`',
@@ -145,6 +146,20 @@ describe('es messages', () => {
     expect(text).toContain('Ana');
     expect(text).toContain('Europe/Madrid');
     expect(text).toContain('2026-12-13');
+  });
+
+  it.each([
+    ['-06:00', 'UTC-6'],
+    ['+05:30', 'UTC+5:30'],
+    ['+00:00', 'UTC+0'],
+    ['Europe/Madrid', 'Europe/Madrid'],
+  ])('labels the zone %s as %s', (id, label) => {
+    const zone = parseTimeZoneId(id);
+    if (zone === null) {
+      throw new Error('bad fixture');
+    }
+
+    expect(timeZoneLabel(zone)).toBe(label);
   });
 
   it('includes the usage line of the intended command when invalid', () => {

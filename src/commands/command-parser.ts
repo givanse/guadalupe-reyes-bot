@@ -1,6 +1,10 @@
 import { normalizeAlias } from '../domain/alias.js';
 import { addDays } from '../domain/day-boundary.js';
-import { parseLocalDate, parseTimeZoneId } from '../domain/identifiers.js';
+import {
+  parseLocalDate,
+  parseTimeZoneId,
+  parseUtcOffset,
+} from '../domain/identifiers.js';
 import { isPhoneDigits } from '../domain/phone.js';
 import { COMMAND_NAMES, RELATIVE_DATE_WORDS } from '../messages/es.js';
 import {
@@ -45,6 +49,10 @@ function parseCommandDate(token: string): CommandDate | null {
 }
 
 function canonicalTimeZone(value: string): TimeZoneId | null {
+  const offset = parseUtcOffset(value);
+  if (offset !== null) {
+    return offset;
+  }
   const timeZone = parseTimeZoneId(value);
   if (timeZone === null) {
     return null;

@@ -31,8 +31,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.Streak]: '!racha',
   [CommandKind.Ranking]: '!ranking',
   [CommandKind.RankingCsv]: '!ranking-csv',
-  [CommandKind.TimeZone]:
-    '!zona <zona horaria, por ejemplo America/Mexico_City>',
+  [CommandKind.TimeZone]: '!zona <zona horaria, por ejemplo UTC-6>',
   [CommandKind.Help]: '!ayuda',
   [CommandKind.Identity]: '!id',
   [CommandKind.Alias]: '!alias <apodo> [número]\n!alias @persona <apodo>',
@@ -111,7 +110,7 @@ function parseErrorReason(error: CommandParseError): string {
       return 'No entendí la fecha. Usa AAAA-MM-DD, hoy o ayer.';
     }
     case CommandParseError.InvalidTimeZone: {
-      return 'No reconozco esa zona horaria.';
+      return 'No reconozco esa zona horaria. Escríbela como UTC-6 o UTC+5:30.';
     }
     case CommandParseError.InvalidPhone: {
       return 'El número tiene que tener entre 6 y 15 dígitos.';
@@ -247,12 +246,23 @@ export function identity(id: string): string {
   return `Tu id es: ${id}`;
 }
 
+const OFFSET_ID = /^([+-])(\d{2}):(\d{2})$/;
+
+export function timeZoneLabel(timeZone: TimeZoneId): string {
+  const match = OFFSET_ID.exec(timeZone);
+  if (match === null) {
+    return timeZone;
+  }
+  const minutes = match[3] === '00' ? '' : `:${match[3]}`;
+  return `UTC${match[1]}${Number(match[2])}${minutes}`;
+}
+
 export function timeZoneChanged(
   name: string,
   timeZone: TimeZoneId,
   today: LocalDate,
 ): string {
-  return `Listo, ${name}: tu zona horaria ahora es ${timeZone}. Para ti hoy es ${today}.`;
+  return `Listo, ${name}: tu zona horaria ahora es ${timeZoneLabel(timeZone)}. Para ti hoy es ${today}.`;
 }
 
 export function timeZoneChangedFor(
@@ -260,7 +270,7 @@ export function timeZoneChangedFor(
   timeZone: TimeZoneId,
   today: LocalDate,
 ): string {
-  return `Listo: la zona horaria de ${name} ahora es ${timeZone}. Para esa persona hoy es ${today}.`;
+  return `Listo: la zona horaria de ${name} ahora es ${timeZoneLabel(timeZone)}. Para esa persona hoy es ${today}.`;
 }
 
 export function ranking(entries: readonly RankingEntry[]): string {

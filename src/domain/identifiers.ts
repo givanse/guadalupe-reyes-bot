@@ -45,6 +45,24 @@ export function parseLocalDate(value: string): LocalDate | null {
   return value as LocalDate;
 }
 
+const UTC_OFFSET = /^(?:(?:UTC|GMT)\s*)?([+-])(\d{1,2})(?::?(\d{2}))?$/i;
+const MAX_OFFSET_HOURS = 14;
+
+export function parseUtcOffset(value: string): TimeZoneId | null {
+  const match = UTC_OFFSET.exec(value.trim());
+  if (match === null) {
+    return null;
+  }
+  const hours = Number(match[2]);
+  const minutes = Number(match[3] ?? '0');
+  if (hours > MAX_OFFSET_HOURS || minutes > 59) {
+    return null;
+  }
+  const hh = String(hours).padStart(2, '0');
+  const mm = String(minutes).padStart(2, '0');
+  return parseTimeZoneId(`${match[1]}${hh}:${mm}`);
+}
+
 export function parseTimeZoneId(value: string): TimeZoneId | null {
   if (value.trim() === '' || value !== value.trim()) {
     return null;
