@@ -1,13 +1,23 @@
-import type { GroupId, MemberId, MessageId } from './identifiers.js';
+import type { ChatId, MemberId, MessageId } from './identifiers.js';
 
 export enum MessageKind {
   Text = 'text',
   Media = 'media',
 }
 
-export interface IncomingMessage {
+export enum ChatKind {
+  Group = 'group',
+  Direct = 'direct',
+}
+
+export interface MessageRef {
   messageId: MessageId;
-  groupId: GroupId;
+  chatId: ChatId;
+  participant: string | null;
+}
+
+export interface IncomingMessage extends MessageRef {
+  chatKind: ChatKind;
   senderId: MemberId;
   senderName: string;
   kind: MessageKind;
@@ -22,6 +32,7 @@ export type IncomingMessageHandler = (
 
 export interface WhatsAppTransport {
   start(onMessage: IncomingMessageHandler): Promise<void>;
-  sendText(groupId: GroupId, text: string): Promise<void>;
+  sendText(chatId: ChatId, text: string): Promise<void>;
+  react(target: MessageRef, emoji: string): Promise<void>;
   stop(): Promise<void>;
 }

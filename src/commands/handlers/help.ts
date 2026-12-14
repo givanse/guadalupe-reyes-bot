@@ -6,6 +6,7 @@ import type {
 
 export const helpCommand: CommandDefinition<CommandKind.Help> = {
   adminOnly: false,
+  publicReply: false,
   handle(_command, context) {
     return help(context.isAdmin);
   },

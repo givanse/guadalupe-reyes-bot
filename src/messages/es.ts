@@ -5,6 +5,7 @@ import type { RankingEntry } from '../types/stats-types.js';
 export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: 'listo',
   [CommandKind.Me]: 'yo',
+  [CommandKind.Streak]: 'racha',
   [CommandKind.Stats]: 'stats',
   [CommandKind.Ranking]: 'ranking',
   [CommandKind.TimeZone]: 'zona',
@@ -26,6 +27,7 @@ const DATE_PLACEHOLDER = '<fecha: AAAA-MM-DD, hoy o ayer>';
 const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: '!listo',
   [CommandKind.Me]: '!yo',
+  [CommandKind.Streak]: '!racha',
   [CommandKind.Stats]: '!stats',
   [CommandKind.Ranking]: '!ranking',
   [CommandKind.TimeZone]:
@@ -41,6 +43,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
 const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: 'registra tu ejercicio de hoy',
   [CommandKind.Me]: 'tu racha y tu progreso',
+  [CommandKind.Streak]: 'tu racha actual, por mensaje privado',
   [CommandKind.Stats]: 'cómo va el grupo hoy',
   [CommandKind.Ranking]: 'la tabla de rachas',
   [CommandKind.TimeZone]: 'cambia tu zona horaria',
@@ -55,6 +58,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
 const MEMBER_COMMANDS = [
   CommandKind.CheckIn,
   CommandKind.Me,
+  CommandKind.Streak,
   CommandKind.Stats,
   CommandKind.Ranking,
   CommandKind.TimeZone,
@@ -143,10 +147,9 @@ export function help(isAdmin: boolean): string {
   return lines.join('\n');
 }
 
-export function submissionRecorded(
-  name: string,
-  currentStreak: number,
-): string {
+export const CHECK_IN_REACTION = '💪';
+
+export function streakStatus(name: string, currentStreak: number): string {
   return `¡Bien, ${name}! 💪 Llevas ${days(currentStreak)} de racha.`;
 }
 

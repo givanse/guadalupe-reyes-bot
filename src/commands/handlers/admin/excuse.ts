@@ -12,6 +12,7 @@ import { resolveCommandDate } from '../../command-parser.js';
 
 export const excuseCommand: CommandDefinition<CommandKind.Excuse> = {
   adminOnly: true,
+  publicReply: false,
   handle(command, context) {
     const { repositories } = context;
     const target = repositories.members.findByReference(

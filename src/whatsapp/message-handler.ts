@@ -1,26 +1,33 @@
 import type { Clock } from '../clock.js';
 import { parseCommand } from '../commands/command-parser.js';
-import { runCommand } from '../commands/command-registry.js';
+import { isPublicReply, runCommand } from '../commands/command-registry.js';
 import type { Config } from '../config.js';
 import type { Repositories } from '../db/create-repositories.js';
+import { asDirectChatId } from '../domain/identifiers.js';
 import { jidDigits } from '../domain/jid.js';
 import type { Logger } from '../logger.js';
 import { invalidCommand } from '../messages/es.js';
-import { CommandParseResultKind } from '../types/command-types.js';
+import { CommandKind, CommandParseResultKind } from '../types/command-types.js';
 import type { CommandParseResult } from '../types/command-types.js';
-import type { GroupId } from '../types/identifiers.js';
+import type { ChatId, MemberId } from '../types/identifiers.js';
 import type { Member } from '../types/member-types.js';
+import { ChatKind } from '../types/whatsapp-types.js';
 import type {
   IncomingMessage,
   IncomingMessageHandler,
   WhatsAppTransport,
 } from '../types/whatsapp-types.js';
 
+const MEMBER_DIRECT_COMMANDS: ReadonlySet<CommandKind> = new Set([
+  CommandKind.Streak,
+  CommandKind.Ranking,
+]);
+
 export interface MessageHandlerDeps {
   config: Pick<Config, 'groupId' | 'adminIds' | 'defaultTimeZone'>;
   repositories: Repositories;
   clock: Clock;
-  sender: Pick<WhatsAppTransport, 'sendText'>;
+  sender: Pick<WhatsAppTransport, 'sendText' | 'react'>;
   logger: Logger;
 }
 
@@ -28,7 +35,8 @@ export function createMessageHandler(
   deps: MessageHandlerDeps,
 ): IncomingMessageHandler {
   const { config, repositories, clock, sender, logger } = deps;
-  const reportedGroups = new Set<GroupId>();
+  const reportedGroups = new Set<ChatId>();
+  const reportedDirectSenders = new Set<MemberId>();
 
   function registerSender(message: IncomingMessage): Member {
     const name = message.senderName.trim();
@@ -48,6 +56,7 @@ export function createMessageHandler(
     >,
     member: Member,
     message: IncomingMessage,
+    reactions: string[],
   ): string | null {
     if (result.kind === CommandParseResultKind.Parsed) {
       return runCommand(result.command, {
@@ -55,34 +64,109 @@ export function createMessageHandler(
         isAdmin: config.adminIds.has(member.id),
         now: clock.now(),
         repositories,
+        react: (emoji) => {
+          reactions.push(emoji);
+        },
         message,
       });
     }
     return invalidCommand(result.error, result.commandKind);
   }
 
+  function commandKindOf(
+    result: Exclude<
+      CommandParseResult,
+      { kind: CommandParseResultKind.NotACommand }
+    >,
+  ): CommandKind {
+    return result.kind === CommandParseResultKind.Parsed
+      ? result.command.kind
+      : result.commandKind;
+  }
+
+  function replyTarget(
+    message: IncomingMessage,
+    member: Member,
+    kind: CommandKind,
+  ): ChatId {
+    if (message.chatKind === ChatKind.Group && !isPublicReply(kind)) {
+      return asDirectChatId(member.id);
+    }
+    return message.chatId;
+  }
+
+  function isAccepted(message: IncomingMessage): boolean {
+    switch (message.chatKind) {
+      case ChatKind.Group: {
+        if (message.chatId === config.groupId) {
+          return true;
+        }
+        if (!reportedGroups.has(message.chatId)) {
+          reportedGroups.add(message.chatId);
+          logger.info(
+            { groupId: message.chatId },
+            'ignoring message from a group that is not GROUP_ID',
+          );
+        }
+        return false;
+      }
+      case ChatKind.Direct: {
+        if (
+          config.adminIds.has(message.senderId) ||
+          repositories.members.findById(message.senderId) !== undefined
+        ) {
+          return true;
+        }
+        if (!reportedDirectSenders.has(message.senderId)) {
+          reportedDirectSenders.add(message.senderId);
+          logger.info(
+            { senderId: message.senderId },
+            'ignoring direct message from a sender that is neither in ADMIN_IDS nor a known member',
+          );
+        }
+        return false;
+      }
+      default: {
+        const unhandled: never = message.chatKind;
+        throw new Error(`unhandled chat kind ${String(unhandled)}`);
+      }
+    }
+  }
+
   async function handle(message: IncomingMessage): Promise<void> {
     if (message.fromMe) {
       return;
     }
-    if (message.groupId !== config.groupId) {
-      if (!reportedGroups.has(message.groupId)) {
-        reportedGroups.add(message.groupId);
-        logger.info(
-          { groupId: message.groupId },
-          'ignoring message from a group that is not GROUP_ID',
-        );
-      }
+    if (!isAccepted(message)) {
       return;
     }
     const parsed = parseCommand(message.text);
     if (parsed.kind === CommandParseResultKind.NotACommand) {
       return;
     }
+    const kind = commandKindOf(parsed);
+    if (
+      message.chatKind === ChatKind.Direct &&
+      !config.adminIds.has(message.senderId) &&
+      !MEMBER_DIRECT_COMMANDS.has(kind)
+    ) {
+      return;
+    }
     const member = registerSender(message);
-    const reply = replyToCommand(parsed, member, message);
+    const reactions: string[] = [];
+    const reply = replyToCommand(parsed, member, message, reactions);
+    for (const emoji of reactions) {
+      await sender.react(
+        {
+          messageId: message.messageId,
+          chatId: message.chatId,
+          participant: message.participant,
+        },
+        emoji,
+      );
+    }
     if (reply !== null) {
-      await sender.sendText(config.groupId, reply);
+      await sender.sendText(replyTarget(message, member, kind), reply);
     }
   }
 

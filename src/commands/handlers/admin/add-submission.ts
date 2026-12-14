@@ -19,6 +19,7 @@ import { resolveCommandDate } from '../../command-parser.js';
 export const addSubmissionCommand: CommandDefinition<CommandKind.AddSubmission> =
   {
     adminOnly: true,
+    publicReply: false,
     handle(command, context) {
       const { repositories } = context;
       const target = repositories.members.findByReference(

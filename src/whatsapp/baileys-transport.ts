@@ -6,16 +6,18 @@ import {
   useSqliteAuthState,
 } from '@whiskeysockets/baileys';
 import type {
+  AnyMessageContent,
   BaileysEventMap,
   WAMessage,
   WASocket,
 } from '@whiskeysockets/baileys';
 import qrcode from 'qrcode-terminal';
 import type { Logger } from '../logger.js';
-import type { GroupId } from '../types/identifiers.js';
+import type { ChatId } from '../types/identifiers.js';
 import type {
   IncomingMessage,
   IncomingMessageHandler,
+  MessageRef,
   WhatsAppTransport,
 } from '../types/whatsapp-types.js';
 import { mapBaileysMessage } from './baileys-message-mapper.js';
@@ -41,6 +43,23 @@ export function reconnectDelayMs(attempt: number): number {
     BASE_RECONNECT_DELAY_MS * 2 ** exponent,
     MAX_RECONNECT_DELAY_MS,
   );
+}
+
+export function reactionContent(
+  target: MessageRef,
+  emoji: string,
+): AnyMessageContent {
+  return {
+    react: {
+      text: emoji,
+      key: {
+        remoteJid: target.chatId,
+        id: target.messageId,
+        fromMe: false,
+        participant: target.participant ?? undefined,
+      },
+    },
+  };
 }
 
 export function disconnectStatusCode(error: unknown): number | undefined {
@@ -139,13 +158,22 @@ export class BaileysTransport implements WhatsAppTransport {
     await this.open.promise;
   }
 
-  async sendText(groupId: GroupId, text: string): Promise<void> {
+  async sendText(chatId: ChatId, text: string): Promise<void> {
     await this.waitForOpen(SEND_OPEN_TIMEOUT_MS);
     const socket = this.socket;
     if (socket === null) {
       throw new Error('WhatsApp socket is not available');
     }
-    await socket.sendMessage(groupId, { text });
+    await socket.sendMessage(chatId, { text });
+  }
+
+  async react(target: MessageRef, emoji: string): Promise<void> {
+    await this.waitForOpen(SEND_OPEN_TIMEOUT_MS);
+    const socket = this.socket;
+    if (socket === null) {
+      throw new Error('WhatsApp socket is not available');
+    }
+    await socket.sendMessage(target.chatId, reactionContent(target, emoji));
   }
 
   async stop(): Promise<void> {

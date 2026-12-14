@@ -10,6 +10,7 @@ import {
 describe('parseCommand', () => {
   it.each([
     ['!yo', CommandKind.Me],
+    ['!racha', CommandKind.Streak],
     ['!stats', CommandKind.Stats],
     ['!ranking', CommandKind.Ranking],
     ['!ayuda', CommandKind.Help],

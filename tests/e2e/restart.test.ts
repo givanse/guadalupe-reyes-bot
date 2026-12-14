@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { asMessageId } from '../../src/domain/identifiers.js';
-import { checkInReply, createHarness, meReply } from './harness.js';
+import { streakReply, createHarness, meReply } from './harness.js';
 import type { Harness } from './harness.js';
 
 const DEC_10 = new Date('2026-12-10T12:00:00.000Z');
@@ -21,8 +21,9 @@ describe('restart', () => {
     await harness.say('Beto', '!listo');
     harness.clock.advanceDays(1);
     await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Ana', 2));
+    expect(harness.lastReply()).toBe(streakReply('Ana', 2));
 
     await harness.restart();
     await harness.say('Ana', '!yo');
@@ -78,7 +79,8 @@ describe('restart', () => {
     );
 
     await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Ana', 2));
+    expect(harness.lastReply()).toBe(streakReply('Ana', 2));
   });
 });

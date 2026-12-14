@@ -1,11 +1,14 @@
+import { isJidGroup } from '@whiskeysockets/baileys';
 import type { WAMessage, WAMessageContent } from '@whiskeysockets/baileys';
 import type {
   LocalIncomingInput,
   SentMessage,
+  SentReaction,
 } from '../types/baileys-local-types.js';
-import type { GroupId } from '../types/identifiers.js';
+import type { ChatId } from '../types/identifiers.js';
 import type {
   IncomingMessageHandler,
+  MessageRef,
   WhatsAppTransport,
 } from '../types/whatsapp-types.js';
 import { mapBaileysMessage } from './baileys-message-mapper.js';
@@ -19,6 +22,7 @@ function buildContent(input: LocalIncomingInput): WAMessageContent {
 
 export class BaileysLocalTransport implements WhatsAppTransport {
   readonly sent: SentMessage[] = [];
+  readonly reactions: SentReaction[] = [];
   private handler: IncomingMessageHandler | null = null;
   private nextMessageNumber = 1;
 
@@ -27,8 +31,13 @@ export class BaileysLocalTransport implements WhatsAppTransport {
     return Promise.resolve();
   }
 
-  sendText(groupId: GroupId, text: string): Promise<void> {
-    this.sent.push({ groupId, text });
+  sendText(chatId: ChatId, text: string): Promise<void> {
+    this.sent.push({ chatId, text });
+    return Promise.resolve();
+  }
+
+  react(target: MessageRef, emoji: string): Promise<void> {
+    this.reactions.push({ target, emoji });
     return Promise.resolve();
   }
 
@@ -39,6 +48,7 @@ export class BaileysLocalTransport implements WhatsAppTransport {
 
   clearSent(): void {
     this.sent.length = 0;
+    this.reactions.length = 0;
   }
 
   async receive(input: LocalIncomingInput): Promise<void> {
@@ -48,12 +58,13 @@ export class BaileysLocalTransport implements WhatsAppTransport {
         'BaileysLocalTransport.receive called before start(); start the transport first',
       );
     }
+    const isGroup = isJidGroup(input.chatId) === true;
     const raw: WAMessage = {
       key: {
-        remoteJid: input.groupId,
+        remoteJid: input.chatId,
         id: input.messageId ?? `LOCAL${String(this.nextMessageNumber++)}`,
         fromMe: input.fromMe ?? false,
-        participant: input.senderId,
+        participant: isGroup ? input.senderId : undefined,
       },
       pushName: input.senderName ?? null,
       messageTimestamp: Math.floor(input.sentAt.getTime() / 1000),

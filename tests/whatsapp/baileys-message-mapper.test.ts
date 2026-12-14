@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { proto } from '@whiskeysockets/baileys';
 import type { WAMessage, WAMessageContent } from '@whiskeysockets/baileys';
 import { mapBaileysMessage } from '../../src/whatsapp/baileys-message-mapper.js';
-import { MessageKind } from '../../src/types/whatsapp-types.js';
+import { ChatKind, MessageKind } from '../../src/types/whatsapp-types.js';
 
 const GROUP = '120363000000000000@g.us';
 const SENDER = '5215512345678@s.whatsapp.net';
@@ -32,7 +32,9 @@ describe('mapBaileysMessage', () => {
       mapBaileysMessage(groupMessage({ conversation: 'hice 5km' })),
     ).toEqual({
       messageId: '3EB0ABCDEF',
-      groupId: GROUP,
+      chatId: GROUP,
+      chatKind: ChatKind.Group,
+      participant: SENDER,
       senderId: SENDER,
       senderName: 'Tía Lupe',
       kind: MessageKind.Text,
@@ -40,6 +42,40 @@ describe('mapBaileysMessage', () => {
       sentAt: new Date(SENT_AT_SECONDS * 1000),
       fromMe: false,
     });
+  });
+
+  it('maps a direct message with the sender as the chat', () => {
+    const mapped = mapBaileysMessage(
+      groupMessage(
+        { conversation: '!excusar Ana hoy' },
+        { key: { remoteJid: SENDER, id: 'D1', fromMe: false } },
+      ),
+    );
+    expect(mapped).toMatchObject({
+      chatId: SENDER,
+      chatKind: ChatKind.Direct,
+      senderId: SENDER,
+      text: '!excusar Ana hoy',
+    });
+  });
+
+  it('prefers the phone JID for a direct message from a lid', () => {
+    const lid = '204958372615938@lid';
+    const mapped = mapBaileysMessage(
+      groupMessage(
+        { conversation: '!id' },
+        {
+          key: {
+            remoteJid: lid,
+            remoteJidAlt: SENDER,
+            id: 'D2',
+            fromMe: false,
+          },
+        },
+      ),
+    );
+    expect(mapped?.chatId).toBe(lid);
+    expect(mapped?.senderId).toBe(SENDER);
   });
 
   it('maps extended text', () => {
@@ -131,10 +167,10 @@ describe('mapBaileysMessage', () => {
     ],
     ['an empty message', groupMessage({}, { message: null })],
     [
-      'a direct chat',
+      'a broadcast list',
       groupMessage(
         { conversation: 'hola' },
-        { key: { remoteJid: SENDER, id: 'A1', fromMe: false } },
+        { key: { remoteJid: '123@broadcast', id: 'A1', fromMe: false } },
       ),
     ],
     [

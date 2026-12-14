@@ -7,6 +7,7 @@ import type { Config } from '../../src/config.js';
 import { openDatabase } from '../../src/db/client.js';
 import type { AppDatabase } from '../../src/db/client.js';
 import {
+  asDirectChatId,
   asGroupId,
   asMemberId,
   asMessageId,
@@ -15,6 +16,7 @@ import {
 import { createLogger } from '../../src/logger.js';
 import type { Logger } from '../../src/logger.js';
 import type {
+  ChatId,
   GroupId,
   MemberId,
   MessageId,
@@ -46,7 +48,7 @@ function dayCount(count: number): string {
   return `${count} días`;
 }
 
-export function checkInReply(name: string, streak: number): string {
+export function streakReply(name: string, streak: number): string {
   return `¡Bien, ${name}! 💪 Llevas ${dayCount(streak)} de racha.`;
 }
 
@@ -130,13 +132,19 @@ export class Harness {
   }
 
   replies(): string[] {
+    return this.transport.sent.map((message) => {
+      return message.text;
+    });
+  }
+
+  groupReplies(): string[] {
     return this.repliesTo(this.groupId);
   }
 
-  repliesTo(target: GroupId): string[] {
+  repliesTo(target: ChatId): string[] {
     return this.transport.sent
       .filter((message) => {
-        return message.groupId === target;
+        return message.chatId === target;
       })
       .map((message) => {
         return message.text;
@@ -145,6 +153,18 @@ export class Harness {
 
   lastReply(): string {
     return this.replies().at(-1) ?? '';
+  }
+
+  lastGroupReply(): string {
+    return this.groupReplies().at(-1) ?? '';
+  }
+
+  directReplies(name: string): string[] {
+    return this.repliesTo(asDirectChatId(this.memberId(name)));
+  }
+
+  lastDirectReply(name: string): string {
+    return this.directReplies(name).at(-1) ?? '';
   }
 
   async restart(): Promise<void> {
@@ -178,7 +198,7 @@ export class Harness {
   ): Promise<void> {
     const displayName = name.trim();
     await this.transport.receive({
-      groupId: this.groupId,
+      chatId: this.groupId,
       senderId: this.memberId(displayName),
       senderName: displayName,
       text: input.text,

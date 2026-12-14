@@ -180,7 +180,7 @@ describe('runSummary', () => {
     await runSummary(deps);
 
     expect(sender.sent).toHaveLength(1);
-    expect(sender.sent[0]?.groupId).toBe(GROUP);
+    expect(sender.sent[0]?.chatId).toBe(GROUP);
     const text = sender.sent[0]?.text ?? '';
     expect(section(text, '✅')).toContain('Ana (1 día)');
     expect(section(text, '⏳')).toContain('Beto');

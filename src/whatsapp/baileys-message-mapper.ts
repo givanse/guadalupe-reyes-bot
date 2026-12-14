@@ -10,9 +10,14 @@ import type {
   WAMessageContent,
   WAMessageKey,
 } from '@whiskeysockets/baileys';
-import { asGroupId, asMemberId, asMessageId } from '../domain/identifiers.js';
-import type { MemberId } from '../types/identifiers.js';
-import { MessageKind } from '../types/whatsapp-types.js';
+import {
+  asDirectChatId,
+  asGroupId,
+  asMemberId,
+  asMessageId,
+} from '../domain/identifiers.js';
+import type { ChatId, MemberId } from '../types/identifiers.js';
+import { ChatKind, MessageKind } from '../types/whatsapp-types.js';
 import type { IncomingMessage } from '../types/whatsapp-types.js';
 
 interface MappedContent {
@@ -50,6 +55,46 @@ function resolveSenderId(key: WAMessageKey): MemberId | null {
   return asMemberId(jidNormalizedUser(preferred));
 }
 
+interface ResolvedChat {
+  chatId: ChatId;
+  chatKind: ChatKind;
+  senderId: MemberId;
+}
+
+function resolveDirectSenderId(key: WAMessageKey, chatJid: string): MemberId {
+  const preferred =
+    isLidUser(chatJid) === true && isPnUser(key.remoteJidAlt) === true
+      ? key.remoteJidAlt
+      : chatJid;
+  return asMemberId(jidNormalizedUser(preferred));
+}
+
+function resolveChat(key: WAMessageKey): ResolvedChat | null {
+  const chatJid = key.remoteJid;
+  if (chatJid == null) {
+    return null;
+  }
+  if (isJidGroup(chatJid) === true) {
+    const senderId = resolveSenderId(key);
+    if (senderId === null) {
+      return null;
+    }
+    return {
+      chatId: asGroupId(chatJid),
+      chatKind: ChatKind.Group,
+      senderId,
+    };
+  }
+  if (isPnUser(chatJid) === true || isLidUser(chatJid) === true) {
+    return {
+      chatId: asDirectChatId(chatJid),
+      chatKind: ChatKind.Direct,
+      senderId: resolveDirectSenderId(key, chatJid),
+    };
+  }
+  return null;
+}
+
 function timestampToSeconds(timestamp: WAMessage['messageTimestamp']): number {
   if (timestamp == null) {
     return 0;
@@ -70,8 +115,8 @@ function isGroupStatus(raw: WAMessage): boolean {
 
 export function mapBaileysMessage(raw: WAMessage): IncomingMessage | null {
   const { key } = raw;
-  const groupJid = key.remoteJid;
-  if (groupJid == null || isJidGroup(groupJid) !== true) {
+  const chat = resolveChat(key);
+  if (chat === null) {
     return null;
   }
   if (key.id == null || key.id === '') {
@@ -88,18 +133,16 @@ export function mapBaileysMessage(raw: WAMessage): IncomingMessage | null {
   if (mapped === null) {
     return null;
   }
-  const senderId = resolveSenderId(key);
-  if (senderId === null) {
-    return null;
-  }
   const timestampSeconds = timestampToSeconds(raw.messageTimestamp);
   if (timestampSeconds <= 0) {
     return null;
   }
   return {
     messageId: asMessageId(key.id),
-    groupId: asGroupId(groupJid),
-    senderId,
+    chatId: chat.chatId,
+    chatKind: chat.chatKind,
+    senderId: chat.senderId,
+    participant: key.participant ?? null,
     senderName: raw.pushName ?? '',
     kind: mapped.kind,
     text: mapped.text,

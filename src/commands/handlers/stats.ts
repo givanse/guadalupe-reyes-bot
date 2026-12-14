@@ -21,6 +21,7 @@ export function loadSnapshots(repositories: Repositories): MemberSnapshot[] {
 
 export const statsCommand: CommandDefinition<CommandKind.Stats> = {
   adminOnly: false,
+  publicReply: false,
   handle(_command, context) {
     const ranking = buildRanking(
       loadSnapshots(context.repositories),

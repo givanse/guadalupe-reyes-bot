@@ -123,6 +123,7 @@ function parseArguments(
   switch (kind) {
     case CommandKind.CheckIn:
     case CommandKind.Me:
+    case CommandKind.Streak:
     case CommandKind.Stats:
     case CommandKind.Ranking:
     case CommandKind.Help:

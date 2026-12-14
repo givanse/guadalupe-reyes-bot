@@ -26,7 +26,7 @@ describe('alias command', () => {
 
     await harness.say('Admin', '!excusar red fox hoy');
 
-    expect(harness.lastReply()).toBe(
+    expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
     );
   });
@@ -39,14 +39,14 @@ describe('alias command', () => {
 
     await harness.say('Admin', '!excusar rojo hoy');
 
-    expect(harness.lastReply()).toBe(
+    expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
     );
 
     await harness.say('Admin', '!alias rojo');
     await harness.say('Admin', '!excusar rojo hoy');
 
-    expect(harness.lastReply()).toBe(
+    expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: Admin queda excusado el 2026-12-12. Su racha no se rompe.',
     );
   });
@@ -56,7 +56,7 @@ describe('alias command', () => {
     await harness.say('Ana', '!alias red fox');
     await harness.say('Admin', '!excusar red fox hoy');
 
-    expect(harness.lastReply()).toBe(
+    expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: red fox queda excusado el 2026-12-12. Su racha no se rompe.',
     );
   });
@@ -76,7 +76,7 @@ describe('alias command', () => {
 
     await harness.say('Admin', '!excusar zorro hoy');
 
-    expect(harness.lastReply()).toBe(
+    expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
     );
   });

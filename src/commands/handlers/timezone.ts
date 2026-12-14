@@ -7,6 +7,7 @@ import type {
 
 export const timeZoneCommand: CommandDefinition<CommandKind.TimeZone> = {
   adminOnly: false,
+  publicReply: false,
   handle(command, context) {
     context.repositories.members.setTimeZone(
       context.sender.id,

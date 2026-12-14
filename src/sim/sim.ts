@@ -359,7 +359,7 @@ async function main(): Promise<void> {
           return false;
         }
         await transport.receive({
-          groupId: GROUP_ID,
+          chatId: GROUP_ID,
           senderId: memberIdFor(command.name),
           senderName: command.name,
           text: command.text,
@@ -372,7 +372,7 @@ async function main(): Promise<void> {
           return false;
         }
         await transport.receive({
-          groupId: GROUP_ID,
+          chatId: GROUP_ID,
           senderId: memberIdFor(command.name),
           senderName: command.name,
           text: command.caption,

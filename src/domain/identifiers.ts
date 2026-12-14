@@ -1,4 +1,5 @@
 import type {
+  DirectChatId,
   GroupId,
   LocalDate,
   MemberId,
@@ -14,6 +15,10 @@ export function asMemberId(value: string): MemberId {
 
 export function asGroupId(value: string): GroupId {
   return value as GroupId;
+}
+
+export function asDirectChatId(value: string): DirectChatId {
+  return value as DirectChatId;
 }
 
 export function asMessageId(value: string): MessageId {

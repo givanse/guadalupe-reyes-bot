@@ -13,6 +13,7 @@ import { resolveCommandDate } from '../../command-parser.js';
 export const removeSubmissionCommand: CommandDefinition<CommandKind.RemoveSubmission> =
   {
     adminOnly: true,
+    publicReply: false,
     handle(command, context) {
       const { repositories } = context;
       const target = repositories.members.findByReference(

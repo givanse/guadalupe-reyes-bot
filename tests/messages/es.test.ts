@@ -9,7 +9,7 @@ import {
   invalidCommand,
   me,
   plural,
-  submissionRecorded,
+  streakStatus,
   timeZoneChanged,
 } from '../../src/messages/es.js';
 import {
@@ -30,8 +30,8 @@ describe('es messages', () => {
   });
 
   it('interpolates the name and streak in the check-in reply', () => {
-    const one = submissionRecorded('Tía Lupe', 1);
-    const many = submissionRecorded('Tía Lupe', 5);
+    const one = streakStatus('Tía Lupe', 1);
+    const many = streakStatus('Tía Lupe', 5);
 
     expect(one).toContain('Tía Lupe');
     expect(one).toContain('1 día');

@@ -69,6 +69,9 @@ describe('command registry', () => {
       isAdmin,
       now: clock.now(),
       repositories,
+      react: () => {
+        return undefined;
+      },
       message: {
         messageId: asMessageId(`ctx-${sender.id}`),
         sentAt: clock.now(),

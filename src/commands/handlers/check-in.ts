@@ -1,14 +1,15 @@
 import { toLocalDate } from '../../domain/day-boundary.js';
-import { computeStreaks } from '../../domain/streaks.js';
-import { alreadyCheckedIn, submissionRecorded } from '../../messages/es.js';
+import { alreadyCheckedIn, CHECK_IN_REACTION } from '../../messages/es.js';
 import type {
   CommandDefinition,
   CommandKind,
 } from '../../types/command-types.js';
 import { SubmissionRecordResult } from '../../types/submission-types.js';
+import { currentStreak } from './streak.js';
 
 export const checkInCommand: CommandDefinition<CommandKind.CheckIn> = {
   adminOnly: false,
+  publicReply: false,
   handle(_command, context) {
     const { sender, repositories, message } = context;
     const localDate = toLocalDate(message.sentAt, sender.timeZone);
@@ -18,21 +19,16 @@ export const checkInCommand: CommandDefinition<CommandKind.CheckIn> = {
       messageId: message.messageId,
       submittedAt: message.sentAt,
     });
-    function currentStreak(): number {
-      return computeStreaks({
-        submitted:
-          repositories.submissions.listDatesByMember().get(sender.id) ?? [],
-        excused:
-          repositories.excusedDays.listDatesByMember().get(sender.id) ?? [],
-        today: localDate,
-      }).current;
-    }
     switch (result) {
       case SubmissionRecordResult.Recorded: {
-        return submissionRecorded(sender.displayName, currentStreak());
+        context.react(CHECK_IN_REACTION);
+        return null;
       }
       case SubmissionRecordResult.AlreadySubmittedForDay: {
-        return alreadyCheckedIn(sender.displayName, currentStreak());
+        return alreadyCheckedIn(
+          sender.displayName,
+          currentStreak(repositories, sender.id, localDate),
+        );
       }
       case SubmissionRecordResult.DuplicateMessage: {
         return null;

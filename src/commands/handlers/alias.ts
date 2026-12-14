@@ -13,6 +13,7 @@ import type {
 
 export const aliasCommand: CommandDefinition<CommandKind.Alias> = {
   adminOnly: false,
+  publicReply: false,
   handle(command, context) {
     const phone = command.phone ?? jidDigits(context.sender.id);
     if (!isPhoneDigits(phone)) {

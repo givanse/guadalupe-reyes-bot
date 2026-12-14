@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkInReply, createHarness, meReply } from './harness.js';
+import { createHarness, meReply } from './harness.js';
 import type { Harness } from './harness.js';
 
 const DEC_10 = new Date('2026-12-10T12:00:00.000Z');
@@ -30,15 +30,8 @@ describe('streaks', () => {
   it('builds streaks across members and shows them in !yo and !ranking', async () => {
     await checkInThreeDays(harness);
 
-    expect(harness.replies()).toEqual([
-      checkInReply('Ana', 1),
-      checkInReply('Beto', 1),
-      checkInReply('Ana', 2),
-      checkInReply('Ceci', 1),
-      checkInReply('Ana', 3),
-      checkInReply('Beto', 1),
-      checkInReply('Ceci', 2),
-    ]);
+    expect(harness.replies()).toEqual([]);
+    expect(harness.transport.reactions).toHaveLength(7);
 
     await harness.say('Ana', '!yo');
     expect(harness.lastReply()).toBe(

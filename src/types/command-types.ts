@@ -6,6 +6,7 @@ import type { IncomingMessage } from './whatsapp-types.js';
 export enum CommandKind {
   CheckIn = 'check_in',
   Me = 'me',
+  Streak = 'streak',
   Stats = 'stats',
   Ranking = 'ranking',
   TimeZone = 'timezone',
@@ -43,6 +44,7 @@ export interface AliasArguments {
 export interface CommandArguments {
   [CommandKind.CheckIn]: NoArguments;
   [CommandKind.Me]: NoArguments;
+  [CommandKind.Streak]: NoArguments;
   [CommandKind.Stats]: NoArguments;
   [CommandKind.Ranking]: NoArguments;
   [CommandKind.TimeZone]: { timeZone: TimeZoneId };
@@ -88,11 +90,13 @@ export interface CommandContext {
   isAdmin: boolean;
   now: Date;
   repositories: Repositories;
+  react(emoji: string): void;
   message: Pick<IncomingMessage, 'messageId' | 'sentAt'>;
 }
 
 export interface CommandDefinition<K extends CommandKind> {
   adminOnly: boolean;
+  publicReply: boolean;
   handle(command: CommandOf<K>, context: CommandContext): string | null;
 }
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { asMemberId } from '../../src/domain/identifiers.js';
-import { checkInReply, createHarness, meReply } from './harness.js';
+import { streakReply, createHarness, meReply } from './harness.js';
 import type { Harness } from './harness.js';
 
 const DEC_10 = new Date('2026-12-10T12:00:00.000Z');
@@ -27,7 +27,7 @@ describe('admin commands', () => {
     await harness.say('Maria', '!agregar Ana hoy');
     await harness.say('Maria', '!borrar Ana 2026-12-10');
 
-    expect(harness.replies().slice(1, 4)).toEqual([
+    expect(harness.replies().slice(0, 3)).toEqual([
       ADMIN_ONLY,
       ADMIN_ONLY,
       ADMIN_ONLY,
@@ -35,8 +35,9 @@ describe('admin commands', () => {
 
     harness.clock.advanceDays(1);
     await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Ana', 1));
+    expect(harness.lastReply()).toBe(streakReply('Ana', 1));
 
     await harness.say('Ana', '!yo');
 
@@ -58,14 +59,15 @@ describe('admin commands', () => {
     harness.clock.advanceDays(1);
     await harness.say('Admin', '!excusar Beto hoy');
 
-    expect(harness.lastReply()).toBe(
+    expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: Beto queda excusado el 2026-12-11. Su racha no se rompe.',
     );
 
     harness.clock.advanceDays(1);
     await harness.say('Beto', '!listo');
+    await harness.say('Beto', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Beto', 2));
+    expect(harness.lastReply()).toBe(streakReply('Beto', 2));
 
     await harness.say('Beto', '!yo');
 
@@ -86,7 +88,7 @@ describe('admin commands', () => {
     await harness.say('Ceci', '!listo');
     await harness.say('Admin', '!borrar Ceci hoy');
 
-    expect(harness.lastReply()).toBe(
+    expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: borré el registro del 2026-12-10 de Ceci.',
     );
 
@@ -106,7 +108,9 @@ describe('admin commands', () => {
 
     await harness.say('Admin', '!agregar Ceci 2026-12-10');
 
-    expect(harness.lastReply()).toBe('Listo: agregué el 2026-12-10 a Ceci.');
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: agregué el 2026-12-10 a Ceci.',
+    );
 
     await harness.say('Ceci', '!yo');
 
@@ -124,7 +128,9 @@ describe('admin commands', () => {
 
     await harness.say('Admin', '!agregar Ceci ayer');
 
-    expect(harness.lastReply()).toBe('Listo: agregué el 2026-12-09 a Ceci.');
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: agregué el 2026-12-09 a Ceci.',
+    );
 
     await harness.say('Ceci', '!yo');
 
@@ -142,7 +148,7 @@ describe('admin commands', () => {
 
     await harness.say('Admin', '!borrar Ceci ayer');
 
-    expect(harness.lastReply()).toBe(
+    expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: borré el registro del 2026-12-09 de Ceci.',
     );
 
@@ -164,19 +170,19 @@ describe('admin commands', () => {
   it('tells an admin when the member name matches nobody', async () => {
     await harness.say('Admin', '!agregar Fantasma hoy');
 
-    expect(harness.lastReply()).toBe(notFound('Fantasma'));
+    expect(harness.lastDirectReply('Admin')).toBe(notFound('Fantasma'));
   });
 
   it('tells an admin when the member name matches more than one person', async () => {
     await harness.transport.receive({
-      groupId: harness.groupId,
+      chatId: harness.groupId,
       senderId: asMemberId('5215590000001@s.whatsapp.net'),
       senderName: 'Gemelo',
       text: '!listo',
       sentAt: harness.clock.now(),
     });
     await harness.transport.receive({
-      groupId: harness.groupId,
+      chatId: harness.groupId,
       senderId: asMemberId('5215590000002@s.whatsapp.net'),
       senderName: 'Gemelo',
       text: '!listo',
@@ -184,7 +190,7 @@ describe('admin commands', () => {
     });
     await harness.say('Admin', '!borrar Gemelo hoy');
 
-    expect(harness.lastReply()).toBe(notFound('Gemelo'));
+    expect(harness.lastDirectReply('Admin')).toBe(notFound('Gemelo'));
 
     await harness.say('Admin', '!ranking');
 

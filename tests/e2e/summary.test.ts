@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkInReply, createHarness } from './harness.js';
+import { streakReply, createHarness } from './harness.js';
 import type { Harness } from './harness.js';
 
 describe('daily summary', () => {
@@ -16,13 +16,15 @@ describe('daily summary', () => {
   it('posts one summary that scores each member on their own local today', async () => {
     harness.clock.set(new Date('2026-12-11T12:00:00.000Z'));
     await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Ana', 1));
+    expect(harness.lastReply()).toBe(streakReply('Ana', 1));
 
     harness.clock.set(new Date('2026-12-12T18:00:00.000Z'));
     await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Ana', 2));
+    expect(harness.lastReply()).toBe(streakReply('Ana', 2));
 
     await harness.say('Beto', '!zona Asia/Dubai');
 
@@ -31,8 +33,9 @@ describe('daily summary', () => {
     );
 
     await harness.say('Beto', '!listo');
+    await harness.say('Beto', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Beto', 1));
+    expect(harness.lastReply()).toBe(streakReply('Beto', 1));
 
     harness.clock.set(new Date('2026-12-12T20:30:00.000Z'));
     const before = harness.replies().length;

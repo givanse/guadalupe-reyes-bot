@@ -1,16 +1,33 @@
-import type { GroupId } from '../../src/types/identifiers.js';
-import type { WhatsAppTransport } from '../../src/types/whatsapp-types.js';
+import type { ChatId } from '../../src/types/identifiers.js';
+import type {
+  MessageRef,
+  WhatsAppTransport,
+} from '../../src/types/whatsapp-types.js';
 
 export interface SentText {
-  groupId: GroupId;
+  chatId: ChatId;
   text: string;
 }
 
-export class RecordingSender implements Pick<WhatsAppTransport, 'sendText'> {
-  readonly sent: SentText[] = [];
+export interface SentReaction {
+  target: MessageRef;
+  emoji: string;
+}
 
-  sendText(groupId: GroupId, text: string): Promise<void> {
-    this.sent.push({ groupId, text });
+export class RecordingSender implements Pick<
+  WhatsAppTransport,
+  'sendText' | 'react'
+> {
+  readonly sent: SentText[] = [];
+  readonly reactions: SentReaction[] = [];
+
+  sendText(chatId: ChatId, text: string): Promise<void> {
+    this.sent.push({ chatId, text });
+    return Promise.resolve();
+  }
+
+  react(target: MessageRef, emoji: string): Promise<void> {
+    this.reactions.push({ target, emoji });
     return Promise.resolve();
   }
 

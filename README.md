@@ -30,14 +30,19 @@ Docker Compose sets `DATA_DIR=/data` on the service. The process writes to the `
 
 Send these in the group. `!listo` records that member's exercise for their local day. Words after `!listo` are ignored. A photo, video, or other media message counts when the caption is `!listo`, with or without more words. Any other message is ignored. The bot reads a caption when there is one, and it does not download the file.
 
+The bot answers every command in a direct message to the sender, except `!ranking`, whose table it posts in the group. That includes the refusal a non-admin gets for an admin command. `!listo` gets no text reply. The group sees a 💪 reaction on each `!listo` message that records a new day. A repeated `!listo` the same day gets no reaction and a private note that the day is already recorded. Apart from reactions, only the daily summary and the `!ranking` table appear in the group.
+
+Direct messages to the bot's number work like this. An admin can send any command and the bot replies in that chat. A known member, meaning someone the bot has seen in the group, can send `!racha` or `!ranking` and gets the answer in that chat. The bot ignores every other command from a non-admin, and ignores direct messages from anyone who is neither in `ADMIN_IDS` nor a known member. It logs each such sender once with the field `senderId`.
+
 `!excusar`, `!agregar`, and `!borrar` take a member and a date. The member is a display name, phone digits, or an alias from `!alias`. The match must be unique. A matching display name wins over an alias. The date is `YYYY-MM-DD`, `hoy`, or `ayer`.
 
 | Command | Who | Effect |
 | --- | --- | --- |
 | `!listo` | anyone | Records your exercise for today. |
+| `!racha` | anyone | Your current streak, as a direct message. Send it to the bot's number or in the group. The reply is private either way. |
 | `!yo` | anyone | Your streak and your progress. |
 | `!stats` | anyone | How the group is doing today. |
-| `!ranking` | anyone | The streak table. |
+| `!ranking` | anyone | The streak table. In the group it posts to the group. In a direct message it replies there. |
 | `!zona <IANA>` | anyone | Sets your time zone. Example: `!zona America/Mexico_City`. |
 | `!ayuda` | anyone | The help text. |
 | `!id` | anyone | The WhatsApp id the bot stored for you. |

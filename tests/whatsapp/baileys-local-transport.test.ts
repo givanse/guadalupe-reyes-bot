@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BaileysLocalTransport } from '../../src/whatsapp/baileys-local-transport.js';
 import {
+  asDirectChatId,
   asGroupId,
   asMemberId,
   asMessageId,
 } from '../../src/domain/identifiers.js';
-import { MessageKind } from '../../src/types/whatsapp-types.js';
+import { ChatKind, MessageKind } from '../../src/types/whatsapp-types.js';
 import type { IncomingMessage } from '../../src/types/whatsapp-types.js';
 
 const GROUP = asGroupId('120363000000000000@g.us');
@@ -30,7 +31,7 @@ describe('BaileysLocalTransport', () => {
     const transport = new BaileysLocalTransport();
     await expect(
       transport.receive({
-        groupId: GROUP,
+        chatId: GROUP,
         senderId: SENDER,
         text: 'hola',
         sentAt: SENT_AT,
@@ -41,7 +42,7 @@ describe('BaileysLocalTransport', () => {
   it('delivers a text message to the handler', async () => {
     const { transport, received } = await startedTransport();
     await transport.receive({
-      groupId: GROUP,
+      chatId: GROUP,
       senderId: SENDER,
       senderName: 'Tía Lupe',
       text: 'corrí 5km',
@@ -51,7 +52,9 @@ describe('BaileysLocalTransport', () => {
     expect(received).toEqual([
       {
         messageId: 'MSG1',
-        groupId: GROUP,
+        chatId: GROUP,
+        chatKind: ChatKind.Group,
+        participant: SENDER,
         senderId: SENDER,
         senderName: 'Tía Lupe',
         kind: MessageKind.Text,
@@ -65,14 +68,14 @@ describe('BaileysLocalTransport', () => {
   it('delivers media with its caption and generates unique ids', async () => {
     const { transport, received } = await startedTransport();
     await transport.receive({
-      groupId: GROUP,
+      chatId: GROUP,
       senderId: SENDER,
       media: true,
       text: 'pesas',
       sentAt: SENT_AT,
     });
     await transport.receive({
-      groupId: GROUP,
+      chatId: GROUP,
       senderId: SENDER,
       media: true,
       sentAt: SENT_AT,
@@ -99,7 +102,7 @@ describe('BaileysLocalTransport', () => {
       finished = true;
     });
     await transport.receive({
-      groupId: GROUP,
+      chatId: GROUP,
       senderId: SENDER,
       text: 'x',
       sentAt: SENT_AT,
@@ -107,10 +110,26 @@ describe('BaileysLocalTransport', () => {
     expect(finished).toBe(true);
   });
 
-  it('never delivers messages from a non-group chat', async () => {
+  it('delivers a direct message with the sender as the chat', async () => {
     const { transport, received } = await startedTransport();
     await transport.receive({
-      groupId: asGroupId('5215512345678@s.whatsapp.net'),
+      chatId: asDirectChatId(SENDER),
+      senderId: SENDER,
+      text: 'hola',
+      sentAt: SENT_AT,
+    });
+    expect(received).toHaveLength(1);
+    expect(received[0]).toMatchObject({
+      chatId: SENDER,
+      chatKind: ChatKind.Direct,
+      senderId: SENDER,
+    });
+  });
+
+  it('never delivers messages from a broadcast chat', async () => {
+    const { transport, received } = await startedTransport();
+    await transport.receive({
+      chatId: asDirectChatId('status@broadcast'),
       senderId: SENDER,
       text: 'hola',
       sentAt: SENT_AT,
@@ -123,8 +142,8 @@ describe('BaileysLocalTransport', () => {
     await transport.sendText(GROUP, 'uno');
     await transport.sendText(GROUP, 'dos');
     expect(transport.sent).toEqual([
-      { groupId: GROUP, text: 'uno' },
-      { groupId: GROUP, text: 'dos' },
+      { chatId: GROUP, text: 'uno' },
+      { chatId: GROUP, text: 'dos' },
     ]);
     transport.clearSent();
     expect(transport.sent).toEqual([]);

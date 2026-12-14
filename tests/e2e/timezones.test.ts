@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkInReply, createHarness, meReply } from './harness.js';
+import { streakReply, createHarness, meReply } from './harness.js';
 import type { Harness } from './harness.js';
 
 describe('time zones', () => {
@@ -16,8 +16,9 @@ describe('time zones', () => {
   it('stores the same instant on a later local day in Asia/Dubai than in UTC', async () => {
     harness.clock.set(new Date('2026-12-12T22:00:00.000Z'));
     await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Ana', 1));
+    expect(harness.lastReply()).toBe(streakReply('Ana', 1));
 
     await harness.say('Beto', '!zona Asia/Dubai');
 
@@ -26,8 +27,9 @@ describe('time zones', () => {
     );
 
     await harness.say('Beto', '!listo');
+    await harness.say('Beto', '!racha');
 
-    expect(harness.lastReply()).toBe(checkInReply('Beto', 1));
+    expect(harness.lastReply()).toBe(streakReply('Beto', 1));
 
     harness.clock.set(new Date('2026-12-13T12:00:00.000Z'));
     await harness.say('Ana', '!yo');
@@ -70,10 +72,8 @@ describe('time zones', () => {
     await harness.say('Beto', '!listo');
     await harness.say('Ana', '!listo');
 
-    expect(harness.replies().slice(1)).toEqual([
-      checkInReply('Beto', 1),
-      checkInReply('Ana', 1),
-    ]);
+    expect(harness.replies().slice(1)).toEqual([]);
+    expect(harness.transport.reactions).toHaveLength(2);
 
     harness.clock.set(new Date('2026-12-12T20:00:00.000Z'));
     await harness.say('Ana', '!yo');

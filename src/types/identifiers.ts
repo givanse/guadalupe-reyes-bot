@@ -6,6 +6,10 @@ export type MemberId = Brand<string, 'MemberId'>;
 
 export type GroupId = Brand<string, 'GroupId'>;
 
+export type DirectChatId = Brand<string, 'DirectChatId'>;
+
+export type ChatId = GroupId | DirectChatId;
+
 export type MessageId = Brand<string, 'MessageId'>;
 
 export type LocalDate = Brand<string, 'LocalDate'>;

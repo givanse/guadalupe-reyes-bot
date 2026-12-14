@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import {
+  asDirectChatId,
+  asGroupId,
+  asMessageId,
+} from '../../src/domain/identifiers.js';
 import { DisconnectReason } from '@whiskeysockets/baileys';
 import {
   DisconnectAction,
   classifyDisconnect,
   disconnectStatusCode,
+  reactionContent,
   reconnectDelayMs,
 } from '../../src/whatsapp/baileys-transport.js';
 
@@ -45,5 +51,44 @@ describe('disconnectStatusCode', () => {
     { output: { statusCode: '401' } },
   ])('returns undefined for %o', (error) => {
     expect(disconnectStatusCode(error)).toBeUndefined();
+  });
+});
+
+describe('reactionContent', () => {
+  it('keys a group reaction on the original participant', () => {
+    expect(
+      reactionContent(
+        {
+          chatId: asGroupId('120363000000000000@g.us'),
+          messageId: asMessageId('3EB0ABCDEF'),
+          participant: '204958372615938@lid',
+        },
+        '💪',
+      ),
+    ).toEqual({
+      react: {
+        text: '💪',
+        key: {
+          remoteJid: '120363000000000000@g.us',
+          id: '3EB0ABCDEF',
+          fromMe: false,
+          participant: '204958372615938@lid',
+        },
+      },
+    });
+  });
+
+  it('omits the participant for a direct chat', () => {
+    const content = reactionContent(
+      {
+        chatId: asDirectChatId('5215512345678@s.whatsapp.net'),
+        messageId: asMessageId('D1'),
+        participant: null,
+      },
+      '💪',
+    );
+    expect(
+      'react' in content && content.react.key?.participant,
+    ).toBeUndefined();
   });
 });

@@ -4,6 +4,7 @@ import type { AppDatabase } from '../../src/db/client.js';
 import { createRepositories } from '../../src/db/create-repositories.js';
 import type { Repositories } from '../../src/db/create-repositories.js';
 import {
+  asDirectChatId,
   asGroupId,
   asMemberId,
   asMessageId,
@@ -19,16 +20,16 @@ import {
   nothingToRemove,
   submissionAdded,
   submissionAlreadyExists,
-  submissionRecorded,
+  streakStatus,
   submissionRemoved,
 } from '../../src/messages/es.js';
 import type {
-  GroupId,
+  ChatId,
   LocalDate,
   MemberId,
   TimeZoneId,
 } from '../../src/types/identifiers.js';
-import { MessageKind } from '../../src/types/whatsapp-types.js';
+import { ChatKind, MessageKind } from '../../src/types/whatsapp-types.js';
 import type {
   IncomingMessage,
   IncomingMessageHandler,
@@ -74,6 +75,10 @@ class FailingSender {
     this.attempts += 1;
     return Promise.reject(new Error('socket closed'));
   }
+
+  react(): Promise<void> {
+    return Promise.resolve();
+  }
 }
 
 describe('message handler', () => {
@@ -90,7 +95,9 @@ describe('message handler', () => {
     messageCounter += 1;
     return {
       messageId: asMessageId(`msg-${messageCounter}`),
-      groupId: GROUP,
+      chatId: GROUP,
+      chatKind: ChatKind.Group,
+      participant: ANA,
       senderId: ANA,
       senderName: 'Ana',
       kind: MessageKind.Text,
@@ -154,17 +161,16 @@ describe('message handler', () => {
       timeZone: MEXICO,
     });
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.sent).toEqual([
-      { groupId: GROUP, text: submissionRecorded('Ana', 1) },
-    ]);
+    expect(sender.sent).toEqual([]);
+    expect(sender.reactions).toHaveLength(1);
   });
 
   it('counts !listo with trailing text and does not echo that text', async () => {
     await handle(message({ text: '!listo hice pesas' }));
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
-    expect(lastReply()).not.toContain('pesas');
+    expect(sender.texts()).toEqual([]);
+    expect(sender.reactions).toHaveLength(1);
   });
 
   it('replies that today is already recorded and does not double count', async () => {
@@ -173,10 +179,8 @@ describe('message handler', () => {
     await handle(message({ text: '!listo hice pesas' }));
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.texts()).toEqual([
-      submissionRecorded('Ana', 1),
-      alreadyCheckedIn('Ana', 1),
-    ]);
+    expect(sender.texts()).toEqual([alreadyCheckedIn('Ana', 1)]);
+    expect(sender.reactions).toHaveLength(1);
   });
 
   it('stays silent when the same message id is delivered again', async () => {
@@ -185,14 +189,16 @@ describe('message handler', () => {
     await handle(first);
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+    expect(sender.texts()).toEqual([]);
+    expect(sender.reactions).toHaveLength(1);
   });
 
   it('counts a photo whose caption is !listo', async () => {
     await handle(message({ kind: MessageKind.Media, text: '!listo' }));
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+    expect(sender.texts()).toEqual([]);
+    expect(sender.reactions).toHaveLength(1);
   });
 
   it('counts a photo whose caption is !listo plus text', async () => {
@@ -201,8 +207,8 @@ describe('message handler', () => {
     );
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
-    expect(lastReply()).not.toContain('bici');
+    expect(sender.texts()).toEqual([]);
+    expect(sender.reactions).toHaveLength(1);
   });
 
   it('ignores a photo with no caption', async () => {
@@ -228,6 +234,7 @@ describe('message handler', () => {
     await handle(message());
     clock.set(new Date('2026-12-12T18:00:00.000Z'));
     await handle(message());
+    await handle(message({ text: '!racha' }));
 
     expect(lastReply()).toContain('3 días');
   });
@@ -241,8 +248,8 @@ describe('message handler', () => {
   });
 
   it('ignores other groups and logs each unknown group id once', async () => {
-    await handle(message({ groupId: OTHER_GROUP }));
-    await handle(message({ groupId: OTHER_GROUP }));
+    await handle(message({ chatId: OTHER_GROUP }));
+    await handle(message({ chatId: OTHER_GROUP }));
 
     expect(repositories.members.list()).toEqual([]);
     expect(sender.sent).toEqual([]);
@@ -283,7 +290,8 @@ describe('message handler', () => {
       await handle(message({ text }));
 
       expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-      expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+      expect(sender.texts()).toEqual([]);
+      expect(sender.reactions).toHaveLength(1);
     },
   );
 
@@ -321,7 +329,8 @@ describe('message handler', () => {
     );
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
-    expect(sender.texts()).toEqual([submissionRecorded('Ana', 1)]);
+    expect(sender.texts()).toEqual([]);
+    expect(sender.reactions).toHaveLength(1);
   });
 
   it('replies with the usage line to an invalid command', async () => {
@@ -381,6 +390,7 @@ describe('message handler', () => {
     ]);
 
     await handle(message());
+    await handle(message({ text: '!racha' }));
 
     expect(lastReply()).toContain('2 días');
   });
@@ -466,6 +476,7 @@ describe('message handler', () => {
       logger,
     });
 
+    await failingHandle(message());
     await expect(failingHandle(message())).resolves.toBeUndefined();
 
     expect(failing.attempts).toBe(1);
@@ -477,13 +488,188 @@ describe('message handler', () => {
     ).toBe(true);
   });
 
-  it('routes replies to the configured group', async () => {
-    await handle(message({ text: '!ayuda' }));
+  describe('check-in reaction', () => {
+    it('reacts to the check-in message with a flexed biceps', async () => {
+      const checkIn = message({ text: '!listo' });
+      await handle(checkIn);
 
-    expect(
-      sender.sent.map((entry): GroupId => {
-        return entry.groupId;
-      }),
-    ).toEqual([GROUP]);
+      expect(sender.reactions).toEqual([
+        {
+          target: {
+            messageId: checkIn.messageId,
+            chatId: GROUP,
+            participant: ANA,
+          },
+          emoji: '💪',
+        },
+      ]);
+    });
+
+    it('does not react to a repeated check-in on the same day', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.reactions.length = 0;
+
+      await handle(message({ text: '!listo' }));
+
+      expect(sender.reactions).toEqual([]);
+    });
+
+    it('does not react to other commands', async () => {
+      await handle(message({ text: '!yo' }));
+      await handle(message({ text: '!ranking' }));
+
+      expect(sender.reactions).toEqual([]);
+    });
+  });
+
+  describe('reply routing', () => {
+    function destinations(): ChatId[] {
+      return sender.sent.map((entry) => {
+        return entry.chatId;
+      });
+    }
+
+    it('sends the streak to the sender and not to the group', async () => {
+      await handle(message({ text: '!listo' }));
+      await handle(message({ text: '!racha' }));
+
+      expect(sender.sent).toEqual([
+        { chatId: ANA, text: streakStatus('Ana', 1) },
+      ]);
+    });
+
+    it('sends the ranking to the group', async () => {
+      await handle(message({ text: '!ranking' }));
+
+      expect(destinations()).toEqual([GROUP]);
+    });
+
+    it.each(['!yo', '!stats', '!ayuda', '!id', '!zona UTC', '!alias rojo'])(
+      'sends the reply to %s to the sender',
+      async (text) => {
+        await handle(message({ text }));
+
+        expect(destinations()).toEqual([ANA]);
+      },
+    );
+
+    it('sends an admin command reply to the admin', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await adminSays('!borrar Ana hoy');
+
+      expect(sender.sent).toEqual([
+        {
+          chatId: ADMIN,
+          text: submissionRemoved('Ana', day('2026-12-12')),
+        },
+      ]);
+    });
+
+    it('sends a usage error for an admin command to the admin', async () => {
+      await adminSays('!excusar');
+
+      expect(destinations()).toEqual([ADMIN]);
+    });
+
+    it('sends the admin refusal to the non-admin', async () => {
+      await handle(message({ text: '!borrar Ana hoy' }));
+
+      expect(sender.sent).toEqual([{ chatId: ANA, text: ADMIN_ONLY }]);
+    });
+  });
+
+  describe('direct messages', () => {
+    function direct(
+      senderId: MemberId,
+      text: string,
+      overrides: Partial<IncomingMessage> = {},
+    ): IncomingMessage {
+      return message({
+        chatId: asDirectChatId(senderId),
+        chatKind: ChatKind.Direct,
+        participant: null,
+        senderId,
+        senderName: 'Papá',
+        text,
+        ...overrides,
+      });
+    }
+
+    it('runs an admin command from an admin and replies in that chat', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await handle(direct(ADMIN, '!borrar Ana hoy'));
+
+      expect(submittedDates(ANA)).toEqual([]);
+      expect(sender.sent).toEqual([
+        {
+          chatId: ADMIN,
+          text: submissionRemoved('Ana', day('2026-12-12')),
+        },
+      ]);
+    });
+
+    it('ignores a direct message from a stranger and logs the sender once', async () => {
+      await handle(direct(ANA, '!racha'));
+      await handle(direct(ANA, '!racha'));
+
+      expect(repositories.members.list()).toEqual([]);
+      expect(submittedDates(ANA)).toEqual([]);
+      expect(sender.sent).toEqual([]);
+      expect(
+        logLines.filter((line) => {
+          return line.msg.startsWith('ignoring direct message');
+        }),
+      ).toHaveLength(1);
+    });
+
+    it('answers !racha in a direct message from a known member', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await handle(direct(ANA, '!racha', { senderName: 'Ana' }));
+
+      expect(sender.sent).toEqual([
+        { chatId: ANA, text: streakStatus('Ana', 1) },
+      ]);
+    });
+
+    it('answers !ranking in a direct message from a known member', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await handle(direct(ANA, '!ranking', { senderName: 'Ana' }));
+
+      expect(sender.sent).toHaveLength(1);
+      expect(sender.sent[0]?.chatId).toBe(ANA);
+      expect(lastReply()).toContain('🏆 Ranking');
+    });
+
+    it('ignores any other command in a direct message from a non-admin member', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+      sender.reactions.length = 0;
+
+      await handle(direct(ANA, '!yo', { senderName: 'Ana' }));
+      await handle(direct(ANA, '!stats', { senderName: 'Ana' }));
+
+      expect(sender.sent).toEqual([]);
+      expect(sender.reactions).toEqual([]);
+    });
+
+    it('ignores a direct message that is not a command', async () => {
+      await handle(direct(ADMIN, 'hola'));
+
+      expect(sender.sent).toEqual([]);
+    });
+
+    it('ignores direct messages sent by the bot itself', async () => {
+      await handle(direct(ADMIN, '!ayuda', { fromMe: true }));
+
+      expect(sender.sent).toEqual([]);
+    });
   });
 });

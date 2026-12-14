@@ -8,6 +8,7 @@ import type {
 
 export const meCommand: CommandDefinition<CommandKind.Me> = {
   adminOnly: false,
+  publicReply: false,
   handle(_command, context) {
     const { sender, repositories } = context;
     const today = toLocalDate(context.now, sender.timeZone);

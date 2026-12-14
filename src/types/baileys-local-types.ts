@@ -1,12 +1,18 @@
-import type { GroupId, MemberId, MessageId } from './identifiers.js';
+import type { ChatId, MemberId, MessageId } from './identifiers.js';
+import type { MessageRef } from './whatsapp-types.js';
 
 export interface SentMessage {
-  groupId: GroupId;
+  chatId: ChatId;
   text: string;
 }
 
+export interface SentReaction {
+  target: MessageRef;
+  emoji: string;
+}
+
 export interface LocalIncomingInput {
-  groupId: GroupId;
+  chatId: ChatId;
   senderId: MemberId;
   senderName?: string;
   text?: string;
