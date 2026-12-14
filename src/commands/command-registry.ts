@@ -29,6 +29,10 @@ export const commandRegistry: CommandRegistry = {
   [CommandKind.RemoveSubmission]: removeSubmissionCommand,
 };
 
+export function isAdminOnly(kind: CommandKind): boolean {
+  return commandRegistry[kind].adminOnly;
+}
+
 export function isPublicReply(kind: CommandKind): boolean {
   return commandRegistry[kind].publicReply;
 }

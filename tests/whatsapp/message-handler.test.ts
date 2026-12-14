@@ -674,7 +674,7 @@ describe('message handler', () => {
       expect(lastReply()).toContain('🏆 Ranking');
     });
 
-    it.each(['!id', '!excusar Ana hoy'])(
+    it.each(['!id', '!listo'])(
       'says %s is unsupported in a direct message from a non-admin member and shows the help',
       async (text) => {
         await handle(message({ text: '!listo' }));
@@ -689,6 +689,55 @@ describe('message handler', () => {
         expect(sender.reactions).toEqual([]);
       },
     );
+
+    it.each(['!excusar Ana hoy', '!agregar Ana ayer', '!borrar Ana hoy'])(
+      'refuses %s in a direct message from a member who is not an admin',
+      async (text) => {
+        await handle(message({ text: '!listo' }));
+        sender.sent.length = 0;
+
+        await handle(direct(ANA, text, { senderName: 'Ana' }));
+
+        expect(sender.sent).toEqual([{ chatId: ANA, text: ADMIN_ONLY }]);
+        expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+        expect(repositories.excusedDays.listDatesByMember().get(ANA)).toBe(
+          undefined,
+        );
+      },
+    );
+
+    it.each([
+      ['!excusar Ana ayer', 'excused'],
+      ['!agregar Ana ayer', 'added'],
+    ])(
+      'runs %s from an admin in a direct message and replies there',
+      async (text) => {
+        await handle(message({ text: '!listo' }));
+        sender.sent.length = 0;
+
+        await handle(direct(ADMIN, text));
+
+        expect(sender.sent).toHaveLength(1);
+        expect(sender.sent[0]?.chatId).toBe(ADMIN);
+        expect(sender.sent[0]?.text).not.toBe(ADMIN_ONLY);
+        expect(sender.sent[0]?.text).not.toContain('mensaje privado');
+      },
+    );
+
+    it('shows an admin the admin commands and a member only the direct message commands', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await handle(direct(ADMIN, '!ayuda'));
+      await handle(direct(ANA, '!ayuda', { senderName: 'Ana' }));
+
+      expect(sender.sent).toEqual([
+        { chatId: ADMIN, text: help(true, ChatKind.Direct) },
+        { chatId: ANA, text: help(false, ChatKind.Direct) },
+      ]);
+      expect(sender.sent[0]?.text).toContain('!excusar');
+      expect(sender.sent[1]?.text).not.toContain('!excusar');
+    });
 
     it('does not record a !listo sent in a direct message from a member', async () => {
       await handle(message({ text: '!racha' }));

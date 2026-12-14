@@ -1,6 +1,10 @@
 import type { Clock } from '../clock.js';
 import { parseCommand } from '../commands/command-parser.js';
-import { isPublicReply, runCommand } from '../commands/command-registry.js';
+import {
+  isAdminOnly,
+  isPublicReply,
+  runCommand,
+} from '../commands/command-registry.js';
 import { MEMBER_DIRECT_COMMANDS } from '../commands/direct-commands.js';
 import type { Config } from '../config.js';
 import type { Repositories } from '../db/create-repositories.js';
@@ -149,7 +153,12 @@ export function createMessageHandler(
       return;
     }
     const kind = commandKindOf(parsed);
-    if (isDirect && !isAdmin && !MEMBER_DIRECT_COMMANDS.includes(kind)) {
+    if (
+      isDirect &&
+      !isAdmin &&
+      !isAdminOnly(kind) &&
+      !MEMBER_DIRECT_COMMANDS.includes(kind)
+    ) {
       await sender.sendText(message.chatId, unsupportedInDirect(isAdmin));
       return;
     }
