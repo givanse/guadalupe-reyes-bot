@@ -6,6 +6,7 @@ import {
   CommandKind,
   CommandParseError,
   CommandParseResultKind,
+  TimeZoneTargetKind,
 } from '../../src/types/command-types.js';
 
 describe('parseCommand', () => {
@@ -59,14 +60,44 @@ describe('parseCommand', () => {
   it('parses !zona with a valid IANA zone', () => {
     expect(parseCommand('!zona America/Mexico_City')).toEqual({
       kind: CommandParseResultKind.Parsed,
-      command: { kind: CommandKind.TimeZone, timeZone: 'America/Mexico_City' },
+      command: {
+        kind: CommandKind.TimeZone,
+        timeZone: 'America/Mexico_City',
+        target: { kind: TimeZoneTargetKind.Sender },
+      },
     });
   });
+
+  it('parses !zona with a mention as a zone for another person', () => {
+    expect(parseCommand('!zona @5215511111111 america/Mexico_City')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.TimeZone,
+        timeZone: 'America/Mexico_City',
+        target: { kind: TimeZoneTargetKind.Mention },
+      },
+    });
+  });
+
+  it.each(['!zona @5215511111111', '!zona @gaston   '])(
+    'reports missing arguments for the mention without a zone in "%s"',
+    (text) => {
+      expect(parseCommand(text)).toEqual({
+        kind: CommandParseResultKind.Invalid,
+        error: CommandParseError.MissingArguments,
+        commandKind: CommandKind.TimeZone,
+      });
+    },
+  );
 
   it('canonicalizes the casing of the zone', () => {
     expect(parseCommand('!ZONA europe/madrid')).toEqual({
       kind: CommandParseResultKind.Parsed,
-      command: { kind: CommandKind.TimeZone, timeZone: 'Europe/Madrid' },
+      command: {
+        kind: CommandKind.TimeZone,
+        timeZone: 'Europe/Madrid',
+        target: { kind: TimeZoneTargetKind.Sender },
+      },
     });
   });
 
@@ -159,7 +190,11 @@ describe('parseCommand', () => {
   it('parses !zona America/Montevideo', () => {
     expect(parseCommand('!zona America/Montevideo')).toEqual({
       kind: CommandParseResultKind.Parsed,
-      command: { kind: CommandKind.TimeZone, timeZone: 'America/Montevideo' },
+      command: {
+        kind: CommandKind.TimeZone,
+        timeZone: 'America/Montevideo',
+        target: { kind: TimeZoneTargetKind.Sender },
+      },
     });
   });
 

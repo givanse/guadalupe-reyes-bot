@@ -9,6 +9,7 @@ import {
   CommandKind,
   CommandParseError,
   CommandParseResultKind,
+  TimeZoneTargetKind,
 } from '../types/command-types.js';
 import type {
   Command,
@@ -29,8 +30,7 @@ const KINDS_BY_NAME = new Map<string, CommandKind>(
 );
 
 type ArgumentsResult =
-  | { ok: true; command: Command }
-  | { ok: false; error: CommandParseError };
+  { ok: true; command: Command } | { ok: false; error: CommandParseError };
 
 function parseCommandDate(token: string): CommandDate | null {
   const word = token.toLowerCase();
@@ -155,14 +155,25 @@ function parseArguments(
       return parseAlias(args);
     }
     case CommandKind.TimeZone: {
-      if (args.length === 0) {
+      const mentioned = args[0]?.startsWith(MENTION_PREFIX) === true;
+      const zoneTokens = mentioned ? args.slice(1) : args;
+      if (zoneTokens.length === 0) {
         return { ok: false, error: CommandParseError.MissingArguments };
       }
-      const timeZone = canonicalTimeZone(args.join(' '));
+      const timeZone = canonicalTimeZone(zoneTokens.join(' '));
       if (timeZone === null) {
         return { ok: false, error: CommandParseError.InvalidTimeZone };
       }
-      return { ok: true, command: { kind, timeZone } };
+      return {
+        ok: true,
+        command: {
+          kind,
+          timeZone,
+          target: mentioned
+            ? { kind: TimeZoneTargetKind.Mention }
+            : { kind: TimeZoneTargetKind.Sender },
+        },
+      };
     }
     case CommandKind.Excuse:
     case CommandKind.AddSubmission:

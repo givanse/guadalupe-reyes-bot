@@ -139,17 +139,36 @@ export function invalidCommand(
 export const UNSUPPORTED_IN_DIRECT =
   'Eso no se puede usar por mensaje privado.';
 
-function helpSection(title: string, kinds: readonly CommandKind[]): string {
-  const entries = kinds.map((kind) => {
-    const syntax = COMMAND_SYNTAX[kind]
+interface HelpEntry {
+  syntax: string;
+  description: string;
+}
+
+const ADMIN_EXTRA_HELP: readonly HelpEntry[] = [
+  {
+    syntax: '!zona @persona <zona horaria>',
+    description: 'cambia la zona horaria de otra persona',
+  },
+];
+
+function helpEntryOf(kind: CommandKind): HelpEntry {
+  return {
+    syntax: COMMAND_SYNTAX[kind],
+    description: COMMAND_DESCRIPTIONS[kind],
+  };
+}
+
+function helpSection(title: string, entries: readonly HelpEntry[]): string {
+  const rendered = entries.map((entry) => {
+    const syntax = entry.syntax
       .split('\n')
       .map((line) => {
         return `\`${line}\``;
       })
       .join('\n');
-    return `${syntax}\n${COMMAND_DESCRIPTIONS[kind]}`;
+    return `${syntax}\n${entry.description}`;
   });
-  return [`*${title}*`, ...entries].join('\n\n');
+  return [`*${title}*`, ...rendered].join('\n\n');
 }
 
 export function help(isAdmin: boolean, chatKind: ChatKind): string {
@@ -160,11 +179,18 @@ export function help(isAdmin: boolean, chatKind: ChatKind): string {
       : '*¡Hola!* Para registrar tu ejercicio del día, manda `!listo`.',
     helpSection(
       'Comandos',
-      memberOnlyDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS,
+      (memberOnlyDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS).map(
+        helpEntryOf,
+      ),
     ),
   ];
   if (isAdmin) {
-    sections.push(helpSection('Para administradores', ADMIN_COMMANDS));
+    sections.push(
+      helpSection('Para administradores', [
+        ...ADMIN_COMMANDS.map(helpEntryOf),
+        ...ADMIN_EXTRA_HELP,
+      ]),
+    );
   }
   return sections.join('\n\n');
 }
@@ -227,6 +253,14 @@ export function timeZoneChanged(
   today: LocalDate,
 ): string {
   return `Listo, ${name}: tu zona horaria ahora es ${timeZone}. Para ti hoy es ${today}.`;
+}
+
+export function timeZoneChangedFor(
+  name: string,
+  timeZone: TimeZoneId,
+  today: LocalDate,
+): string {
+  return `Listo: la zona horaria de ${name} ahora es ${timeZone}. Para esa persona hoy es ${today}.`;
 }
 
 export function ranking(entries: readonly RankingEntry[]): string {

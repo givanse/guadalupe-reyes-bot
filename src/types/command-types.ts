@@ -47,6 +47,19 @@ export type AliasTarget =
   | { kind: AliasTargetKind.Phone; phone: string }
   | { kind: AliasTargetKind.Mention };
 
+export enum TimeZoneTargetKind {
+  Sender = 'sender',
+  Mention = 'mention',
+}
+
+export type TimeZoneTarget =
+  { kind: TimeZoneTargetKind.Sender } | { kind: TimeZoneTargetKind.Mention };
+
+export interface TimeZoneArguments {
+  timeZone: TimeZoneId;
+  target: TimeZoneTarget;
+}
+
 export interface AliasArguments {
   alias: string;
   target: AliasTarget;
@@ -57,7 +70,7 @@ export interface CommandArguments {
   [CommandKind.Streak]: NoArguments;
   [CommandKind.Ranking]: NoArguments;
   [CommandKind.RankingCsv]: NoArguments;
-  [CommandKind.TimeZone]: { timeZone: TimeZoneId };
+  [CommandKind.TimeZone]: TimeZoneArguments;
   [CommandKind.Help]: NoArguments;
   [CommandKind.Identity]: NoArguments;
   [CommandKind.Alias]: AliasArguments;

@@ -86,6 +86,14 @@ describe('help', () => {
     );
   });
 
+  it('shows the admin form of !zona only to admins', () => {
+    expect(help(true, ChatKind.Group)).toContain(
+      '`!zona @persona <zona horaria>`\ncambia la zona horaria de otra persona',
+    );
+    expect(help(false, ChatKind.Group)).not.toContain('!zona @persona');
+    expect(help(false, ChatKind.Direct)).not.toContain('!zona @persona');
+  });
+
   it('puts the unsupported notice before the direct message help', () => {
     expect(unsupportedInDirect(false)).toBe(
       `${UNSUPPORTED_IN_DIRECT}\n\n${help(false, ChatKind.Direct)}`,

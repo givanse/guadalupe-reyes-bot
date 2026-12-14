@@ -17,6 +17,61 @@ describe('time zones', () => {
     await harness.cleanup();
   });
 
+  it('lets an admin set the time zone of a mentioned member', async () => {
+    harness.clock.set(new Date('2026-12-12T22:00:00.000Z'));
+    await harness.say('Beto', '!listo');
+
+    await harness.sayMentioning(
+      'Admin',
+      '!zona @5215500000001 Asia/Dubai',
+      'Beto',
+    );
+
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: la zona horaria de Beto ahora es Asia/Dubai. Para esa persona hoy es 2026-12-13.',
+    );
+
+    await harness.say('Beto', '!listo');
+
+    expect(harness.transport.reactions).toHaveLength(2);
+  });
+
+  it('refuses a member who tries to set the time zone of someone else', async () => {
+    await harness.say('Ana', '!listo');
+    await harness.say('Beto', '!listo');
+
+    await harness.sayMentioning(
+      'Ana',
+      '!zona @5215500000001 Asia/Dubai',
+      'Beto',
+    );
+
+    expect(harness.lastDirectReply('Ana')).toBe(
+      'Ese comando es solo para administradores.',
+    );
+    await harness.say('Beto', '!zona UTC');
+    expect(harness.lastDirectReply('Beto')).toContain(
+      'tu zona horaria ahora es UTC',
+    );
+  });
+
+  it('asks an admin for a real mention when the @ is not a mention', async () => {
+    await harness.say('Admin', '!zona @gaston Asia/Dubai');
+
+    expect(harness.lastDirectReply('Admin')).toContain('Menciona a la persona');
+  });
+
+  it('says so when the mentioned person is not a known member', async () => {
+    await harness.say('Ana', '!listo');
+    await harness.sayMentioning(
+      'Admin',
+      '!zona @5215599999999 Asia/Dubai',
+      'Stranger',
+    );
+
+    expect(harness.lastDirectReply('Admin')).toContain('No encontré');
+  });
+
   it('stores the same instant on a later local day in Asia/Dubai than in UTC', async () => {
     harness.clock.set(new Date('2026-12-12T22:00:00.000Z'));
     await harness.say('Ana', '!listo');
