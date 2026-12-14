@@ -144,8 +144,8 @@ describe('command registry', () => {
     expect(reply).toBe(streakStatus('Ana', 0));
   });
 
-  it('!ranking lists members by current streak with totals, capped at 16', () => {
-    const members = Array.from({ length: 17 }, (_unused, index) => {
+  it('!ranking lists members by current streak with totals and lists every member', () => {
+    const members = Array.from({ length: 20 }, (_unused, index) => {
       return register(
         `52155${String(index).padStart(8, '0')}@s.whatsapp.net`,
         `Primo ${String(index).padStart(2, '0')}`,
@@ -166,7 +166,7 @@ describe('command registry', () => {
         return /^\d+\. /.test(line);
       });
 
-    expect(lines).toHaveLength(16);
+    expect(lines).toHaveLength(20);
     expect(lines[0]).toMatch(/^1\. 3 total 3 racha Primo 01$/);
     expect(lines[1]).toMatch(/^2\. 2 total 1 racha Primo 00$/);
   });

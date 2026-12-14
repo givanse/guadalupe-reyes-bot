@@ -7,8 +7,6 @@ import type {
 } from '../../types/command-types.js';
 import type { MemberSnapshot } from '../../types/stats-types.js';
 
-const MAX_RANKING_LINES = 16;
-
 export function loadSnapshots(repositories: Repositories): MemberSnapshot[] {
   const submitted = repositories.submissions.listDatesByMember();
   const excused = repositories.excusedDays.listDatesByMember();
@@ -26,10 +24,7 @@ export const rankingCommand: CommandDefinition<CommandKind.Ranking> = {
   publicReply: true,
   handle(_command, context) {
     return ranking(
-      buildRanking(loadSnapshots(context.repositories), context.now).slice(
-        0,
-        MAX_RANKING_LINES,
-      ),
+      buildRanking(loadSnapshots(context.repositories), context.now),
     );
   },
 };
