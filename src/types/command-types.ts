@@ -91,7 +91,7 @@ export interface CommandContext {
   now: Date;
   repositories: Repositories;
   react(emoji: string): void;
-  message: Pick<IncomingMessage, 'messageId' | 'sentAt'>;
+  message: Pick<IncomingMessage, 'messageId' | 'sentAt' | 'chatKind'>;
 }
 
 export interface CommandDefinition<K extends CommandKind> {

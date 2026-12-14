@@ -16,12 +16,14 @@ import {
   ADMIN_ONLY,
   alreadyCheckedIn,
   futureDate,
+  help,
   memberNotFound,
   nothingToRemove,
   submissionAdded,
   submissionAlreadyExists,
   streakStatus,
   submissionRemoved,
+  unsupportedInDirect,
 } from '../../src/messages/es.js';
 import type {
   ChatId,
@@ -648,20 +650,68 @@ describe('message handler', () => {
       expect(lastReply()).toContain('🏆 Ranking');
     });
 
-    it('ignores any other command in a direct message from a non-admin member', async () => {
-      await handle(message({ text: '!listo' }));
+    it.each([
+      '!yo',
+      '!stats',
+      '!zona UTC',
+      '!alias rojo',
+      '!id',
+      '!excusar Ana hoy',
+    ])(
+      'says %s is unsupported in a direct message from a non-admin member and shows the help',
+      async (text) => {
+        await handle(message({ text: '!listo' }));
+        sender.sent.length = 0;
+        sender.reactions.length = 0;
+
+        await handle(direct(ANA, text, { senderName: 'Ana' }));
+
+        expect(sender.sent).toEqual([
+          { chatId: ANA, text: unsupportedInDirect(false) },
+        ]);
+        expect(sender.reactions).toEqual([]);
+      },
+    );
+
+    it('does not record a !listo sent in a direct message from a member', async () => {
+      await handle(message({ text: '!yo' }));
       sender.sent.length = 0;
-      sender.reactions.length = 0;
 
-      await handle(direct(ANA, '!yo', { senderName: 'Ana' }));
-      await handle(direct(ANA, '!stats', { senderName: 'Ana' }));
+      await handle(direct(ANA, '!listo', { senderName: 'Ana' }));
 
-      expect(sender.sent).toEqual([]);
-      expect(sender.reactions).toEqual([]);
+      expect(submittedDates(ANA)).toEqual([]);
+      expect(sender.sent).toEqual([
+        { chatId: ANA, text: unsupportedInDirect(false) },
+      ]);
     });
 
-    it('ignores a direct message that is not a command', async () => {
+    it('shows a member the direct message help for !ayuda', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await handle(direct(ANA, '!ayuda', { senderName: 'Ana' }));
+
+      expect(sender.sent).toEqual([
+        { chatId: ANA, text: help(false, ChatKind.Direct) },
+      ]);
+      expect(lastReply()).not.toContain('!listo');
+    });
+
+    it('says a message that is not a command is unsupported and shows the help', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await handle(direct(ANA, 'hola', { senderName: 'Ana' }));
       await handle(direct(ADMIN, 'hola'));
+
+      expect(sender.sent).toEqual([
+        { chatId: ANA, text: unsupportedInDirect(false) },
+        { chatId: ADMIN, text: unsupportedInDirect(true) },
+      ]);
+    });
+
+    it('stays silent for a message that is not a command from a stranger', async () => {
+      await handle(direct(BETO, 'hola'));
 
       expect(sender.sent).toEqual([]);
     });

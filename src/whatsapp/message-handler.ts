@@ -1,14 +1,18 @@
 import type { Clock } from '../clock.js';
 import { parseCommand } from '../commands/command-parser.js';
 import { isPublicReply, runCommand } from '../commands/command-registry.js';
+import { MEMBER_DIRECT_COMMANDS } from '../commands/direct-commands.js';
 import type { Config } from '../config.js';
 import type { Repositories } from '../db/create-repositories.js';
 import { asDirectChatId } from '../domain/identifiers.js';
 import { jidDigits } from '../domain/jid.js';
 import type { Logger } from '../logger.js';
-import { invalidCommand } from '../messages/es.js';
-import { CommandKind, CommandParseResultKind } from '../types/command-types.js';
-import type { CommandParseResult } from '../types/command-types.js';
+import { invalidCommand, unsupportedInDirect } from '../messages/es.js';
+import { CommandParseResultKind } from '../types/command-types.js';
+import type {
+  CommandKind,
+  CommandParseResult,
+} from '../types/command-types.js';
 import type { ChatId, MemberId } from '../types/identifiers.js';
 import type { Member } from '../types/member-types.js';
 import { ChatKind } from '../types/whatsapp-types.js';
@@ -17,11 +21,6 @@ import type {
   IncomingMessageHandler,
   WhatsAppTransport,
 } from '../types/whatsapp-types.js';
-
-const MEMBER_DIRECT_COMMANDS: ReadonlySet<CommandKind> = new Set([
-  CommandKind.Streak,
-  CommandKind.Ranking,
-]);
 
 export interface MessageHandlerDeps {
   config: Pick<Config, 'groupId' | 'adminIds' | 'defaultTimeZone'>;
@@ -140,16 +139,18 @@ export function createMessageHandler(
     if (!isAccepted(message)) {
       return;
     }
+    const isAdmin = config.adminIds.has(message.senderId);
+    const isDirect = message.chatKind === ChatKind.Direct;
     const parsed = parseCommand(message.text);
     if (parsed.kind === CommandParseResultKind.NotACommand) {
+      if (isDirect) {
+        await sender.sendText(message.chatId, unsupportedInDirect(isAdmin));
+      }
       return;
     }
     const kind = commandKindOf(parsed);
-    if (
-      message.chatKind === ChatKind.Direct &&
-      !config.adminIds.has(message.senderId) &&
-      !MEMBER_DIRECT_COMMANDS.has(kind)
-    ) {
+    if (isDirect && !isAdmin && !MEMBER_DIRECT_COMMANDS.includes(kind)) {
+      await sender.sendText(message.chatId, unsupportedInDirect(isAdmin));
       return;
     }
     const member = registerSender(message);

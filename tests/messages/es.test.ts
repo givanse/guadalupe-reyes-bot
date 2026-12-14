@@ -6,16 +6,53 @@ import {
 import {
   alreadyCheckedIn,
   days,
+  help,
   invalidCommand,
   me,
   plural,
   streakStatus,
   timeZoneChanged,
+  UNSUPPORTED_IN_DIRECT,
+  unsupportedInDirect,
 } from '../../src/messages/es.js';
 import {
   CommandKind,
   CommandParseError,
 } from '../../src/types/command-types.js';
+import { ChatKind } from '../../src/types/whatsapp-types.js';
+
+describe('help', () => {
+  it('lists the group commands in the group', () => {
+    const text = help(false, ChatKind.Group);
+
+    expect(text).toContain('!listo');
+    expect(text).toContain('!yo');
+    expect(text).not.toContain('!excusar');
+  });
+
+  it('lists only the direct message commands for a member in a direct message', () => {
+    const text = help(false, ChatKind.Direct);
+
+    expect(text).toContain('!racha');
+    expect(text).toContain('!ranking');
+    expect(text).toContain('!ayuda');
+    expect(text).not.toContain('!listo');
+    expect(text).not.toContain('!excusar');
+  });
+
+  it('lists every command for an admin in a direct message', () => {
+    const text = help(true, ChatKind.Direct);
+
+    expect(text).toContain('!listo');
+    expect(text).toContain('!excusar');
+  });
+
+  it('puts the unsupported notice before the direct message help', () => {
+    expect(unsupportedInDirect(false)).toBe(
+      `${UNSUPPORTED_IN_DIRECT}\n\n${help(false, ChatKind.Direct)}`,
+    );
+  });
+});
 
 describe('es messages', () => {
   it('pluralizes days', () => {

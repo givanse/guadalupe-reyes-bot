@@ -1,6 +1,8 @@
+import { MEMBER_DIRECT_COMMANDS } from '../commands/direct-commands.js';
 import { CommandKind, CommandParseError } from '../types/command-types.js';
 import type { LocalDate, TimeZoneId } from '../types/identifiers.js';
 import type { RankingEntry } from '../types/stats-types.js';
+import { ChatKind } from '../types/whatsapp-types.js';
 
 export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: 'listo',
@@ -131,15 +133,23 @@ export function invalidCommand(
   return `${parseErrorReason(error)}\n${usage(kind)}`;
 }
 
-export function help(isAdmin: boolean): string {
+export const UNSUPPORTED_IN_DIRECT =
+  'Eso no se puede usar por mensaje privado.';
+
+export function help(isAdmin: boolean, chatKind: ChatKind): string {
   const describe = (kind: CommandKind): string => {
     return `• ${COMMAND_SYNTAX[kind]}: ${COMMAND_DESCRIPTIONS[kind]}`;
   };
+  const memberOnlyDirect = chatKind === ChatKind.Direct && !isAdmin;
   const lines = [
-    '¡Hola! Para registrar tu ejercicio del día, manda !listo.',
+    memberOnlyDirect
+      ? '¡Hola! Por mensaje privado puedo hacer esto:'
+      : '¡Hola! Para registrar tu ejercicio del día, manda !listo.',
     '',
     'Comandos:',
-    ...MEMBER_COMMANDS.map(describe),
+    ...(memberOnlyDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS).map(
+      describe,
+    ),
   ];
   if (isAdmin) {
     lines.push('', 'Para administradores:', ...ADMIN_COMMANDS.map(describe));
@@ -301,4 +311,8 @@ export function dayExcused(name: string, date: LocalDate): string {
 
 export function dayAlreadyExcused(name: string, date: LocalDate): string {
   return `${name} ya estaba excusado el ${date}.`;
+}
+
+export function unsupportedInDirect(isAdmin: boolean): string {
+  return `${UNSUPPORTED_IN_DIRECT}\n\n${help(isAdmin, ChatKind.Direct)}`;
 }

@@ -18,6 +18,7 @@ import type {
   TimeZoneId,
 } from '../../src/types/identifiers.js';
 import type { Member } from '../../src/types/member-types.js';
+import { ChatKind } from '../../src/types/whatsapp-types.js';
 import { FakeClock } from '../helpers/fake-clock.js';
 import { createTestDatabase } from '../helpers/test-db.js';
 
@@ -75,6 +76,7 @@ describe('command registry', () => {
       message: {
         messageId: asMessageId(`ctx-${sender.id}`),
         sentAt: clock.now(),
+        chatKind: ChatKind.Group,
       },
     };
   }
