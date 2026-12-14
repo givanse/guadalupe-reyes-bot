@@ -16,7 +16,7 @@ Copy `.env.example` to `.env`. The names below are the ones `loadConfig` reads i
 | --- | --- | --- | --- |
 | `GROUP_ID` | yes | | Group JID. It must end in `@g.us`. |
 | `ADMIN_IDS` | no | empty | Comma-separated admin JIDs or phone numbers. A phone number is stored as `<digits>@s.whatsapp.net`. |
-| `DEFAULT_TIME_ZONE` | no | `UTC` | IANA time zone for a member who has not set one with `!zona`. |
+| `DEFAULT_TIME_ZONE` | no | `America/Mexico_City` | IANA time zone for a member who has not set one with `!zona`. |
 | `SUMMARY_CRON` | no | `0 21 * * *` | Cron expression for the daily summary. node-cron must accept it. |
 | `SUMMARY_TIME_ZONE` | no | `DEFAULT_TIME_ZONE` | IANA time zone `SUMMARY_CRON` runs in. |
 | `DATA_DIR` | no | `./data` | Directory for the database and the WhatsApp session. Trailing slashes are removed. |

@@ -94,7 +94,7 @@ const envSchema = z.object({
       return asGroupId(value);
     }),
   ADMIN_IDS: adminIdsSchema.prefault(''),
-  DEFAULT_TIME_ZONE: timeZoneSchema.prefault('UTC'),
+  DEFAULT_TIME_ZONE: timeZoneSchema.prefault('America/Mexico_City'),
   SUMMARY_CRON: z
     .string()
     .refine(

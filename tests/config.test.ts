@@ -34,9 +34,9 @@ describe('loadConfig', () => {
     expect(config).toEqual({
       groupId: GROUP_ID,
       adminIds: new Set(),
-      defaultTimeZone: 'UTC',
+      defaultTimeZone: 'America/Mexico_City',
       summaryCron: '0 21 * * *',
-      summaryTimeZone: 'UTC',
+      summaryTimeZone: 'America/Mexico_City',
       dataDir: './data',
       databasePath: './data/bot.sqlite',
       authDir: './data/auth',
@@ -56,7 +56,7 @@ describe('loadConfig', () => {
   it('treats empty values as unset', () => {
     const config = loadConfig({ GROUP_ID, DEFAULT_TIME_ZONE: '', ADMIN_IDS: '' });
 
-    expect(config.defaultTimeZone).toBe('UTC');
+    expect(config.defaultTimeZone).toBe('America/Mexico_City');
     expect(config.adminIds.size).toBe(0);
   });
 
