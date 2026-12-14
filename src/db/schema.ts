@@ -35,7 +35,7 @@ export const submissions = sqliteTable(
 
 export const aliases = sqliteTable('aliases', {
   alias: text('alias').primaryKey(),
-  phone: text('phone').notNull(),
+  phone: text('phone').notNull().unique(),
   createdAt: integer('created_at', { mode: 'timestamp_ms' })
     .notNull()
     .$defaultFn(() => {

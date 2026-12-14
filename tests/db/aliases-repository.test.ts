@@ -51,6 +51,28 @@ describe('aliases repository', () => {
     });
   });
 
+  it('replaces the previous alias of a phone when a new one is set', () => {
+    repositories.aliases.set('red fox', '5215511111111');
+    repositories.aliases.set('blue fox', '5215511111111');
+    repositories.aliases.set('zorro', '5215522222222');
+
+    expect(repositories.aliases.findByAlias('red fox')).toBeUndefined();
+    expect(repositories.aliases.list()).toEqual([
+      { alias: 'blue fox', phone: '5215511111111' },
+      { alias: 'zorro', phone: '5215522222222' },
+    ]);
+  });
+
+  it('moves an alias to another phone and drops the alias that phone had', () => {
+    repositories.aliases.set('red fox', '5215511111111');
+    repositories.aliases.set('zorro', '5215522222222');
+    repositories.aliases.set('red fox', '5215522222222');
+
+    expect(repositories.aliases.list()).toEqual([
+      { alias: 'red fox', phone: '5215522222222' },
+    ]);
+  });
+
   it('replaces the phone when set again with a different one', () => {
     repositories.aliases.set('red fox', '5215511111111');
     repositories.aliases.set('red fox', '5215522222222');

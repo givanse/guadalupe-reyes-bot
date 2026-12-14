@@ -125,6 +125,21 @@ describe('alias command', () => {
     );
   });
 
+  it('replaces the previous alias of a number when a new one is set', async () => {
+    await harness.say('Ana', '!alias rojo');
+    await harness.say('Ana', '!alias azul');
+    await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!ranking');
+
+    expect(harness.lastGroupReply()).toBe(
+      ['🏆 Ranking', '1. 1 total 1 racha azul'].join('\n'),
+    );
+
+    await harness.say('Admin', '!excusar rojo hoy');
+
+    expect(harness.lastDirectReply('Admin')).toMatch(/^No encontré/);
+  });
+
   it('asks for a real mention when the @ is not a mention', async () => {
     await harness.say('Beto', '!alias @gaston givanse');
 

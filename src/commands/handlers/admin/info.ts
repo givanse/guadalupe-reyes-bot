@@ -1,5 +1,5 @@
 import { jidDigits } from '../../../domain/jid.js';
-import { aliasesOf } from '../../../domain/member-label.js';
+import { aliasOf } from '../../../domain/member-label.js';
 import { utcOffsetLabel } from '../../../domain/utc-offset.js';
 import { memberInfo, NO_MEMBERS_YET } from '../../../messages/es.js';
 import type {
@@ -19,9 +19,8 @@ export const infoCommand: CommandDefinition<CommandKind.Info> = {
     const aliases = repositories.aliases.list();
     return memberInfo(
       members.map((member) => {
-        const owned = aliasesOf(member.id, aliases);
         return {
-          alias: owned.length === 0 ? member.displayName : owned.join(', '),
+          alias: aliasOf(member.id, aliases) ?? member.displayName,
           timeZone: utcOffsetLabel(member.timeZone, context.now),
           number: jidDigits(member.id),
         };

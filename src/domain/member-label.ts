@@ -2,23 +2,19 @@ import type { MemberId } from '../types/identifiers.js';
 import type { AliasRecord } from '../types/repository-types.js';
 import { jidDigits, jidLocalPart } from './jid.js';
 
-export function aliasesOf(
+export function aliasOf(
   memberId: MemberId,
   records: readonly AliasRecord[],
-): string[] {
+): string | undefined {
   const phone = jidLocalPart(memberId);
-  return records
-    .filter((record) => {
-      return record.phone === phone;
-    })
-    .map((record) => {
-      return record.alias;
-    });
+  return records.find((record) => {
+    return record.phone === phone;
+  })?.alias;
 }
 
 export function rankingLabel(
   memberId: MemberId,
   records: readonly AliasRecord[],
 ): string {
-  return aliasesOf(memberId, records)[0] ?? jidDigits(memberId);
+  return aliasOf(memberId, records) ?? jidDigits(memberId);
 }

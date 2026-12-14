@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aliasesOf, rankingLabel } from '../../src/domain/member-label.js';
+import { aliasOf, rankingLabel } from '../../src/domain/member-label.js';
 import type { MemberId } from '../../src/types/identifiers.js';
 import type { AliasRecord } from '../../src/types/repository-types.js';
 
@@ -7,11 +7,10 @@ const ANA = '5215511111111@s.whatsapp.net' as MemberId;
 const RECORDS: AliasRecord[] = [
   { alias: 'fox', phone: '5215511111111' },
   { alias: 'givanse', phone: '5215522222222' },
-  { alias: 'red fox', phone: '5215511111111' },
 ];
 
 describe('rankingLabel', () => {
-  it('uses the first alias of the member', () => {
+  it('uses the alias of the member', () => {
     expect(rankingLabel(ANA, RECORDS)).toBe('fox');
   });
 
@@ -23,8 +22,12 @@ describe('rankingLabel', () => {
   });
 });
 
-describe('aliasesOf', () => {
-  it('lists every alias that points at the member phone', () => {
-    expect(aliasesOf(ANA, RECORDS)).toEqual(['fox', 'red fox']);
+describe('aliasOf', () => {
+  it('returns the alias that points at the member phone', () => {
+    expect(aliasOf(ANA, RECORDS)).toBe('fox');
+  });
+
+  it('returns undefined when the member has no alias', () => {
+    expect(aliasOf(ANA, [])).toBeUndefined();
   });
 });

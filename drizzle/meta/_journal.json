@@ -15,6 +15,13 @@
       "when": 1797174865059,
       "tag": "0001_absurd_sue_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797279322959,
+      "tag": "0002_aromatic_sally_floyd",
+      "breakpoints": true
     }
   ]
 }

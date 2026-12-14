@@ -43,16 +43,16 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | --- | --- | --- |
 | `!listo` | anyone | Records your exercise for today. |
 | `!racha` | anyone | Your current streak, as a direct message. Send it to the bot's number or in the group. The reply is private either way. |
-| `!ranking` | anyone | The streak table. In the group it posts to the group. In a direct message it replies there. Each row shows the member's `!alias` nickname, or their phone number if they have none. A member with several nicknames shows the first alphabetically. |
+| `!ranking` | anyone | The streak table. In the group it posts to the group. In a direct message it replies there. Each row shows the member's `!alias` nickname, or their phone number if they have none. |
 | `!ranking-csv` | anyone | Sends the full ranking as a CSV file (`ranking-AAAA-MM-DD.csv`) in a direct message to you, with the columns `posicion`, `nombre`, `racha`, `racha_maxima`, and `total`. The `nombre` column follows the same alias-or-phone rule as `!ranking`. |
 | `!zona <zona>` | anyone | Sets your time zone. Write a UTC offset such as `!zona UTC-6` or `!zona UTC+5:30`. An IANA name such as `America/Mexico_City` also works. An offset never changes for daylight saving time. |
 | `!zona @persona <zona>` | admin | Sets the time zone of the mentioned member. Pick the person from WhatsApp's mention list in the group. The reply goes to the admin by direct message. |
 | `!ayuda` | anyone | The help text. |
-| `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. Only an admin can point an existing shorthand at a different number. The shorthand is stored and shown exactly as typed, with its capitalization and any emojis, and it matches only the same exact text, so `Fox` and `fox` are different shorthands. |
+| `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. A number has one shorthand, and setting a new one replaces the previous one. Only an admin can point an existing shorthand at a different number. The shorthand is stored and shown exactly as typed, with its capitalization and any emojis, and it matches only the same exact text, so `Fox` and `fox` are different shorthands. |
 | `!excusar @persona <fecha>` | admin | Excuses a day without breaking the streak. |
 | `!agregar @persona <fecha>` | admin | Records a day by hand. |
 | `!borrar @persona <fecha>` | admin | Deletes the record for a day. |
-| `!info` | admin | Lists every member in two lines. The first has the alias and the UTC offset that applies today, such as `the red fox UTC-6`. The second has the phone number. A member with `!alias` nicknames shows them, comma separated, in place of the display name. The reply goes to the admin by direct message. |
+| `!info` | admin | Lists every member in two lines. The first has the alias and the UTC offset that applies today, such as `the red fox UTC-6`. The second has the phone number. A member with an `!alias` nickname shows it in place of the display name. The reply goes to the admin by direct message. |
 
 ## Local development
 

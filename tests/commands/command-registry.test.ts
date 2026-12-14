@@ -256,7 +256,7 @@ describe('command registry', () => {
       [
         '*Grupo* (2 miembros)',
         '',
-        'red fox, zorro UTC-6',
+        'zorro UTC-6',
         '5215511111111',
         '',
         'Papá UTC-6',

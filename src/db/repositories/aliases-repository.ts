@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import type {
   AliasRecord,
   AliasesRepository,
@@ -20,14 +20,18 @@ export function createAliasesRepository(
   }
 
   function set(alias: string, phone: string): void {
-    orm
-      .insert(aliases)
-      .values({ alias, phone })
-      .onConflictDoUpdate({
-        target: aliases.alias,
-        set: { phone },
-      })
-      .run();
+    orm.transaction((tx) => {
+      tx.delete(aliases)
+        .where(and(eq(aliases.phone, phone), ne(aliases.alias, alias)))
+        .run();
+      tx.insert(aliases)
+        .values({ alias, phone })
+        .onConflictDoUpdate({
+          target: aliases.alias,
+          set: { phone },
+        })
+        .run();
+    });
   }
 
   function list(): AliasRecord[] {
