@@ -15,7 +15,7 @@ Copy `.env.example` to `.env`. The names below are the ones `loadConfig` reads i
 | Variable | Required | Default | What it sets |
 | --- | --- | --- | --- |
 | `GROUP_ID` | yes | | Group JID. It must end in `@g.us`. |
-| `ADMIN_IDS` | no | empty | Comma-separated admin JIDs or phone numbers. A phone number is stored as `<digits>@s.whatsapp.net`. |
+| `ADMIN_IDS` | no | empty | Comma-separated admin JIDs or phone numbers, on top of the group admins. A phone number is stored as `<digits>@s.whatsapp.net`. |
 | `DEFAULT_TIME_ZONE` | no | `America/Mexico_City` | IANA time zone for a member who has not set one with `!zona`. |
 | `SUMMARY_CRON` | no | `0 21 * * *` | Cron expression for the daily summary. node-cron must accept it. |
 | `SUMMARY_TIME_ZONE` | no | `DEFAULT_TIME_ZONE` | IANA time zone `SUMMARY_CRON` runs in. |
@@ -34,7 +34,7 @@ Being in the group counts as opting in. When the bot connects, and whenever some
 
 The bot answers every command in a direct message to the sender, except `!ranking`, whose table it posts in the group. That includes the refusal a non-admin gets for an admin command. `!listo` gets no text reply. The group sees a 💪 reaction on each `!listo` message that records a new day. A repeated `!listo` the same day gets no reaction and a private note that the day is already recorded. Apart from reactions, only the daily summary and the `!ranking` table appear in the group.
 
-Direct messages to the bot's number work like this. An admin can send any command and the bot replies in that chat. A known member, meaning someone the bot has seen in the group, can send `!racha`, `!ranking`, `!ranking-csv`, `!zona`, `!alias`, or `!ayuda` and gets the answer in that chat. `!excusar`, `!agregar`, and `!borrar` work in a direct message for admins only. A member who sends one gets the refusal for non-admins. The help menu differs by role. An admin sees every command, and a member in a direct message sees only the commands above. Anything else from an admin or a known member, including text that is not a command, gets a reply that says it is not supported in a direct message, followed by the help menu for direct messages. The bot ignores direct messages from anyone who is neither in `ADMIN_IDS` nor a known member. It logs each such sender once with the field `senderId`.
+Direct messages to the bot's number work like this. An admin can send any command and the bot replies in that chat. A known member, meaning someone the bot has seen in the group, can send `!racha`, `!ranking`, `!ranking-csv`, `!zona`, `!alias`, or `!ayuda` and gets the answer in that chat. `!excusar`, `!agregar`, and `!borrar` work in a direct message for admins only. A member who sends one gets the refusal for non-admins. The help menu differs by role. An admin sees every command, and a member in a direct message sees only the commands above. Anything else from an admin or a known member, including text that is not a command, gets a reply that says it is not supported in a direct message, followed by the help menu for direct messages. The bot ignores direct messages from anyone who is neither an admin nor a known member. It logs each such sender once with the field `senderId`.
 
 `!excusar`, `!agregar`, and `!borrar` take a member and a date. The member is a display name, phone digits, or an alias from `!alias`. The match must be unique. A matching display name wins over an alias. The date is `YYYY-MM-DD`, `hoy`, or `ayer`.
 
@@ -83,7 +83,7 @@ npm run lint
 4. Post once in the real group.
 5. Read the log. The first message from each group that is not `GROUP_ID` is logged once, with the field `groupId`, and the message `ignoring message from a group that is not GROUP_ID`.
 6. Copy that `groupId` into `GROUP_ID`, then recreate the container with `docker compose up -d`. `docker compose restart` does not re-read `.env`.
-7. In the group, send `!id` from each admin account. Put those ids in `ADMIN_IDS`.
+7. Anyone WhatsApp lists as an admin of the group is a bot admin. The bot reads the list when it connects and when someone is added, removed, promoted, or demoted. Put a person in `ADMIN_IDS` only when they are not a group admin. Send `!id` from that account to get the id.
 8. WhatsApp may show `@lid` ids. `!id` prints the id the bot stored. The bot prefers a phone JID when WhatsApp sends both a lid and a phone JID. If `!id` shows a lid, a bare phone number in `ADMIN_IDS` will not match that person.
 
 ## Docker

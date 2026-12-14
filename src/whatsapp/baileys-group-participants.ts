@@ -66,6 +66,8 @@ export async function resolveGroupParticipants(
     resolved.push({
       id: asMemberId(phoneJid),
       displayName: (participant.notify ?? participant.name ?? '').trim(),
+      isGroupAdmin:
+        participant.admin === 'admin' || participant.admin === 'superadmin',
     });
   }
   return resolved;

@@ -36,6 +36,7 @@ import type {
   IncomingMessage,
   IncomingMessageHandler,
 } from '../../src/types/whatsapp-types.js';
+import { createAdminRegistry } from '../../src/whatsapp/admin-registry.js';
 import { createMessageHandler } from '../../src/whatsapp/message-handler.js';
 import { FakeClock } from '../helpers/fake-clock.js';
 import { RecordingSender } from '../helpers/recording-sender.js';
@@ -145,9 +146,9 @@ describe('message handler', () => {
     handle = createMessageHandler({
       config: {
         groupId: GROUP,
-        adminIds: new Set<MemberId>([ADMIN]),
         defaultTimeZone: MEXICO,
       },
+      admins: createAdminRegistry(new Set<MemberId>([ADMIN])),
       repositories,
       clock,
       sender,
@@ -472,9 +473,9 @@ describe('message handler', () => {
     const failingHandle = createMessageHandler({
       config: {
         groupId: GROUP,
-        adminIds: new Set<MemberId>(),
         defaultTimeZone: MEXICO,
       },
+      admins: createAdminRegistry(new Set<MemberId>()),
       repositories,
       clock,
       sender: failing,

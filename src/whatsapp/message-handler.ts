@@ -20,6 +20,7 @@ import type {
 import type { ChatId, MemberId } from '../types/identifiers.js';
 import type { Member } from '../types/member-types.js';
 import { ChatKind } from '../types/whatsapp-types.js';
+import type { AdminRegistry } from './admin-registry.js';
 import type {
   FileAttachment,
   IncomingMessage,
@@ -33,7 +34,8 @@ interface CommandEffects {
 }
 
 export interface MessageHandlerDeps {
-  config: Pick<Config, 'groupId' | 'adminIds' | 'defaultTimeZone'>;
+  config: Pick<Config, 'groupId' | 'defaultTimeZone'>;
+  admins: Pick<AdminRegistry, 'isAdmin'>;
   repositories: Repositories;
   clock: Clock;
   sender: Pick<WhatsAppTransport, 'sendText' | 'sendFile' | 'react'>;
@@ -43,7 +45,7 @@ export interface MessageHandlerDeps {
 export function createMessageHandler(
   deps: MessageHandlerDeps,
 ): IncomingMessageHandler {
-  const { config, repositories, clock, sender, logger } = deps;
+  const { config, admins, repositories, clock, sender, logger } = deps;
   const reportedGroups = new Set<ChatId>();
   const reportedDirectSenders = new Set<MemberId>();
 
@@ -70,7 +72,7 @@ export function createMessageHandler(
     if (result.kind === CommandParseResultKind.Parsed) {
       return runCommand(result.command, {
         sender: member,
-        isAdmin: config.adminIds.has(member.id),
+        isAdmin: admins.isAdmin(member.id),
         now: clock.now(),
         repositories,
         react: (emoji) => {
@@ -124,7 +126,7 @@ export function createMessageHandler(
       }
       case ChatKind.Direct: {
         if (
-          config.adminIds.has(message.senderId) ||
+          admins.isAdmin(message.senderId) ||
           repositories.members.findById(message.senderId) !== undefined
         ) {
           return true;
@@ -152,7 +154,7 @@ export function createMessageHandler(
     if (!isAccepted(message)) {
       return;
     }
-    const isAdmin = config.adminIds.has(message.senderId);
+    const isAdmin = admins.isAdmin(message.senderId);
     const isDirect = message.chatKind === ChatKind.Direct;
     const parsed = parseCommand(message.text);
     if (parsed.kind === CommandParseResultKind.NotACommand) {

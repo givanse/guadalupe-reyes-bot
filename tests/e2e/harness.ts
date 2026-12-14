@@ -117,11 +117,26 @@ export class Harness {
     });
   }
 
-  async joinGroup(name: string, displayName = ''): Promise<void> {
+  async joinGroup(
+    name: string,
+    displayName = '',
+    isGroupAdmin = false,
+  ): Promise<void> {
     this.transport.groupParticipants.push({
       id: this.memberId(name),
       displayName,
+      isGroupAdmin,
     });
+    await this.transport.announceRosterChange();
+  }
+
+  async setGroupAdmin(name: string, isGroupAdmin: boolean): Promise<void> {
+    const id = this.memberId(name);
+    for (const participant of this.transport.groupParticipants) {
+      if (participant.id === id) {
+        participant.isGroupAdmin = isGroupAdmin;
+      }
+    }
     await this.transport.announceRosterChange();
   }
 

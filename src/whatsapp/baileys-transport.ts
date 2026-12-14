@@ -44,6 +44,12 @@ export enum DisconnectAction {
 const BASE_RECONNECT_DELAY_MS = 1_000;
 const MAX_RECONNECT_DELAY_MS = 60_000;
 const SEND_OPEN_TIMEOUT_MS = 30_000;
+const ROSTER_ACTIONS: ReadonlySet<string> = new Set([
+  'add',
+  'remove',
+  'promote',
+  'demote',
+]);
 
 export function reconnectDelayMs(attempt: number): number {
   const exponent = Math.max(0, attempt - 1);
@@ -274,7 +280,7 @@ export class BaileysTransport implements WhatsAppTransport {
       }
     });
     socket.ev.on('group-participants.update', (update) => {
-      if (this.socket === socket && update.action === 'add') {
+      if (this.socket === socket && ROSTER_ACTIONS.has(update.action)) {
         this.notifyRosterChange();
       }
     });

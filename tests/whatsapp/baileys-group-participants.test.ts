@@ -23,7 +23,7 @@ describe('resolveGroupParticipants', () => {
 
     expect(
       await resolveGroupParticipants(participants, [], lookupFrom({})),
-    ).toEqual([{ id: ANA_PN, displayName: 'Ana' }]);
+    ).toEqual([{ id: ANA_PN, displayName: 'Ana', isGroupAdmin: false }]);
   });
 
   it('prefers the phone number carried by a LID participant', async () => {
@@ -33,7 +33,7 @@ describe('resolveGroupParticipants', () => {
 
     expect(
       await resolveGroupParticipants(participants, [], lookupFrom({})),
-    ).toEqual([{ id: BETO_PN, displayName: '' }]);
+    ).toEqual([{ id: BETO_PN, displayName: '', isGroupAdmin: false }]);
   });
 
   it('resolves a bare LID through the lookup and drops it when unknown', async () => {
@@ -48,7 +48,7 @@ describe('resolveGroupParticipants', () => {
         [],
         lookupFrom({ [BETO_LID]: BETO_PN }),
       ),
-    ).toEqual([{ id: BETO_PN, displayName: '' }]);
+    ).toEqual([{ id: BETO_PN, displayName: '', isGroupAdmin: false }]);
   });
 
   it('leaves out the bot itself and duplicates', async () => {
@@ -65,6 +65,23 @@ describe('resolveGroupParticipants', () => {
         [BOT_PN, BOT_LID],
         lookupFrom({}),
       ),
-    ).toEqual([{ id: ANA_PN, displayName: '' }]);
+    ).toEqual([{ id: ANA_PN, displayName: '', isGroupAdmin: false }]);
+  });
+
+  it.each([
+    ['admin', true],
+    ['superadmin', true],
+    [null, false],
+    [undefined, false],
+  ] as const)('reads the admin flag %s as %s', async (admin, expected) => {
+    const participants: GroupParticipant[] = [{ id: ANA_PN, admin }];
+
+    const [resolved] = await resolveGroupParticipants(
+      participants,
+      [],
+      lookupFrom({}),
+    );
+
+    expect(resolved?.isGroupAdmin).toBe(expected);
   });
 });

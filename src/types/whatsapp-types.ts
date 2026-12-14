@@ -25,6 +25,7 @@ export interface FileAttachment {
 export interface GroupParticipant {
   id: MemberId;
   displayName: string;
+  isGroupAdmin: boolean;
 }
 
 export type RosterChangeListener = () => Promise<void>;

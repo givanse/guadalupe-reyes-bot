@@ -59,6 +59,44 @@ describe('admin commands', () => {
     expect(harness.groupReplies()).toEqual([]);
   });
 
+  it('treats a WhatsApp group admin as an admin by direct message', async () => {
+    await harness.joinGroup('Carla', 'Carla', true);
+    await harness.joinGroup('Dani', 'Dani');
+
+    await harness.say('Carla', '!info');
+    await harness.say('Dani', '!info');
+
+    expect(harness.lastDirectReply('Carla')).toContain('*Grupo* (2 miembros)');
+    expect(harness.lastDirectReply('Dani')).toBe(ADMIN_ONLY);
+  });
+
+  it('follows a promotion and a demotion in the group', async () => {
+    await harness.joinGroup('Dani', 'Dani');
+
+    await harness.say('Dani', '!info');
+
+    expect(harness.lastDirectReply('Dani')).toBe(ADMIN_ONLY);
+
+    await harness.setGroupAdmin('Dani', true);
+    await harness.say('Dani', '!info');
+
+    expect(harness.lastDirectReply('Dani')).toContain('*Grupo*');
+
+    await harness.setGroupAdmin('Dani', false);
+    await harness.say('Dani', '!info');
+
+    expect(harness.lastDirectReply('Dani')).toBe(ADMIN_ONLY);
+  });
+
+  it('keeps an ADMIN_IDS admin who is not a group admin', async () => {
+    await harness.joinGroup('Admin', 'Admin', false);
+    await harness.setGroupAdmin('Admin', false);
+
+    await harness.say('Admin', '!info');
+
+    expect(harness.lastDirectReply('Admin')).toContain('*Grupo*');
+  });
+
   it('keeps a streak alive when an admin excuses the gap day', async () => {
     await harness.say('Beto', '!listo');
     harness.clock.advanceDays(1);
