@@ -131,10 +131,34 @@ describe('parseCommand', () => {
       command: {
         kind: CommandKind.TimeZone,
         timeZone: 'America/Mexico_City',
-        target: { kind: TimeZoneTargetKind.Mention },
+        target: {
+          kind: TimeZoneTargetKind.Member,
+          member: { kind: MemberTargetKind.Mention },
+        },
       },
     });
   });
+
+  it.each([
+    ['!zona white mouse utc+1', 'white mouse', '+01:00'],
+    ['!zona white mouse UTC +1', 'white mouse', '+01:00'],
+    ['!zona Beto Asia/Dubai', 'Beto', 'Asia/Dubai'],
+  ])(
+    'parses "%s" as a zone for the member named by reference',
+    (text, reference, timeZone) => {
+      expect(parseCommand(text)).toEqual({
+        kind: CommandParseResultKind.Parsed,
+        command: {
+          kind: CommandKind.TimeZone,
+          timeZone,
+          target: {
+            kind: TimeZoneTargetKind.Member,
+            member: { kind: MemberTargetKind.Reference, reference },
+          },
+        },
+      });
+    },
+  );
 
   it.each(['!zona @5215511111111', '!zona @gaston   '])(
     'reports missing arguments for the mention without a zone in "%s"',

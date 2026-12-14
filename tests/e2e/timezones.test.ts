@@ -36,6 +36,16 @@ describe('time zones', () => {
     expect(harness.transport.reactions).toHaveLength(2);
   });
 
+  it('lets an admin set the time zone of a member named by alias', async () => {
+    harness.clock.set(new Date('2026-12-12T22:00:00.000Z'));
+    await harness.say('Beto', '!listo');
+    await harness.say('Admin', '!zona Beto UTC+1');
+
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: la zona horaria de Beto ahora es UTC+1. Para esa persona hoy es 2026-12-12.',
+    );
+  });
+
   it('refuses a member who tries to set the time zone of someone else', async () => {
     await harness.say('Ana', '!listo');
     await harness.say('Beto', '!listo');

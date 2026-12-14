@@ -1,20 +1,15 @@
 import { toLocalDate } from '../../domain/day-boundary.js';
-import { jidDigits } from '../../domain/jid.js';
 import {
   ADMIN_ONLY,
-  invalidCommand,
-  memberNotFound,
   timeZoneChanged,
   timeZoneChangedFor,
 } from '../../messages/es.js';
-import {
-  CommandParseError,
-  TimeZoneTargetKind,
-} from '../../types/command-types.js';
+import { TimeZoneTargetKind } from '../../types/command-types.js';
 import type {
   CommandDefinition,
   CommandKind,
 } from '../../types/command-types.js';
+import { resolveMemberTarget } from './admin/member-target.js';
 
 export const timeZoneCommand: CommandDefinition<CommandKind.TimeZone> = {
   adminOnly: false,
@@ -30,17 +25,17 @@ export const timeZoneCommand: CommandDefinition<CommandKind.TimeZone> = {
           toLocalDate(now, command.timeZone),
         );
       }
-      case TimeZoneTargetKind.Mention: {
+      case TimeZoneTargetKind.Member: {
         if (!context.isAdmin) {
           return ADMIN_ONLY;
         }
-        const mentionedId = context.message.mentionedIds[0];
-        if (mentionedId === undefined) {
-          return invalidCommand(CommandParseError.MissingMention, command.kind);
-        }
-        const target = repositories.members.findById(mentionedId);
-        if (target === undefined) {
-          return memberNotFound(jidDigits(mentionedId));
+        const target = resolveMemberTarget(
+          command.kind,
+          command.target.member,
+          context,
+        );
+        if (typeof target === 'string') {
+          return target;
         }
         repositories.members.setTimeZone(target.id, command.timeZone);
         return timeZoneChangedFor(

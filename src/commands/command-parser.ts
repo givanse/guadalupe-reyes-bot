@@ -161,6 +161,57 @@ function parseAttendance(args: readonly string[]): ArgumentsResult {
   return { ok: true, command: { kind: CommandKind.Attendance, member } };
 }
 
+function parseTimeZone(args: readonly string[]): ArgumentsResult {
+  const kind = CommandKind.TimeZone;
+  if (args[0]?.startsWith(MENTION_PREFIX) === true) {
+    if (args.length === 1) {
+      return { ok: false, error: CommandParseError.MissingArguments };
+    }
+    const timeZone = canonicalTimeZone(args.slice(1).join(' '));
+    if (timeZone === null) {
+      return { ok: false, error: CommandParseError.InvalidTimeZone };
+    }
+    return {
+      ok: true,
+      command: {
+        kind,
+        timeZone,
+        target: {
+          kind: TimeZoneTargetKind.Member,
+          member: { kind: MemberTargetKind.Mention },
+        },
+      },
+    };
+  }
+  if (args.length === 0) {
+    return { ok: false, error: CommandParseError.MissingArguments };
+  }
+  for (let split = 0; split < args.length; split += 1) {
+    const timeZone = canonicalTimeZone(args.slice(split).join(' '));
+    if (timeZone === null) {
+      continue;
+    }
+    return {
+      ok: true,
+      command: {
+        kind,
+        timeZone,
+        target:
+          split === 0
+            ? { kind: TimeZoneTargetKind.Sender }
+            : {
+                kind: TimeZoneTargetKind.Member,
+                member: {
+                  kind: MemberTargetKind.Reference,
+                  reference: args.slice(0, split).join(' '),
+                },
+              },
+      },
+    };
+  }
+  return { ok: false, error: CommandParseError.InvalidTimeZone };
+}
+
 function parseArguments(
   kind: CommandKind,
   args: readonly string[],
@@ -181,25 +232,7 @@ function parseArguments(
       return parseAttendance(args);
     }
     case CommandKind.TimeZone: {
-      const mentioned = args[0]?.startsWith(MENTION_PREFIX) === true;
-      const zoneTokens = mentioned ? args.slice(1) : args;
-      if (zoneTokens.length === 0) {
-        return { ok: false, error: CommandParseError.MissingArguments };
-      }
-      const timeZone = canonicalTimeZone(zoneTokens.join(' '));
-      if (timeZone === null) {
-        return { ok: false, error: CommandParseError.InvalidTimeZone };
-      }
-      return {
-        ok: true,
-        command: {
-          kind,
-          timeZone,
-          target: mentioned
-            ? { kind: TimeZoneTargetKind.Mention }
-            : { kind: TimeZoneTargetKind.Sender },
-        },
-      };
+      return parseTimeZone(args);
     }
     case CommandKind.Excuse:
     case CommandKind.AddSubmission:

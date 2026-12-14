@@ -62,11 +62,12 @@ export type AliasTarget =
 
 export enum TimeZoneTargetKind {
   Sender = 'sender',
-  Mention = 'mention',
+  Member = 'member',
 }
 
 export type TimeZoneTarget =
-  { kind: TimeZoneTargetKind.Sender } | { kind: TimeZoneTargetKind.Mention };
+  | { kind: TimeZoneTargetKind.Sender }
+  | { kind: TimeZoneTargetKind.Member; member: MemberTarget };
 
 export interface TimeZoneArguments {
   timeZone: TimeZoneId;
