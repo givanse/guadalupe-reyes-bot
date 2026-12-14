@@ -1,5 +1,4 @@
 import { asc, eq } from 'drizzle-orm';
-import { normalizeAlias } from '../../domain/alias.js';
 import type {
   AliasRecord,
   AliasesRepository,
@@ -13,8 +12,7 @@ export function createAliasesRepository(
   const { orm } = database;
 
   function findByAlias(alias: string): AliasRecord | undefined {
-    const key = normalizeAlias(alias);
-    const row = orm.select().from(aliases).where(eq(aliases.alias, key)).get();
+    const row = orm.select().from(aliases).where(eq(aliases.alias, alias)).get();
     if (row === undefined) {
       return undefined;
     }
@@ -22,10 +20,9 @@ export function createAliasesRepository(
   }
 
   function set(alias: string, phone: string): void {
-    const key = normalizeAlias(alias);
     orm
       .insert(aliases)
-      .values({ alias: key, phone })
+      .values({ alias, phone })
       .onConflictDoUpdate({
         target: aliases.alias,
         set: { phone },

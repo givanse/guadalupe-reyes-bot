@@ -204,8 +204,8 @@ describe('members repository', () => {
     it('resolves an alias when no member name matches', () => {
       repositories.aliases.set('Red Fox', '5215511111111');
 
-      expect(repositories.members.findByReference('red   fox')?.id).toBe(ANA);
-      expect(repositories.members.findByReference('@RED FOX')?.id).toBe(ANA);
+      expect(repositories.members.findByReference('Red Fox')?.id).toBe(ANA);
+      expect(repositories.members.findByReference('@Red Fox')?.id).toBe(ANA);
     });
 
     it('resolves an alias against a JID with a device suffix', () => {

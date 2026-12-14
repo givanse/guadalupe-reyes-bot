@@ -1,4 +1,3 @@
-import { normalizeAlias } from '../domain/alias.js';
 import { addDays } from '../domain/day-boundary.js';
 import {
   parseLocalDate,
@@ -89,7 +88,7 @@ function parseMentionAlias(args: readonly string[]): ArgumentsResult {
     ok: true,
     command: {
       kind: CommandKind.Alias,
-      alias: normalizeAlias(aliasTokens.join(' ')),
+      alias: aliasTokens.join(' '),
       target: { kind: AliasTargetKind.Mention },
     },
   };
@@ -117,7 +116,7 @@ function parseAlias(args: readonly string[]): ArgumentsResult {
     ok: true,
     command: {
       kind: CommandKind.Alias,
-      alias: normalizeAlias(aliasTokens.join(' ')),
+      alias: aliasTokens.join(' '),
       target:
         phoneTokens.length === 0
           ? { kind: AliasTargetKind.Sender }

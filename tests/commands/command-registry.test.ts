@@ -305,7 +305,7 @@ describe('command registry', () => {
     );
 
     expect(reply).toBe('Listo: "red fox" ahora apunta a +5215522222222.');
-    expect(repositories.aliases.findByAlias('RED FOX')?.phone).toBe(
+    expect(repositories.aliases.findByAlias('red fox')?.phone).toBe(
       '5215522222222',
     );
   });
@@ -494,7 +494,7 @@ describe('command registry', () => {
     const reply = runCommand(
       {
         kind: CommandKind.Excuse,
-        member: { kind: MemberTargetKind.Reference, reference: 'Red Fox' },
+        member: { kind: MemberTargetKind.Reference, reference: 'red fox' },
         date: { kind: CommandDateKind.Today },
       },
       context(admin, true),

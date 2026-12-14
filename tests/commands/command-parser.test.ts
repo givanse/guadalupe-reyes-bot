@@ -284,8 +284,10 @@ describe('parseCommand', () => {
     ['!alias red fox +52 155-1111-1111', 'red fox', '5215511111111'],
     ['!alias fox 123456', 'fox', '123456'],
     ['!alias fox 123456789012345', 'fox', '123456789012345'],
-    ['!alias  RED   FOX  ', 'red fox', null],
-    ['!ALIAS Red Fox', 'red fox', null],
+    ['!alias  RED   FOX  ', 'RED FOX', null],
+    ['!alias Zorro 🦊', 'Zorro 🦊', null],
+    ['!alias 🦊 5512345678', '🦊', '5512345678'],
+    ['!ALIAS Red Fox', 'Red Fox', null],
   ])('parses %s', (text, alias, phone) => {
     expect(parseCommand(text)).toEqual({
       kind: CommandParseResultKind.Parsed,
@@ -302,8 +304,9 @@ describe('parseCommand', () => {
 
   it.each([
     ['!alias @5215511111111 givanse', 'givanse'],
-    ['!alias @gaston Red   Fox', 'red fox'],
-    ['!alias   @5215511111111   GIVANSE  ', 'givanse'],
+    ['!alias @gaston Red   Fox', 'Red Fox'],
+    ['!alias @gaston 🦊 Fox', '🦊 Fox'],
+    ['!alias   @5215511111111   GIVANSE  ', 'GIVANSE'],
   ])('parses %s as an alias for a mentioned person', (text, alias) => {
     expect(parseCommand(text)).toEqual({
       kind: CommandParseResultKind.Parsed,

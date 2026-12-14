@@ -26,10 +26,10 @@ describe('alias command', () => {
     await harness.say('Ana', '!alias  RED   FOX');
 
     expect(harness.lastReply()).toMatch(
-      /^Listo: "red fox" ahora apunta a \+\d{6,15}\.$/,
+      /^Listo: "RED FOX" ahora apunta a \+\d{6,15}\.$/,
     );
 
-    await harness.say('Admin', '!excusar red fox hoy');
+    await harness.say('Admin', '!excusar RED FOX hoy');
 
     expect(harness.lastDirectReply('Admin')).toBe(
       'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
@@ -107,13 +107,13 @@ describe('alias command', () => {
   it('shows the alias in !ranking and !ranking-csv, and the phone number without one', async () => {
     await harness.say('Ana', '!listo');
     await harness.say('Beto', '!listo');
-    await harness.say('Ana', '!alias The Red Fox');
+    await harness.say('Ana', '!alias The Red Fox 🦊');
     await harness.say('Ana', '!ranking');
 
     expect(harness.lastGroupReply()).toBe(
       [
         '🏆 Ranking',
-        '1. 1 total 1 racha the red fox',
+        '1. 1 total 1 racha The Red Fox 🦊',
         `2. 1 total 1 racha ${harness.phone('Beto')}`,
       ].join('\n'),
     );
@@ -121,7 +121,7 @@ describe('alias command', () => {
     await harness.say('Ana', '!ranking-csv');
 
     expect(harness.directFiles('Ana').at(-1)?.content).toContain(
-      `1,the red fox,1,1,1\n2,${harness.phone('Beto')},1,1,1\n`,
+      `1,The Red Fox 🦊,1,1,1\n2,${harness.phone('Beto')},1,1,1\n`,
     );
   });
 

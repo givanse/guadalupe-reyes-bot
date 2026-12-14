@@ -21,16 +21,14 @@ describe('aliases repository', () => {
     expect(repositories.aliases.findByAlias('red fox')).toBeUndefined();
   });
 
-  it('stores a normalized alias and phone', () => {
-    repositories.aliases.set('  Red   Fox  ', '5215511111111');
+  it('stores the alias exactly as given, emojis included', () => {
+    repositories.aliases.set('Red Fox 🦊', '5215511111111');
 
-    expect(repositories.aliases.findByAlias('red fox')).toEqual({
-      alias: 'red fox',
+    expect(repositories.aliases.findByAlias('Red Fox 🦊')).toEqual({
+      alias: 'Red Fox 🦊',
       phone: '5215511111111',
     });
-    expect(repositories.aliases.findByAlias('RED FOX')?.phone).toBe(
-      '5215511111111',
-    );
+    expect(repositories.aliases.findByAlias('red fox 🦊')).toBeUndefined();
   });
 
   it('lists every alias in alphabetical order', () => {
@@ -38,7 +36,7 @@ describe('aliases repository', () => {
     repositories.aliases.set('Red Fox', '5215511111111');
 
     expect(repositories.aliases.list()).toEqual([
-      { alias: 'red fox', phone: '5215511111111' },
+      { alias: 'Red Fox', phone: '5215511111111' },
       { alias: 'zorro', phone: '5215522222222' },
     ]);
   });

@@ -48,7 +48,7 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | `!zona <zona>` | anyone | Sets your time zone. Write a UTC offset such as `!zona UTC-6` or `!zona UTC+5:30`. An IANA name such as `America/Mexico_City` also works. An offset never changes for daylight saving time. |
 | `!zona @persona <zona>` | admin | Sets the time zone of the mentioned member. Pick the person from WhatsApp's mention list in the group. The reply goes to the admin by direct message. |
 | `!ayuda` | anyone | The help text. |
-| `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. Only an admin can point an existing shorthand at a different number. |
+| `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. Only an admin can point an existing shorthand at a different number. The shorthand is stored and shown exactly as typed, with its capitalization and any emojis, and it matches only the same exact text, so `Fox` and `fox` are different shorthands. |
 | `!excusar @persona <fecha>` | admin | Excuses a day without breaking the streak. |
 | `!agregar @persona <fecha>` | admin | Records a day by hand. |
 | `!borrar @persona <fecha>` | admin | Deletes the record for a day. |
