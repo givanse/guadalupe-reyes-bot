@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { asMemberId } from '../../src/domain/identifiers.js';
-import { streakReply, createHarness, meReply } from './harness.js';
+import { createHarness, streakReply } from './harness.js';
 import type { Harness } from './harness.js';
 
 const DEC_10 = new Date('2026-12-10T12:00:00.000Z');
@@ -39,19 +39,9 @@ describe('admin commands', () => {
 
     expect(harness.lastReply()).toBe(streakReply('Ana', 1));
 
-    await harness.say('Ana', '!yo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ana',
-        current: 1,
-        longest: 1,
-        total: 2,
-        submittedToday: true,
-        today: '2026-12-12',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Ana', 1));
   });
 
   it('keeps a streak alive when an admin excuses the gap day', async () => {
@@ -69,19 +59,9 @@ describe('admin commands', () => {
 
     expect(harness.lastReply()).toBe(streakReply('Beto', 2));
 
-    await harness.say('Beto', '!yo');
+    await harness.say('Beto', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Beto',
-        current: 2,
-        longest: 2,
-        total: 2,
-        submittedToday: true,
-        today: '2026-12-12',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Beto', 2));
   });
 
   it('removes a check-in and adds it back, including a relative date', async () => {
@@ -92,19 +72,9 @@ describe('admin commands', () => {
       'Listo: borré el registro del 2026-12-10 de Ceci.',
     );
 
-    await harness.say('Ceci', '!yo');
+    await harness.say('Ceci', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ceci',
-        current: 0,
-        longest: 0,
-        total: 0,
-        submittedToday: false,
-        today: '2026-12-10',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Ceci', 0));
 
     await harness.say('Admin', '!agregar Ceci 2026-12-10');
 
@@ -112,19 +82,9 @@ describe('admin commands', () => {
       'Listo: agregué el 2026-12-10 a Ceci.',
     );
 
-    await harness.say('Ceci', '!yo');
+    await harness.say('Ceci', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ceci',
-        current: 1,
-        longest: 1,
-        total: 1,
-        submittedToday: true,
-        today: '2026-12-10',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Ceci', 1));
 
     await harness.say('Admin', '!agregar Ceci ayer');
 
@@ -132,19 +92,9 @@ describe('admin commands', () => {
       'Listo: agregué el 2026-12-09 a Ceci.',
     );
 
-    await harness.say('Ceci', '!yo');
+    await harness.say('Ceci', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ceci',
-        current: 2,
-        longest: 2,
-        total: 2,
-        submittedToday: true,
-        today: '2026-12-10',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Ceci', 2));
 
     await harness.say('Admin', '!borrar Ceci ayer');
 
@@ -152,19 +102,9 @@ describe('admin commands', () => {
       'Listo: borré el registro del 2026-12-09 de Ceci.',
     );
 
-    await harness.say('Ceci', '!yo');
+    await harness.say('Ceci', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ceci',
-        current: 1,
-        longest: 1,
-        total: 1,
-        submittedToday: true,
-        today: '2026-12-10',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Ceci', 1));
   });
 
   it('tells an admin when the member name matches nobody', async () => {

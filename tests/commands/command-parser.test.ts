@@ -9,9 +9,7 @@ import {
 
 describe('parseCommand', () => {
   it.each([
-    ['!yo', CommandKind.Me],
     ['!racha', CommandKind.Streak],
-    ['!stats', CommandKind.Stats],
     ['!ranking', CommandKind.Ranking],
     ['!ayuda', CommandKind.Help],
     ['!id', CommandKind.Identity],
@@ -23,9 +21,9 @@ describe('parseCommand', () => {
   });
 
   it('ignores case and surrounding whitespace', () => {
-    expect(parseCommand('   !YO  ')).toEqual({
+    expect(parseCommand('   !RACHA  ')).toEqual({
       kind: CommandParseResultKind.Parsed,
-      command: { kind: CommandKind.Me },
+      command: { kind: CommandKind.Streak },
     });
     expect(parseCommand('\t!RaNkInG\n')).toEqual({
       kind: CommandParseResultKind.Parsed,
@@ -235,6 +233,8 @@ describe('parseCommand', () => {
     '!vamos que se puede',
     '!listos',
     '!vamos',
+    '!yo',
+    '!stats',
   ])(
     'treats "%s" as not a command',
     (text) => {

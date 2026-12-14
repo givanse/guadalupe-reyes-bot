@@ -52,7 +52,7 @@ describe('alias command', () => {
   });
 
   it('uses a display name when it matches the alias text', async () => {
-    await harness.say('red fox', '!yo');
+    await harness.say('red fox', '!racha');
     await harness.say('Ana', '!alias red fox');
     await harness.say('Admin', '!excusar red fox hoy');
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { asMessageId } from '../../src/domain/identifiers.js';
-import { streakReply, createHarness, meReply } from './harness.js';
+import { createHarness, streakReply } from './harness.js';
 import type { Harness } from './harness.js';
 
 const DEC_10 = new Date('2026-12-10T12:00:00.000Z');
@@ -26,19 +26,9 @@ describe('restart', () => {
     expect(harness.lastReply()).toBe(streakReply('Ana', 2));
 
     await harness.restart();
-    await harness.say('Ana', '!yo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ana',
-        current: 2,
-        longest: 2,
-        total: 2,
-        submittedToday: true,
-        today: '2026-12-11',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Ana', 2));
 
     await harness.say('Ana', '!ranking');
 
@@ -64,19 +54,9 @@ describe('restart', () => {
 
     expect(harness.replies()).toEqual([]);
 
-    await harness.say('Ana', '!yo');
+    await harness.say('Ana', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ana',
-        current: 1,
-        longest: 1,
-        total: 1,
-        submittedToday: false,
-        today: '2026-12-11',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Ana', 1));
 
     await harness.say('Ana', '!listo');
     await harness.say('Ana', '!racha');

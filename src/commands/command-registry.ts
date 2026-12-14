@@ -12,17 +12,13 @@ import { aliasCommand } from './handlers/alias.js';
 import { checkInCommand } from './handlers/check-in.js';
 import { helpCommand } from './handlers/help.js';
 import { identityCommand } from './handlers/identity.js';
-import { meCommand } from './handlers/me.js';
 import { rankingCommand } from './handlers/ranking.js';
-import { statsCommand } from './handlers/stats.js';
 import { streakCommand } from './handlers/streak.js';
 import { timeZoneCommand } from './handlers/timezone.js';
 
 export const commandRegistry: CommandRegistry = {
   [CommandKind.CheckIn]: checkInCommand,
-  [CommandKind.Me]: meCommand,
   [CommandKind.Streak]: streakCommand,
-  [CommandKind.Stats]: statsCommand,
   [CommandKind.Ranking]: rankingCommand,
   [CommandKind.TimeZone]: timeZoneCommand,
   [CommandKind.Help]: helpCommand,

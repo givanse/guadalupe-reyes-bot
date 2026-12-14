@@ -9,7 +9,7 @@ import {
   parseLocalDate,
   parseTimeZoneId,
 } from '../../src/domain/identifiers.js';
-import { ADMIN_ONLY } from '../../src/messages/es.js';
+import { ADMIN_ONLY, streakStatus } from '../../src/messages/es.js';
 import { CommandDateKind, CommandKind } from '../../src/types/command-types.js';
 import type { CommandContext } from '../../src/types/command-types.js';
 import type {
@@ -98,7 +98,7 @@ describe('command registry', () => {
     database.close();
   });
 
-  it('!yo reports current and longest streak, total, today and zone', () => {
+  it('!racha reports the current streak', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
     submit(ana.id, [
       '2026-12-01',
@@ -109,41 +109,26 @@ describe('command registry', () => {
       '2026-12-11',
     ]);
 
-    const reply = runCommand({ kind: CommandKind.Me }, context(ana));
+    const reply = runCommand({ kind: CommandKind.Streak }, context(ana));
 
-    expect(reply).toContain('Ana');
-    expect(reply).toContain('2 días');
-    expect(reply).toContain('4 días');
-    expect(reply).toContain('6 días');
-    expect(reply).toContain('2026-12-12');
-    expect(reply).toContain('America/Mexico_City');
-    expect(reply).toContain('todavía no');
-    expect(reply).toContain('Manda !listo');
+    expect(reply).toBe(streakStatus('Ana', 2));
   });
 
-  it('!yo says today is done after a submission today', () => {
+  it('!racha counts today when the member submitted today', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
-    submit(ana.id, ['2026-12-12']);
+    submit(ana.id, ['2026-12-11', '2026-12-12']);
 
-    const reply = runCommand({ kind: CommandKind.Me }, context(ana));
+    const reply = runCommand({ kind: CommandKind.Streak }, context(ana));
 
-    expect(reply).toContain('1 día');
-    expect(reply).not.toContain('todavía no');
-    expect(reply).not.toContain('!listo');
+    expect(reply).toBe(streakStatus('Ana', 2));
   });
 
-  it('!stats reports done today of N, the top streak and the last 7 days', () => {
+  it('!racha reports zero when the member never checked in', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
-    const beto = register('5215522222222@s.whatsapp.net', 'Beto');
-    register('5215533333333@s.whatsapp.net', 'Carla');
-    submit(ana.id, ['2026-12-01', '2026-12-11', '2026-12-12']);
-    submit(beto.id, ['2026-12-09', '2026-12-10', '2026-12-11']);
 
-    const reply = runCommand({ kind: CommandKind.Stats }, context(ana));
+    const reply = runCommand({ kind: CommandKind.Streak }, context(ana));
 
-    expect(reply).toContain('1 de 3');
-    expect(reply).toContain('Beto con 3 días');
-    expect(reply).toContain('5 registros');
+    expect(reply).toBe(streakStatus('Ana', 0));
   });
 
   it('!ranking lists members by current streak with totals, capped at 16', () => {
@@ -184,11 +169,13 @@ describe('command registry', () => {
     );
 
     const listoAt = memberHelp.indexOf('!listo');
-    const yoAt = memberHelp.indexOf('!yo');
+    const rachaAt = memberHelp.indexOf('!racha');
     expect(listoAt).toBeGreaterThanOrEqual(0);
-    expect(listoAt).toBeLessThan(yoAt);
+    expect(listoAt).toBeLessThan(rachaAt);
     expect(memberHelp).not.toContain('cualquier');
-    expect(memberHelp).toContain('!yo');
+    expect(memberHelp).toContain('!racha');
+    expect(memberHelp).not.toContain('!yo');
+    expect(memberHelp).not.toContain('!stats');
     expect(memberHelp).toContain('!zona');
     expect(memberHelp).toContain('!alias <apodo> [número]');
     expect(memberHelp).toContain('vincula un apodo a un número');

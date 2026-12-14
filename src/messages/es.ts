@@ -6,9 +6,7 @@ import { ChatKind } from '../types/whatsapp-types.js';
 
 export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: 'listo',
-  [CommandKind.Me]: 'yo',
   [CommandKind.Streak]: 'racha',
-  [CommandKind.Stats]: 'stats',
   [CommandKind.Ranking]: 'ranking',
   [CommandKind.TimeZone]: 'zona',
   [CommandKind.Help]: 'ayuda',
@@ -28,9 +26,7 @@ const DATE_PLACEHOLDER = '<fecha: AAAA-MM-DD, hoy o ayer>';
 
 const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: '!listo',
-  [CommandKind.Me]: '!yo',
   [CommandKind.Streak]: '!racha',
-  [CommandKind.Stats]: '!stats',
   [CommandKind.Ranking]: '!ranking',
   [CommandKind.TimeZone]:
     '!zona <zona horaria, por ejemplo America/Mexico_City>',
@@ -44,9 +40,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
 
 const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: 'registra tu ejercicio de hoy',
-  [CommandKind.Me]: 'tu racha y tu progreso',
   [CommandKind.Streak]: 'tu racha actual, por mensaje privado',
-  [CommandKind.Stats]: 'cómo va el grupo hoy',
   [CommandKind.Ranking]: 'la tabla de rachas',
   [CommandKind.TimeZone]: 'cambia tu zona horaria',
   [CommandKind.Help]: 'esta ayuda',
@@ -59,9 +53,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
 
 const MEMBER_COMMANDS = [
   CommandKind.CheckIn,
-  CommandKind.Me,
   CommandKind.Streak,
-  CommandKind.Stats,
   CommandKind.Ranking,
   CommandKind.TimeZone,
   CommandKind.Identity,
@@ -177,48 +169,6 @@ export function timeZoneChanged(
   today: LocalDate,
 ): string {
   return `Listo, ${name}: tu zona horaria ahora es ${timeZone}. Para ti hoy es ${today}.`;
-}
-
-export interface MeSummary {
-  name: string;
-  current: number;
-  longest: number;
-  total: number;
-  submittedToday: boolean;
-  today: LocalDate;
-  timeZone: TimeZoneId;
-}
-
-export function me(summary: MeSummary): string {
-  return [
-    `${summary.name}, así vas:`,
-    `🔥 Racha actual: ${days(summary.current)}`,
-    `🏅 Mejor racha: ${days(summary.longest)}`,
-    `📅 Total: ${days(summary.total)}`,
-    summary.submittedToday
-      ? '✅ Hoy ya cumpliste.'
-      : '⏳ Hoy todavía no reportas. Manda !listo.',
-    `Tu fecha: ${summary.today} (${summary.timeZone})`,
-  ].join('\n');
-}
-
-export interface GroupStats {
-  doneToday: number;
-  memberCount: number;
-  topStreak: RankingEntry | undefined;
-  submissionsLast7Days: number;
-}
-
-export function stats(groupStats: GroupStats): string {
-  const top =
-    groupStats.topStreak === undefined
-      ? NO_STREAKS_YET
-      : `🔥 Mejor racha: ${groupStats.topStreak.member.displayName} con ${days(groupStats.topStreak.current)}`;
-  return [
-    `📊 Hoy van ${groupStats.doneToday} de ${groupStats.memberCount}.`,
-    top,
-    `📅 Últimos 7 días: ${plural(groupStats.submissionsLast7Days, 'registro', 'registros')}`,
-  ].join('\n');
 }
 
 export function ranking(entries: readonly RankingEntry[]): string {

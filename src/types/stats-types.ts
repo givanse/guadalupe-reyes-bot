@@ -13,7 +13,6 @@ export interface RankingEntry {
   longest: number;
   total: number;
   submittedToday: boolean;
-  last7Days: number;
 }
 
 export interface DailyStatus {

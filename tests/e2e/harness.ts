@@ -56,28 +56,6 @@ export function alreadyCheckedInReply(name: string, streak: number): string {
   return `Hoy ya cumpliste, ${name}. Llevas ${dayCount(streak)} de racha.`;
 }
 
-export function meReply(summary: {
-  name: string;
-  current: number;
-  longest: number;
-  total: number;
-  submittedToday: boolean;
-  today: string;
-  timeZone: string;
-}): string {
-  const todayLine = summary.submittedToday
-    ? '✅ Hoy ya cumpliste.'
-    : '⏳ Hoy todavía no reportas. Manda !listo.';
-  return [
-    `${summary.name}, así vas:`,
-    `🔥 Racha actual: ${dayCount(summary.current)}`,
-    `🏅 Mejor racha: ${dayCount(summary.longest)}`,
-    `📅 Total: ${dayCount(summary.total)}`,
-    todayLine,
-    `Tu fecha: ${summary.today} (${summary.timeZone})`,
-  ].join('\n');
-}
-
 export class Harness {
   app: App;
   transport: BaileysLocalTransport;

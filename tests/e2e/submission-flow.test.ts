@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { asGroupId, asMemberId } from '../../src/domain/identifiers.js';
-import { alreadyCheckedInReply, createHarness, meReply } from './harness.js';
+import {
+  alreadyCheckedInReply,
+  createHarness,
+  streakReply,
+} from './harness.js';
 import type { Harness } from './harness.js';
 
 const NOON = new Date('2026-12-12T12:00:00.000Z');
@@ -17,8 +21,8 @@ describe('submission flow', () => {
   });
 
   it('answers commands in the sender chat and posts only the ranking in the group', async () => {
-    await harness.say('Maria', '!yo');
     await harness.say('Maria', '!racha');
+    await harness.say('Maria', '!ayuda');
 
     expect(harness.groupReplies()).toEqual([]);
     expect(harness.directReplies('Maria')).toHaveLength(2);
@@ -45,20 +49,10 @@ describe('submission flow', () => {
     expect(harness.replies()).toEqual([]);
     expect(harness.transport.reactions).toHaveLength(1);
 
-    await harness.say('Maria', '!yo');
+    await harness.say('Maria', '!racha');
 
     expect(harness.replies()).toHaveLength(1);
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Maria',
-        current: 1,
-        longest: 1,
-        total: 1,
-        submittedToday: true,
-        today: '2026-12-12',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Maria', 1));
   });
 
   it('replies that today is already checked in and does not double count', async () => {
@@ -68,19 +62,9 @@ describe('submission flow', () => {
     expect(harness.replies()).toEqual([alreadyCheckedInReply('Maria', 1)]);
     expect(harness.transport.reactions).toHaveLength(1);
 
-    await harness.say('Maria', '!yo');
+    await harness.say('Maria', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Maria',
-        current: 1,
-        longest: 1,
-        total: 1,
-        submittedToday: true,
-        today: '2026-12-12',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Maria', 1));
   });
 
   it('counts a photo only when the caption is !listo', async () => {
@@ -126,18 +110,8 @@ describe('submission flow', () => {
 
     expect(harness.replies()).toEqual([]);
 
-    await harness.say('Sofia', '!yo');
+    await harness.say('Sofia', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Sofia',
-        current: 0,
-        longest: 0,
-        total: 0,
-        submittedToday: false,
-        today: '2026-12-12',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Sofia', 0));
   });
 });

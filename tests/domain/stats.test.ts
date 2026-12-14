@@ -111,7 +111,6 @@ describe('buildRanking', () => {
         longest: 1,
         total: 1,
         submittedToday: false,
-        last7Days: 1,
       },
       {
         member: utc,
@@ -119,7 +118,6 @@ describe('buildRanking', () => {
         longest: 1,
         total: 1,
         submittedToday: true,
-        last7Days: 1,
       },
       {
         member: montevideo,
@@ -127,7 +125,6 @@ describe('buildRanking', () => {
         longest: 0,
         total: 0,
         submittedToday: false,
-        last7Days: 0,
       },
     ]);
   });
@@ -155,47 +152,6 @@ describe('buildRanking', () => {
       ['ahead', 1, 1, false],
       ['behind', 0, 0, false],
     ]);
-  });
-
-  it('counts distinct submissions in the 7 local days ending today', () => {
-    const ranking = buildRanking(
-      [
-        snapshot(member('edges', 'Edges'), [
-          '2026-12-05',
-          '2026-12-06',
-          '2026-12-06',
-          '2026-12-12',
-          '2026-12-13',
-        ]),
-        snapshot(member('old', 'Old'), ['2026-11-30', '2026-12-01']),
-      ],
-      NOON_UTC,
-    );
-
-    expect(
-      ranking.map((entry) => {
-        return [entry.member.id, entry.last7Days];
-      }),
-    ).toEqual([
-      ['edges', 2],
-      ['old', 0],
-    ]);
-  });
-
-  it('places the 7 day window on the member local today', () => {
-    const now = new Date('2026-12-12T22:00:00.000Z');
-    const [entry] = buildRanking(
-      [
-        snapshot(member('dubai', 'Dubai', 'Asia/Dubai'), [
-          '2026-12-06',
-          '2026-12-07',
-          '2026-12-13',
-        ]),
-      ],
-      now,
-    );
-
-    expect(entry?.last7Days).toBe(2);
   });
 });
 

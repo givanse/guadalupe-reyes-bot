@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import type { Clock } from '../clock.js';
-import { loadSnapshots } from '../commands/handlers/stats.js';
+import { loadSnapshots } from '../commands/handlers/ranking.js';
 import type { Config } from '../config.js';
 import type { Repositories } from '../db/create-repositories.js';
 import { buildDailyStatus, buildRanking } from '../domain/stats.js';

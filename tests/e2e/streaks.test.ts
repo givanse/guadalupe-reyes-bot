@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createHarness, meReply } from './harness.js';
+import { createHarness, streakReply } from './harness.js';
 import type { Harness } from './harness.js';
 
 const DEC_10 = new Date('2026-12-10T12:00:00.000Z');
@@ -27,50 +27,20 @@ describe('streaks', () => {
     await harness.cleanup();
   });
 
-  it('builds streaks across members and shows them in !yo and !ranking', async () => {
+  it('builds streaks across members and shows them in !racha and !ranking', async () => {
     await checkInThreeDays(harness);
 
     expect(harness.replies()).toEqual([]);
     expect(harness.transport.reactions).toHaveLength(7);
 
-    await harness.say('Ana', '!yo');
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ana',
-        current: 3,
-        longest: 3,
-        total: 3,
-        submittedToday: true,
-        today: '2026-12-12',
-        timeZone: 'UTC',
-      }),
-    );
+    await harness.say('Ana', '!racha');
+    expect(harness.lastReply()).toBe(streakReply('Ana', 3));
 
-    await harness.say('Beto', '!yo');
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Beto',
-        current: 1,
-        longest: 1,
-        total: 2,
-        submittedToday: true,
-        today: '2026-12-12',
-        timeZone: 'UTC',
-      }),
-    );
+    await harness.say('Beto', '!racha');
+    expect(harness.lastReply()).toBe(streakReply('Beto', 1));
 
-    await harness.say('Ceci', '!yo');
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ceci',
-        current: 2,
-        longest: 2,
-        total: 2,
-        submittedToday: true,
-        today: '2026-12-12',
-        timeZone: 'UTC',
-      }),
-    );
+    await harness.say('Ceci', '!racha');
+    expect(harness.lastReply()).toBe(streakReply('Ceci', 2));
 
     await harness.say('Ana', '!ranking');
     expect(harness.lastReply()).toBe(
@@ -87,49 +57,19 @@ describe('streaks', () => {
     await checkInThreeDays(harness);
     harness.clock.advanceDays(1);
 
-    await harness.say('Ana', '!yo');
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Ana',
-        current: 3,
-        longest: 3,
-        total: 3,
-        submittedToday: false,
-        today: '2026-12-13',
-        timeZone: 'UTC',
-      }),
-    );
+    await harness.say('Ana', '!racha');
+    expect(harness.lastReply()).toBe(streakReply('Ana', 3));
 
-    await harness.say('Beto', '!yo');
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Beto',
-        current: 1,
-        longest: 1,
-        total: 2,
-        submittedToday: false,
-        today: '2026-12-13',
-        timeZone: 'UTC',
-      }),
-    );
+    await harness.say('Beto', '!racha');
+    expect(harness.lastReply()).toBe(streakReply('Beto', 1));
   });
 
   it('drops the streak once the missed day is no longer yesterday', async () => {
     await checkInThreeDays(harness);
     harness.clock.advanceDays(2);
 
-    await harness.say('Beto', '!yo');
+    await harness.say('Beto', '!racha');
 
-    expect(harness.lastReply()).toBe(
-      meReply({
-        name: 'Beto',
-        current: 0,
-        longest: 1,
-        total: 2,
-        submittedToday: false,
-        today: '2026-12-14',
-        timeZone: 'UTC',
-      }),
-    );
+    expect(harness.lastReply()).toBe(streakReply('Beto', 0));
   });
 });

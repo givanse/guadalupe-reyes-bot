@@ -40,8 +40,6 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | --- | --- | --- |
 | `!listo` | anyone | Records your exercise for today. |
 | `!racha` | anyone | Your current streak, as a direct message. Send it to the bot's number or in the group. The reply is private either way. |
-| `!yo` | anyone | Your streak and your progress. |
-| `!stats` | anyone | How the group is doing today. |
 | `!ranking` | anyone | The streak table. In the group it posts to the group. In a direct message it replies there. |
 | `!zona <IANA>` | anyone | Sets your time zone. Example: `!zona America/Mexico_City`. |
 | `!ayuda` | anyone | The help text. |
@@ -193,7 +191,7 @@ Use a spare number that you can lose. Link it by scanning the QR from the logs.
 
 1. Send `!listo` in the group. The bot replies in Spanish that the day was recorded.
 2. Send `!ayuda`. The reply lists the commands.
-3. Send `!yo`. The reply includes your streak.
+3. Send `!racha`. The bot replies with your streak in a direct message.
 4. Restart the container with `docker compose restart`. It reconnects without a new QR code.
 5. Set `SUMMARY_CRON` to the next minute in the summary time zone, run `docker compose up -d`, and confirm the summary arrives in the group. Put the cron back to `0 21 * * *` when you are done.
 

@@ -8,7 +8,6 @@ import {
   days,
   help,
   invalidCommand,
-  me,
   plural,
   streakStatus,
   timeZoneChanged,
@@ -26,7 +25,7 @@ describe('help', () => {
     const text = help(false, ChatKind.Group);
 
     expect(text).toContain('!listo');
-    expect(text).toContain('!yo');
+    expect(text).toContain('!racha');
     expect(text).not.toContain('!excusar');
   });
 
@@ -98,19 +97,6 @@ describe('es messages', () => {
     expect(text).toContain('Ana');
     expect(text).toContain('Europe/Madrid');
     expect(text).toContain('2026-12-13');
-
-    const pending = me({
-      name: 'Ana',
-      current: 0,
-      longest: 0,
-      total: 0,
-      submittedToday: false,
-      today: date,
-      timeZone: zone,
-    });
-    expect(pending).toContain(
-      '⏳ Hoy todavía no reportas. Manda !listo.',
-    );
   });
 
   it('includes the usage line of the intended command when invalid', () => {

@@ -272,18 +272,17 @@ describe('message handler', () => {
 
   it('keeps the stored name when a later message has no sender name', async () => {
     await handle(message());
-    await handle(message({ senderName: '', text: '!yo' }));
+    await handle(message({ senderName: '', text: '!racha' }));
 
     expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
   });
 
-  it('answers !yo for a member who has never checked in', async () => {
-    await handle(message({ text: '!yo' }));
+  it('answers !racha for a member who has never checked in', async () => {
+    await handle(message({ text: '!racha' }));
 
     expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
     expect(submittedDates(ANA)).toEqual([]);
-    expect(lastReply()).toContain('todavía no reportas');
-    expect(lastReply()).toContain('!listo');
+    expect(lastReply()).toBe(streakStatus('Ana', 0));
   });
 
   it.each(['!Listo!', '!LISTO', '!listo💪', '!listo💪 hoy'])(
@@ -398,7 +397,7 @@ describe('message handler', () => {
   });
 
   it('adds and removes a submission with !agregar and !borrar', async () => {
-    await handle(message({ text: '!yo' }));
+    await handle(message({ text: '!racha' }));
 
     await adminSays('!agregar Ana ayer');
     expect(lastReply()).toBe(submissionAdded('Ana', day('2026-12-11')));
@@ -420,7 +419,7 @@ describe('message handler', () => {
   });
 
   it('refuses to add a submission in the future of the target member', async () => {
-    await handle(message({ text: '!yo' }));
+    await handle(message({ text: '!racha' }));
 
     await adminSays('!agregar Ana 2026-12-13');
 
@@ -438,12 +437,12 @@ describe('message handler', () => {
   });
 
   it('reports unknown and ambiguous member references', async () => {
-    await handle(message({ text: '!yo' }));
+    await handle(message({ text: '!racha' }));
     await handle(
       message({
         senderId: asMemberId('5215533333333@s.whatsapp.net'),
         senderName: 'Ana',
-        text: '!yo',
+        text: '!racha',
       }),
     );
 
@@ -517,7 +516,7 @@ describe('message handler', () => {
     });
 
     it('does not react to other commands', async () => {
-      await handle(message({ text: '!yo' }));
+      await handle(message({ text: '!racha' }));
       await handle(message({ text: '!ranking' }));
 
       expect(sender.reactions).toEqual([]);
@@ -546,7 +545,7 @@ describe('message handler', () => {
       expect(destinations()).toEqual([GROUP]);
     });
 
-    it.each(['!yo', '!stats', '!ayuda', '!id', '!zona UTC', '!alias rojo'])(
+    it.each(['!racha', '!ayuda', '!id', '!zona UTC', '!alias rojo'])(
       'sends the reply to %s to the sender',
       async (text) => {
         await handle(message({ text }));
@@ -650,14 +649,7 @@ describe('message handler', () => {
       expect(lastReply()).toContain('🏆 Ranking');
     });
 
-    it.each([
-      '!yo',
-      '!stats',
-      '!zona UTC',
-      '!alias rojo',
-      '!id',
-      '!excusar Ana hoy',
-    ])(
+    it.each(['!zona UTC', '!alias rojo', '!id', '!excusar Ana hoy'])(
       'says %s is unsupported in a direct message from a non-admin member and shows the help',
       async (text) => {
         await handle(message({ text: '!listo' }));
@@ -674,7 +666,7 @@ describe('message handler', () => {
     );
 
     it('does not record a !listo sent in a direct message from a member', async () => {
-      await handle(message({ text: '!yo' }));
+      await handle(message({ text: '!racha' }));
       sender.sent.length = 0;
 
       await handle(direct(ANA, '!listo', { senderName: 'Ana' }));

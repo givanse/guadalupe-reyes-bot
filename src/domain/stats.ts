@@ -3,7 +3,7 @@ import type {
   MemberSnapshot,
   RankingEntry,
 } from '../types/stats-types.js';
-import { addDays, compareLocalDates, toLocalDate } from './day-boundary.js';
+import { toLocalDate } from './day-boundary.js';
 import { computeStreaks } from './streaks.js';
 
 function toEntry(snapshot: MemberSnapshot, now: Date): RankingEntry {
@@ -13,16 +13,7 @@ function toEntry(snapshot: MemberSnapshot, now: Date): RankingEntry {
     excused: snapshot.excused,
     today,
   });
-  const windowStart = addDays(today, -6);
-  const last7Days = new Set(
-    snapshot.submitted.filter((date) => {
-      return (
-        compareLocalDates(date, windowStart) >= 0 &&
-        compareLocalDates(date, today) <= 0
-      );
-    }),
-  ).size;
-  return { member: snapshot.member, ...streaks, last7Days };
+  return { member: snapshot.member, ...streaks };
 }
 
 function compareEntries(a: RankingEntry, b: RankingEntry): number {
