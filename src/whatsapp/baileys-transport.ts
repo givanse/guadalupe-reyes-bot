@@ -14,14 +14,17 @@ import type {
 } from '@whiskeysockets/baileys';
 import qrcode from 'qrcode-terminal';
 import type { Logger } from '../logger.js';
-import type { ChatId } from '../types/identifiers.js';
+import type { ChatId, GroupId } from '../types/identifiers.js';
 import type {
   FileAttachment,
+  GroupParticipant,
   IncomingMessage,
   IncomingMessageHandler,
   MessageRef,
+  RosterChangeListener,
   WhatsAppTransport,
 } from '../types/whatsapp-types.js';
+import { resolveGroupParticipants } from './baileys-group-participants.js';
 import {
   mapBaileysMessage,
   mentionedJidsOf,
@@ -144,6 +147,7 @@ export class BaileysTransport implements WhatsAppTransport {
   private attempt = 0;
   private stopped = false;
   private deliveries: Promise<void> = Promise.resolve();
+  private readonly rosterListeners: RosterChangeListener[] = [];
 
   constructor(options: BaileysTransportOptions) {
     this.authDir = options.authDir;
@@ -161,6 +165,31 @@ export class BaileysTransport implements WhatsAppTransport {
     });
     this.connect(this.auth);
     await this.open.promise;
+  }
+
+  onRosterChange(listener: RosterChangeListener): void {
+    this.rosterListeners.push(listener);
+  }
+
+  async listGroupParticipants(groupId: GroupId): Promise<GroupParticipant[]> {
+    await this.waitForOpen(SEND_OPEN_TIMEOUT_MS);
+    const socket = this.socket;
+    if (socket === null) {
+      throw new Error('WhatsApp socket is not available');
+    }
+    const metadata = await socket.groupMetadata(groupId);
+    const selfJids = [socket.user?.id, socket.user?.lid].filter(
+      (jid): jid is string => {
+        return jid !== undefined;
+      },
+    );
+    return await resolveGroupParticipants(
+      metadata.participants,
+      selfJids,
+      async (lid) => {
+        return await socket.signalRepository.lidMapping.getPNForLID(lid);
+      },
+    );
   }
 
   async sendText(chatId: ChatId, text: string): Promise<void> {
@@ -244,6 +273,11 @@ export class BaileysTransport implements WhatsAppTransport {
         this.handleConnectionUpdate(update);
       }
     });
+    socket.ev.on('group-participants.update', (update) => {
+      if (this.socket === socket && update.action === 'add') {
+        this.notifyRosterChange();
+      }
+    });
     socket.ev.on('messages.upsert', (upsert) => {
       if (this.socket === socket) {
         this.handleUpsert(upsert);
@@ -262,6 +296,7 @@ export class BaileysTransport implements WhatsAppTransport {
       this.attempt = 0;
       this.logger.info('WhatsApp connection open');
       this.open.resolve();
+      this.notifyRosterChange();
       return;
     }
     if (update.connection !== 'close') {
@@ -297,6 +332,14 @@ export class BaileysTransport implements WhatsAppTransport {
         const unhandled: never = action;
         throw new Error(`unhandled disconnect action ${String(unhandled)}`);
       }
+    }
+  }
+
+  private notifyRosterChange(): void {
+    for (const listener of this.rosterListeners) {
+      listener().catch((error: unknown) => {
+        this.logger.error({ err: error }, 'roster listener failed');
+      });
     }
   }
 

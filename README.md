@@ -28,7 +28,9 @@ Docker Compose sets `DATA_DIR=/data` on the service. The process writes to the `
 
 ## Commands
 
-Send these in the group. `!listo` records that member's exercise for their local day. Words after `!listo` are ignored. A photo, video, or other media message counts when the caption is `!listo`, with or without more words. Any other message is ignored. The bot reads a caption when there is one, and it does not download the file.
+Send these in the group. `!listo` records that member's exercise for their local day. Words after `!listo` are ignored. A photo, video, or other media message counts when the caption is `!listo`, with or without more words. Any other message gets no reply. The bot reads a caption when there is one, and it does not download the file.
+
+Being in the group counts as opting in. When the bot connects, and whenever someone is added to the group, it reads the group's member list and adds everyone to the ranking with no streak, except the bot's own number. A member the bot already knows keeps their name and streak. WhatsApp does not give the bot a name for people it has not seen, so they appear as their phone number until they write in the group. Any message in the group, command or not, also adds the sender. The bot skips a participant whose phone number it cannot work out, until that person writes in the group. Someone who leaves the group stays in the ranking, and an admin cannot remove them yet.
 
 The bot answers every command in a direct message to the sender, except `!ranking`, whose table it posts in the group. That includes the refusal a non-admin gets for an admin command. `!listo` gets no text reply. The group sees a 💪 reaction on each `!listo` message that records a new day. A repeated `!listo` the same day gets no reaction and a private note that the day is already recorded. Apart from reactions, only the daily summary and the `!ranking` table appear in the group.
 

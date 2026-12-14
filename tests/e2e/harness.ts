@@ -117,6 +117,14 @@ export class Harness {
     });
   }
 
+  async joinGroup(name: string, displayName = ''): Promise<void> {
+    this.transport.groupParticipants.push({
+      id: this.memberId(name),
+      displayName,
+    });
+    await this.transport.announceRosterChange();
+  }
+
   async sayMedia(name: string, caption?: string): Promise<void> {
     await this.deliver(name, { text: caption, media: true });
   }

@@ -158,6 +158,8 @@ export function createMessageHandler(
     if (parsed.kind === CommandParseResultKind.NotACommand) {
       if (isDirect) {
         await sender.sendText(message.chatId, unsupportedInDirect(isAdmin));
+      } else {
+        registerSender(message);
       }
       return;
     }

@@ -58,7 +58,7 @@ describe('daily summary', () => {
     ]);
   });
 
-  it('omits a member who only chats from the ranking and the pending list', async () => {
+  it('lists a member who only chats in the ranking and the pending list', async () => {
     harness.clock.set(new Date('2026-12-11T12:00:00.000Z'));
     await harness.say('Beto', '!listo');
 
@@ -72,6 +72,7 @@ describe('daily summary', () => {
         '🏆 Ranking',
         '1. Ana: 1 racha, 1 total',
         '2. Beto: 1 racha, 1 total',
+        '3. Carla: 0 racha, 0 total',
       ].join('\n'),
     );
 
@@ -82,11 +83,11 @@ describe('daily summary', () => {
       [
         '📋 Resumen del día',
         '',
-        '✅ Ya cumplieron (1 de 2):',
+        '✅ Ya cumplieron (1 de 3):',
         '• Ana (1 día)',
         '',
         '⏳ Pendientes:',
-        'Beto',
+        'Beto, Carla',
         '',
         '🔥 Mejores rachas:',
         '1. Ana: 1 día',

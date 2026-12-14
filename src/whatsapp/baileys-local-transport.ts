@@ -9,8 +9,10 @@ import type {
 import type { ChatId } from '../types/identifiers.js';
 import type {
   FileAttachment,
+  GroupParticipant,
   IncomingMessageHandler,
   MessageRef,
+  RosterChangeListener,
   WhatsAppTransport,
 } from '../types/whatsapp-types.js';
 import { mapBaileysMessage } from './baileys-message-mapper.js';
@@ -35,12 +37,28 @@ export class BaileysLocalTransport implements WhatsAppTransport {
   readonly sent: SentMessage[] = [];
   readonly reactions: SentReaction[] = [];
   readonly files: SentFile[] = [];
+  readonly groupParticipants: GroupParticipant[] = [];
+  private readonly rosterListeners: RosterChangeListener[] = [];
   private handler: IncomingMessageHandler | null = null;
   private nextMessageNumber = 1;
 
   start(onMessage: IncomingMessageHandler): Promise<void> {
     this.handler = onMessage;
     return Promise.resolve();
+  }
+
+  listGroupParticipants(): Promise<GroupParticipant[]> {
+    return Promise.resolve([...this.groupParticipants]);
+  }
+
+  onRosterChange(listener: RosterChangeListener): void {
+    this.rosterListeners.push(listener);
+  }
+
+  async announceRosterChange(): Promise<void> {
+    for (const listener of this.rosterListeners) {
+      await listener();
+    }
   }
 
   sendText(chatId: ChatId, text: string): Promise<void> {

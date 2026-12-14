@@ -218,18 +218,18 @@ describe('message handler', () => {
     expect(sender.reactions).toHaveLength(1);
   });
 
-  it('ignores a photo with no caption', async () => {
+  it('registers the sender of a photo with no caption without replying', async () => {
     await handle(message({ kind: MessageKind.Media, text: '' }));
 
-    expect(repositories.members.list()).toEqual([]);
+    expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
     expect(submittedDates(ANA)).toEqual([]);
     expect(sender.sent).toEqual([]);
   });
 
-  it('ignores a photo whose caption is not a command', async () => {
+  it('registers the sender of a photo whose caption is not a command without replying', async () => {
     await handle(message({ kind: MessageKind.Media, text: 'mira la bici' }));
 
-    expect(repositories.members.list()).toEqual([]);
+    expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
     expect(submittedDates(ANA)).toEqual([]);
     expect(sender.sent).toEqual([]);
   });
@@ -302,27 +302,26 @@ describe('message handler', () => {
   );
 
   it.each(['hola a todos', '!listos', '!vamos', '!!! qué bien'])(
-    'ignores "%s" and does not register the sender',
+    'registers the sender of "%s" without recording a day or replying',
     async (text) => {
       await handle(message({ text }));
 
-      expect(repositories.members.list()).toEqual([]);
+      expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
       expect(submittedDates(ANA)).toEqual([]);
       expect(sender.sent).toEqual([]);
     },
   );
 
-  it('leaves a chatterer out of !ranking', async () => {
+  it('lists a member who only chats in !ranking with no streak', async () => {
     await handle(
       message({ senderId: BETO, senderName: 'Beto', text: 'hola a todos' }),
     );
     await handle(message({ text: '!listo' }));
     await handle(message({ text: '!ranking' }));
 
-    expect(repositories.members.findById(BETO)).toBeUndefined();
-    expect(repositories.members.findById(ANA)?.displayName).toBe('Ana');
-    expect(lastReply()).toContain('Ana');
-    expect(lastReply()).not.toContain('Beto');
+    expect(repositories.members.findById(BETO)?.displayName).toBe('Beto');
+    expect(lastReply()).toContain('1. Ana: 1 racha');
+    expect(lastReply()).toContain('2. Beto: 0 racha, 0 total');
   });
 
   it('records a late message on the local day of sentAt, not the clock', async () => {

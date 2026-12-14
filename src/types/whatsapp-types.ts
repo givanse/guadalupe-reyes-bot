@@ -1,4 +1,4 @@
-import type { ChatId, MemberId, MessageId } from './identifiers.js';
+import type { ChatId, GroupId, MemberId, MessageId } from './identifiers.js';
 
 export enum MessageKind {
   Text = 'text',
@@ -22,6 +22,13 @@ export interface FileAttachment {
   content: string;
 }
 
+export interface GroupParticipant {
+  id: MemberId;
+  displayName: string;
+}
+
+export type RosterChangeListener = () => Promise<void>;
+
 export interface IncomingMessage extends MessageRef {
   chatKind: ChatKind;
   senderId: MemberId;
@@ -39,6 +46,8 @@ export type IncomingMessageHandler = (
 
 export interface WhatsAppTransport {
   start(onMessage: IncomingMessageHandler): Promise<void>;
+  listGroupParticipants(groupId: GroupId): Promise<GroupParticipant[]>;
+  onRosterChange(listener: RosterChangeListener): void;
   sendText(chatId: ChatId, text: string): Promise<void>;
   sendFile(chatId: ChatId, file: FileAttachment): Promise<void>;
   react(target: MessageRef, emoji: string): Promise<void>;

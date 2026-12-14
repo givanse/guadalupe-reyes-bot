@@ -8,6 +8,7 @@ import { runSummary, scheduleSummary } from './scheduler/summary-job.js';
 import type { ScheduledSummary, SummaryDeps } from './scheduler/summary-job.js';
 import type { WhatsAppTransport } from './types/whatsapp-types.js';
 import { createMessageHandler } from './whatsapp/message-handler.js';
+import { createRosterSync } from './whatsapp/roster-sync.js';
 
 export interface AppDeps {
   config: Config;
@@ -45,6 +46,14 @@ export function createApp(deps: AppDeps): App {
       sender: transport,
       logger,
     });
+    transport.onRosterChange(
+      createRosterSync({
+        config,
+        repositories,
+        transport,
+        logger,
+      }),
+    );
     await transport.start(handler);
     if (deps.enableScheduler !== false) {
       scheduled = scheduleSummary({
