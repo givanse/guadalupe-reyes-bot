@@ -105,7 +105,7 @@ describe('time zones', () => {
       'Listo, Beto: tu zona horaria ahora es UTC+4. Para ti hoy es 2026-12-13.',
     );
 
-    await harness.say('Admin', '!group');
+    await harness.say('Admin', '!info');
 
     expect(harness.lastDirectReply('Admin')).toContain('UTC+4');
   });

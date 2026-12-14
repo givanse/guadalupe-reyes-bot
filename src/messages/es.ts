@@ -16,7 +16,7 @@ export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.Excuse]: 'excusar',
   [CommandKind.AddSubmission]: 'agregar',
   [CommandKind.RemoveSubmission]: 'borrar',
-  [CommandKind.Group]: 'group',
+  [CommandKind.Info]: 'info',
 };
 
 export const RELATIVE_DATE_WORDS = {
@@ -38,7 +38,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.Excuse]: `!excusar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.AddSubmission]: `!agregar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.RemoveSubmission]: `!borrar <miembro> ${DATE_PLACEHOLDER}`,
-  [CommandKind.Group]: '!group',
+  [CommandKind.Info]: '!info',
 };
 
 const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
@@ -53,7 +53,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.Excuse]: 'excusa un día sin romper la racha',
   [CommandKind.AddSubmission]: 'registra un día a mano',
   [CommandKind.RemoveSubmission]: 'borra el registro de un día',
-  [CommandKind.Group]: 'lista los miembros con su alias, zona horaria y número',
+  [CommandKind.Info]: 'lista los miembros con su alias, zona horaria y número',
 };
 
 const MEMBER_COMMANDS = [
@@ -71,7 +71,7 @@ const ADMIN_COMMANDS = [
   CommandKind.Excuse,
   CommandKind.AddSubmission,
   CommandKind.RemoveSubmission,
-  CommandKind.Group,
+  CommandKind.Info,
 ] as const;
 
 export const ADMIN_ONLY = 'Ese comando es solo para administradores.';
@@ -194,23 +194,23 @@ export function help(isAdmin: boolean, chatKind: ChatKind): string {
   return sections.join('\n\n');
 }
 
-export interface GroupConfigRow {
+export interface MemberInfoRow {
   alias: string;
   timeZone: string;
   number: string;
 }
 
-const GROUP_CONFIG_HEADERS = ['alias', 'zona horaria', 'número'] as const;
-const GROUP_CONFIG_GAP = '  ';
+const MEMBER_INFO_HEADERS = ['alias', 'zona horaria', 'número'] as const;
+const MEMBER_INFO_GAP = '  ';
 
-export function groupConfig(rows: readonly GroupConfigRow[]): string {
+export function memberInfo(rows: readonly MemberInfoRow[]): string {
   const table = [
-    [...GROUP_CONFIG_HEADERS],
+    [...MEMBER_INFO_HEADERS],
     ...rows.map((row) => {
       return [row.alias, row.timeZone, row.number];
     }),
   ];
-  const widths = GROUP_CONFIG_HEADERS.map((_header, column) => {
+  const widths = MEMBER_INFO_HEADERS.map((_header, column) => {
     return Math.max(
       ...table.map((cells) => {
         return (cells[column] ?? '').length;
@@ -224,7 +224,7 @@ export function groupConfig(rows: readonly GroupConfigRow[]): string {
           ? cell
           : cell.padEnd(widths[column] ?? 0);
       })
-      .join(GROUP_CONFIG_GAP);
+      .join(MEMBER_INFO_GAP);
   });
   return [
     `*Grupo* (${plural(rows.length, 'miembro', 'miembros')})`,

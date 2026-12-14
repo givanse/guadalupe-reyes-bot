@@ -237,14 +237,14 @@ describe('command registry', () => {
     expect(repositories.excusedDays.listDatesByMember().size).toBe(0);
   });
 
-  it('!group lists every member with alias, time zone and number for an admin', () => {
+  it('!info lists every member with alias, time zone and number for an admin', () => {
     const admin = register('5215500000000@s.whatsapp.net', 'Papá');
     register('5215511111111@s.whatsapp.net', 'Ana');
     repositories.aliases.set('red fox', '5215511111111');
     repositories.aliases.set('zorro', '5215511111111');
 
     const reply = requireReply(
-      runCommand({ kind: CommandKind.Group }, context(admin, true)),
+      runCommand({ kind: CommandKind.Info }, context(admin, true)),
     );
 
     expect(reply).toBe(
@@ -260,10 +260,10 @@ describe('command registry', () => {
     );
   });
 
-  it('!group is refused for a member who is not an admin', () => {
+  it('!info is refused for a member who is not an admin', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
 
-    expect(runCommand({ kind: CommandKind.Group }, context(ana))).toBe(
+    expect(runCommand({ kind: CommandKind.Info }, context(ana))).toBe(
       ADMIN_ONLY,
     );
   });

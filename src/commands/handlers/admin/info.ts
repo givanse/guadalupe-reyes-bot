@@ -1,6 +1,6 @@
 import { jidDigits, jidLocalPart } from '../../../domain/jid.js';
 import {
-  groupConfig,
+  memberInfo,
   NO_MEMBERS_YET,
   timeZoneLabel,
 } from '../../../messages/es.js';
@@ -9,7 +9,7 @@ import type {
   CommandKind,
 } from '../../../types/command-types.js';
 
-export const groupCommand: CommandDefinition<CommandKind.Group> = {
+export const infoCommand: CommandDefinition<CommandKind.Info> = {
   adminOnly: true,
   publicReply: false,
   handle(_command, context) {
@@ -19,7 +19,7 @@ export const groupCommand: CommandDefinition<CommandKind.Group> = {
       return NO_MEMBERS_YET;
     }
     const aliases = repositories.aliases.list();
-    return groupConfig(
+    return memberInfo(
       members.map((member) => {
         const owned = aliases
           .filter((record) => {

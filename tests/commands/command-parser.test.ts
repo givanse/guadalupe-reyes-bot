@@ -21,10 +21,10 @@ describe('parseCommand', () => {
     });
   });
 
-  it('parses !group as a command without arguments', () => {
-    expect(parseCommand('!group')).toEqual({
+  it('parses !info as a command without arguments', () => {
+    expect(parseCommand('!info')).toEqual({
       kind: CommandParseResultKind.Parsed,
-      command: { kind: CommandKind.Group },
+      command: { kind: CommandKind.Info },
     });
   });
 

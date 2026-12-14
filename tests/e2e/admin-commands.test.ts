@@ -48,8 +48,8 @@ describe('admin commands', () => {
     await harness.say('Ana', '!listo');
     await harness.say('Ana', '!alias red fox');
 
-    await harness.say('Admin', '!group');
-    await harness.say('Ana', '!group');
+    await harness.say('Admin', '!info');
+    await harness.say('Ana', '!info');
 
     const table = harness.lastDirectReply('Admin');
     expect(table).toContain('*Grupo* (2 miembros)');

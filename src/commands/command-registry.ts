@@ -7,7 +7,7 @@ import type {
 } from '../types/command-types.js';
 import { addSubmissionCommand } from './handlers/admin/add-submission.js';
 import { excuseCommand } from './handlers/admin/excuse.js';
-import { groupCommand } from './handlers/admin/group.js';
+import { infoCommand } from './handlers/admin/info.js';
 import { removeSubmissionCommand } from './handlers/admin/remove-submission.js';
 import { aliasCommand } from './handlers/alias.js';
 import { checkInCommand } from './handlers/check-in.js';
@@ -30,7 +30,7 @@ export const commandRegistry: CommandRegistry = {
   [CommandKind.Excuse]: excuseCommand,
   [CommandKind.AddSubmission]: addSubmissionCommand,
   [CommandKind.RemoveSubmission]: removeSubmissionCommand,
-  [CommandKind.Group]: groupCommand,
+  [CommandKind.Info]: infoCommand,
 };
 
 export function isAdminOnly(kind: CommandKind): boolean {
