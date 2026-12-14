@@ -99,7 +99,7 @@ describe('submission flow', () => {
     await harness.say('Maria', '!ranking');
 
     expect(harness.replies()).toEqual([
-      ['🏆 Ranking', '1. Maria: 0 racha, 0 total'].join('\n'),
+      ['🏆 Ranking', '1. 0 total 0 racha Maria'].join('\n'),
     ]);
   });
 

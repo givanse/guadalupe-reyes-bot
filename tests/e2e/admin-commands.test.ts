@@ -137,9 +137,9 @@ describe('admin commands', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking',
-        '1. Gemelo: 1 racha, 1 total',
-        '2. Gemelo: 1 racha, 1 total',
-        '3. Admin: 0 racha, 0 total',
+        '1. 1 total 1 racha Gemelo',
+        '2. 1 total 1 racha Gemelo',
+        '3. 0 total 0 racha Admin',
       ].join('\n'),
     );
   });

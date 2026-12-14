@@ -70,9 +70,9 @@ describe('daily summary', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking',
-        '1. Ana: 1 racha, 1 total',
-        '2. Beto: 1 racha, 1 total',
-        '3. Carla: 0 racha, 0 total',
+        '1. 1 total 1 racha Ana',
+        '2. 1 total 1 racha Beto',
+        '3. 0 total 0 racha Carla',
       ].join('\n'),
     );
 

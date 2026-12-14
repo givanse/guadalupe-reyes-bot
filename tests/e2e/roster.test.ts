@@ -22,11 +22,9 @@ describe('group roster', () => {
     await harness.say('Ana', '!ranking');
 
     expect(harness.lastGroupReply()).toBe(
-      [
-        '🏆 Ranking',
-        '1. Ana: 0 racha, 0 total',
-        '2. Beto: 0 racha, 0 total',
-      ].join('\n'),
+      ['🏆 Ranking', '1. 0 total 0 racha Ana', '2. 0 total 0 racha Beto'].join(
+        '\n',
+      ),
     );
   });
 
@@ -35,13 +33,14 @@ describe('group roster', () => {
     await harness.say('Beto', '!listo');
     await harness.say('Beto', '!ranking');
 
-    const phone = harness.lastGroupReply().split('\n')[2]?.split(':')[0];
-    expect(phone).toMatch(/^2\. \d+$/);
+    expect(harness.lastGroupReply().split('\n')[2]).toMatch(
+      /^2\. 0 total 0 racha \d+$/,
+    );
 
     await harness.say('Ana', 'hola a todos');
     await harness.say('Ana', '!ranking');
 
-    expect(harness.lastGroupReply()).toContain('Ana: 0 racha');
+    expect(harness.lastGroupReply()).toContain('0 total 0 racha Ana');
     expect(harness.lastGroupReply()).not.toMatch(/\d{8,}/);
   });
 
@@ -51,7 +50,7 @@ describe('group roster', () => {
     await harness.joinGroup('Ana', 'Another Name');
     await harness.say('Beto', '!ranking');
 
-    expect(harness.lastGroupReply()).toContain('1. Ana: 1 racha, 1 total');
+    expect(harness.lastGroupReply()).toContain('1. 1 total 1 racha Ana');
     expect(harness.lastGroupReply()).not.toContain('Another Name');
   });
 
@@ -59,7 +58,7 @@ describe('group roster', () => {
     await harness.say('Ceci', 'buenos días');
     await harness.say('Beto', '!ranking');
 
-    expect(harness.lastGroupReply()).toContain('Ceci: 0 racha, 0 total');
+    expect(harness.lastGroupReply()).toContain('0 total 0 racha Ceci');
   });
 
   it('adds a person who joins later when the roster changes', async () => {
@@ -68,6 +67,6 @@ describe('group roster', () => {
 
     await harness.say('Ana', '!ranking');
 
-    expect(harness.lastGroupReply()).toContain('Dani: 0 racha, 0 total');
+    expect(harness.lastGroupReply()).toContain('0 total 0 racha Dani');
   });
 });

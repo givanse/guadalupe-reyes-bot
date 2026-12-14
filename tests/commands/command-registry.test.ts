@@ -167,8 +167,8 @@ describe('command registry', () => {
       });
 
     expect(lines).toHaveLength(16);
-    expect(lines[0]).toMatch(/^1\. Primo 01: 3 racha, 3 total$/);
-    expect(lines[1]).toMatch(/^2\. Primo 00: 1 racha, 2 total$/);
+    expect(lines[0]).toMatch(/^1\. 3 total 3 racha Primo 01$/);
+    expect(lines[1]).toMatch(/^2\. 2 total 1 racha Primo 00$/);
   });
 
   it('!ayuda shows admin commands only to admins', () => {

@@ -35,8 +35,8 @@ describe('restart', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking',
-        '1. Ana: 2 racha, 2 total',
-        '2. Beto: 1 racha, 1 total',
+        '1. 2 total 2 racha Ana',
+        '2. 1 total 1 racha Beto',
       ].join('\n'),
     );
   });

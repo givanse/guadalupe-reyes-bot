@@ -46,9 +46,9 @@ describe('streaks', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking',
-        '1. Ana: 3 racha, 3 total',
-        '2. Ceci: 2 racha, 2 total',
-        '3. Beto: 1 racha, 2 total',
+        '1. 3 total 3 racha Ana',
+        '2. 2 total 2 racha Ceci',
+        '3. 2 total 1 racha Beto',
       ].join('\n'),
     );
   });
