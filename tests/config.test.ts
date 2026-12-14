@@ -13,6 +13,7 @@ describe('loadConfig', () => {
       SUMMARY_TIME_ZONE: 'Europe/Madrid',
       DATA_DIR: '/var/lib/bot',
       LOG_LEVEL: 'debug',
+      ALERT_WEBHOOK_URL: 'https://ntfy.sh/family-bot',
     });
 
     expect(config).toEqual({
@@ -25,6 +26,7 @@ describe('loadConfig', () => {
       databasePath: '/var/lib/bot/bot.sqlite',
       authDir: '/var/lib/bot/auth',
       logLevel: 'debug',
+      alertWebhookUrl: 'https://ntfy.sh/family-bot',
     });
   });
 
@@ -41,6 +43,7 @@ describe('loadConfig', () => {
       databasePath: './data/bot.sqlite',
       authDir: './data/auth',
       logLevel: 'info',
+      alertWebhookUrl: null,
     });
   });
 
@@ -81,6 +84,11 @@ describe('loadConfig', () => {
     ['invalid SUMMARY_CRON', { GROUP_ID, SUMMARY_CRON: 'every evening' }],
     ['malformed ADMIN_IDS entry', { GROUP_ID, ADMIN_IDS: 'tio pepe' }],
     ['unknown LOG_LEVEL', { GROUP_ID, LOG_LEVEL: 'loud' }],
+    ['ALERT_WEBHOOK_URL that is not a URL', { GROUP_ID, ALERT_WEBHOOK_URL: 'ntfy' }],
+    [
+      'ALERT_WEBHOOK_URL with another protocol',
+      { GROUP_ID, ALERT_WEBHOOK_URL: 'ftp://example.com/topic' },
+    ],
   ])('throws ConfigError for %s', (_label, env) => {
     expect(() => {
       return loadConfig(env);

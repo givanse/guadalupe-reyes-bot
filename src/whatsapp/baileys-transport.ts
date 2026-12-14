@@ -15,6 +15,8 @@ import type {
 import qrcode from 'qrcode-terminal';
 import type { Logger } from '../logger.js';
 import type { ChatId, GroupId } from '../types/identifiers.js';
+import { SessionAlertKind } from '../types/session-alert-types.js';
+import type { Notifier } from '../types/session-alert-types.js';
 import type {
   FileAttachment,
   GroupParticipant,
@@ -29,10 +31,13 @@ import {
   mapBaileysMessage,
   mentionedJidsOf,
 } from './baileys-message-mapper.js';
+import { SessionMonitor } from './session-monitor.js';
+import type { FatalSessionAlertKind } from './session-monitor.js';
 
 export interface BaileysTransportOptions {
   authDir: string;
   logger: Logger;
+  notifier: Notifier;
 }
 
 export enum DisconnectAction {
@@ -145,6 +150,7 @@ type AuthStore = Awaited<ReturnType<typeof useSqliteAuthState>>;
 export class BaileysTransport implements WhatsAppTransport {
   private readonly authDir: string;
   private readonly logger: Logger;
+  private readonly monitor: SessionMonitor;
   private auth: AuthStore | null = null;
   private socket: WASocket | null = null;
   private onMessage: IncomingMessageHandler | null = null;
@@ -158,6 +164,10 @@ export class BaileysTransport implements WhatsAppTransport {
   constructor(options: BaileysTransportOptions) {
     this.authDir = options.authDir;
     this.logger = options.logger;
+    this.monitor = new SessionMonitor({
+      notifier: options.notifier,
+      logger: options.logger,
+    });
   }
 
   async start(onMessage: IncomingMessageHandler): Promise<void> {
@@ -231,6 +241,7 @@ export class BaileysTransport implements WhatsAppTransport {
 
   async stop(): Promise<void> {
     this.stopped = true;
+    this.monitor.stop();
     if (this.reconnectTimer !== null) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
@@ -301,6 +312,7 @@ export class BaileysTransport implements WhatsAppTransport {
     if (update.connection === 'open') {
       this.attempt = 0;
       this.logger.info('WhatsApp connection open');
+      this.monitor.opened();
       this.open.resolve();
       this.notifyRosterChange();
       return;
@@ -320,12 +332,14 @@ export class BaileysTransport implements WhatsAppTransport {
     switch (action) {
       case DisconnectAction.LoggedOut: {
         this.stopWithError(
+          SessionAlertKind.LoggedOut,
           `WhatsApp logged this device out. Stop the bot, delete the auth directory "${this.authDir}", and restart it to relink with a new QR code.`,
         );
         return;
       }
       case DisconnectAction.Replaced: {
         this.stopWithError(
+          SessionAlertKind.Replaced,
           'Another WhatsApp Web session with the same credentials replaced this one. Stop the other process before restarting the bot.',
         );
         return;
@@ -349,14 +363,15 @@ export class BaileysTransport implements WhatsAppTransport {
     }
   }
 
-  private stopWithError(message: string): void {
-    this.logger.error(message);
+  private stopWithError(kind: FatalSessionAlertKind, message: string): void {
+    this.monitor.fatal(kind, message);
     this.stopped = true;
     this.open.reject(new Error(message));
   }
 
   private scheduleReconnect(statusCode: number | undefined): void {
     this.attempt += 1;
+    this.monitor.closed();
     const delayMs = reconnectDelayMs(this.attempt);
     this.logger.warn(
       { statusCode, attempt: this.attempt, delayMs },

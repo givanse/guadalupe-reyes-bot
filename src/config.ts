@@ -15,6 +15,7 @@ export interface Config {
   databasePath: string;
   authDir: string;
   logLevel: LevelWithSilent;
+  alertWebhookUrl: string | null;
 }
 
 export class ConfigError extends Error {
@@ -107,6 +108,12 @@ const envSchema = z.object({
   SUMMARY_TIME_ZONE: timeZoneSchema.optional(),
   DATA_DIR: z.string().default('./data'),
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+  ALERT_WEBHOOK_URL: z
+    .url({
+      protocol: /^https?$/,
+      error: 'ALERT_WEBHOOK_URL must be an http or https URL',
+    })
+    .optional(),
 });
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
@@ -118,6 +125,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     SUMMARY_TIME_ZONE: optionalString(env.SUMMARY_TIME_ZONE),
     DATA_DIR: optionalString(env.DATA_DIR),
     LOG_LEVEL: optionalString(env.LOG_LEVEL),
+    ALERT_WEBHOOK_URL: optionalString(env.ALERT_WEBHOOK_URL),
   });
   if (!result.success) {
     throw new ConfigError(
@@ -139,5 +147,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     databasePath: `${dataDir}/bot.sqlite`,
     authDir: `${dataDir}/auth`,
     logLevel: parsed.LOG_LEVEL,
+    alertWebhookUrl: parsed.ALERT_WEBHOOK_URL ?? null,
   };
 }

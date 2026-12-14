@@ -1,0 +1,5 @@
+services:
+  bot:
+    logging:
+      driver: gcplogs
+      options: !reset {}

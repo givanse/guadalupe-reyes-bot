@@ -97,6 +97,7 @@ export class Harness {
       databasePath: this.databasePath,
       authDir: path.join(tempDir, 'auth'),
       logLevel: 'silent',
+      alertWebhookUrl: null,
     };
     this.transport = new BaileysLocalTransport();
     this.app = this.buildApp();

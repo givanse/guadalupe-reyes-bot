@@ -15,6 +15,7 @@ fi
 
 cd /opt/guadalupe-reyes-bot
 install -m 0644 /tmp/deploy/docker-compose.yml /opt/guadalupe-reyes-bot/docker-compose.yml
+install -m 0644 /tmp/deploy/docker-compose.gcp.yml /opt/guadalupe-reyes-bot/docker-compose.override.yml
 install -d -m 0755 /opt/guadalupe-reyes-bot/scripts
 install -m 0755 /tmp/deploy/backup.sh /opt/guadalupe-reyes-bot/scripts/backup.sh
 

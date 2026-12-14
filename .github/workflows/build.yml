@@ -108,6 +108,7 @@ jobs:
             --zone "$ZONE" \
             --project "$GCP_PROJECT_ID" \
             docker-compose.yml \
+            docker-compose.gcp.yml \
             scripts/backup.sh \
             scripts/deploy-remote.sh \
             "${INSTANCE}:/tmp/deploy/"

@@ -5,6 +5,7 @@ import { ConfigError, loadConfig } from './config.js';
 import type { Config } from './config.js';
 import { openDatabase } from './db/client.js';
 import { createLogger } from './logger.js';
+import { NoopNotifier, WebhookNotifier } from './notifier/webhook-notifier.js';
 import { BaileysTransport } from './whatsapp/baileys-transport.js';
 
 if (fs.existsSync('.env')) {
@@ -31,6 +32,10 @@ const database = openDatabase(config.databasePath);
 const transport = new BaileysTransport({
   authDir: config.authDir,
   logger,
+  notifier:
+    config.alertWebhookUrl === null
+      ? new NoopNotifier()
+      : new WebhookNotifier(config.alertWebhookUrl),
 });
 const app = createApp({
   config,

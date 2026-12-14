@@ -302,6 +302,7 @@ async function main(): Promise<void> {
     databasePath: ':memory:',
     authDir: ':memory:',
     logLevel: 'error',
+    alertWebhookUrl: null,
   };
   const clock = new SimClock();
   const database = openDatabase(':memory:');

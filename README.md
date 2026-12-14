@@ -21,6 +21,7 @@ Copy `.env.example` to `.env`. The names below are the ones `loadConfig` reads i
 | `SUMMARY_TIME_ZONE` | no | `DEFAULT_TIME_ZONE` | IANA time zone `SUMMARY_CRON` runs in. |
 | `DATA_DIR` | no | `./data` | Directory for the database and the WhatsApp session. Trailing slashes are removed. |
 | `LOG_LEVEL` | no | `info` | One of `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`. |
+| `ALERT_WEBHOOK_URL` | no | unset | `http` or `https` URL that receives a plain text `POST` when the WhatsApp session is lost. See Session alerts. |
 
 `loadConfig` stores the database at `<DATA_DIR>/bot.sqlite` and the WhatsApp session at `<DATA_DIR>/auth/auth.sqlite`.
 
@@ -181,6 +182,31 @@ A push to `main` runs `test`, then `image`, then `deploy`. `test` runs the unit 
 Re-run the workflow to redeploy the current `main` image. Re-run an older workflow run to roll back. To pin a build on the VM, edit the image line in `/opt/guadalupe-reyes-bot/docker-compose.yml` to `ghcr.io/givanse/guadalupe-reyes-bot:<sha>`. Run `docker compose up -d --no-build` from that directory. The next deploy overwrites that edit with the repo copy, which uses `:latest`.
 
 Secrets stay in `/opt/guadalupe-reyes-bot/.env` on the VM. The workflow does not write that file.
+`deploy` also copies `docker-compose.gcp.yml` to the VM as `docker-compose.override.yml`. Docker Compose merges that file on its own, so it switches the bot's log driver from `json-file` to `gcplogs`. Logs then reach Cloud Logging, and `docker compose logs` still works on the VM. The VM needs the `logging.write` scope, which the create command above sets. Locally the override is not installed, so `docker compose up` keeps `json-file`.
+
+## Session alerts
+
+WhatsApp can end the session without the process exiting. Three events matter. The bot logs each at `error` level with an `alert` field and sends it to `ALERT_WEBHOOK_URL`.
+
+| `alert` | When | Does the bot recover on its own? |
+| --- | --- | --- |
+| `session_logged_out` | You removed the linked device, or WhatsApp revoked it. | No. Delete `<DATA_DIR>/auth` and scan a new QR. |
+| `session_replaced` | Another process used the same credentials. | No. Stop the other process, then restart the bot. |
+| `connection_down` | The socket has been closed for 5 minutes and the bot is still retrying. | Usually. A `connection_recovered` alert follows when it reconnects. |
+
+WhatsApp cannot carry these alerts, so they use a separate channel. Set `ALERT_WEBHOOK_URL` to a [ntfy](https://ntfy.sh) topic URL. The bot sends the message text as the body and `Guadalupe Reyes bot` as the `Title` header, which is the format ntfy reads. Pick a long random topic name, because a topic on ntfy.sh is readable by anyone who knows its name. A failed webhook call is logged and does not stop the bot.
+
+Cloud Logging adds a second, independent alert on the same log lines. It works when the webhook is unset or down. It does not fire if the VM or the container dies, because nothing logs the alert.
+
+1. Create an email notification channel in Cloud Monitoring. Find its name with `gcloud beta monitoring channels list`. It looks like `projects/PROJECT/notificationChannels/ID`.
+2. Run the setup script. It enables the APIs, creates the log-based metric `whatsapp_session_alerts`, and creates an alert policy that fires on any matching log line. Use `--dry-run` first to print the commands.
+
+```bash
+NOTIFICATION_CHANNEL=projects/PROJECT/notificationChannels/ID scripts/gcp-alerts-setup.sh
+```
+
+3. Deploy once, so the VM picks up the `gcplogs` driver. Logs from before that deploy are not in Cloud Logging.
+
 
 ## Backups
 
