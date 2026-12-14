@@ -195,8 +195,8 @@ describe('command registry', () => {
     expect(memberHelp).not.toContain('!yo');
     expect(memberHelp).not.toContain('!stats');
     expect(memberHelp).toContain('!zona');
-    expect(memberHelp).toContain('!alias <apodo> [número]');
-    expect(memberHelp).toContain('vincula un apodo a un número');
+    expect(memberHelp).toContain('!alias apodo número');
+    expect(memberHelp).toContain('vincula un apodo a tu número');
     expect(memberHelp).not.toContain('!agregar');
     expect(adminHelp).toContain('!agregar');
     expect(adminHelp).toContain('!borrar');

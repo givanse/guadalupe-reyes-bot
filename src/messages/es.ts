@@ -23,19 +23,19 @@ export const RELATIVE_DATE_WORDS = {
   yesterday: 'ayer',
 } as const;
 
-const DATE_PLACEHOLDER = '<fecha: AAAA-MM-DD, hoy o ayer>';
+const DATE_PLACEHOLDER = 'fecha';
 
 const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: '!listo',
   [CommandKind.Streak]: '!racha',
   [CommandKind.Ranking]: '!ranking',
   [CommandKind.RankingCsv]: '!ranking-csv',
-  [CommandKind.TimeZone]: '!zona <zona horaria, por ejemplo UTC-6>',
+  [CommandKind.TimeZone]: '!zona zona_horaria',
   [CommandKind.Help]: '!ayuda',
-  [CommandKind.Alias]: '!alias <apodo> [número]\n!alias @persona <apodo>',
-  [CommandKind.Excuse]: `!excusar @persona ${DATE_PLACEHOLDER}\n!excusar <nombre> ${DATE_PLACEHOLDER}`,
-  [CommandKind.AddSubmission]: `!agregar @persona ${DATE_PLACEHOLDER}\n!agregar <nombre> ${DATE_PLACEHOLDER}`,
-  [CommandKind.RemoveSubmission]: `!borrar @persona ${DATE_PLACEHOLDER}\n!borrar <nombre> ${DATE_PLACEHOLDER}`,
+  [CommandKind.Alias]: '!alias apodo número\n!alias @persona apodo',
+  [CommandKind.Excuse]: `!excusar @persona ${DATE_PLACEHOLDER}\n!excusar nombre ${DATE_PLACEHOLDER}`,
+  [CommandKind.AddSubmission]: `!agregar @persona ${DATE_PLACEHOLDER}\n!agregar nombre ${DATE_PLACEHOLDER}`,
+  [CommandKind.RemoveSubmission]: `!borrar @persona ${DATE_PLACEHOLDER}\n!borrar nombre ${DATE_PLACEHOLDER}`,
   [CommandKind.Info]: '!info',
 };
 
@@ -46,7 +46,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.RankingCsv]: 'la tabla de rachas en un archivo CSV',
   [CommandKind.TimeZone]: 'cambia tu zona horaria',
   [CommandKind.Help]: 'esta ayuda',
-  [CommandKind.Alias]: 'vincula un apodo a un número o a alguien mencionado',
+  [CommandKind.Alias]: 'vincula un apodo a tu número, a otro número o a alguien mencionado',
   [CommandKind.Excuse]: 'excusa un día sin romper la racha',
   [CommandKind.AddSubmission]: 'registra un día a mano',
   [CommandKind.RemoveSubmission]: 'borra el registro de un día',
@@ -141,7 +141,7 @@ interface HelpEntry {
 
 const ADMIN_EXTRA_HELP: readonly HelpEntry[] = [
   {
-    syntax: '!zona @persona <zona horaria>',
+    syntax: '!zona @persona zona_horaria',
     description: 'cambia la zona horaria de otra persona',
   },
 ];

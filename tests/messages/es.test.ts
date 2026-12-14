@@ -65,12 +65,12 @@ describe('help', () => {
         '`!ranking-csv`',
         'la tabla de rachas en un archivo CSV',
         '',
-        '`!zona <zona horaria, por ejemplo UTC-6>`',
+        '`!zona zona_horaria`',
         'cambia tu zona horaria',
         '',
-        '`!alias <apodo> [número]`',
-        '`!alias @persona <apodo>`',
-        'vincula un apodo a un número o a alguien mencionado',
+        '`!alias apodo número`',
+        '`!alias @persona apodo`',
+        'vincula un apodo a tu número, a otro número o a alguien mencionado',
         '',
         '`!ayuda`',
         'esta ayuda',
@@ -89,7 +89,7 @@ describe('help', () => {
 
   it('shows the admin form of !zona only to admins', () => {
     expect(help(true, ChatKind.Group)).toContain(
-      '`!zona @persona <zona horaria>`\ncambia la zona horaria de otra persona',
+      '`!zona @persona zona_horaria`\ncambia la zona horaria de otra persona',
     );
     expect(help(false, ChatKind.Group)).not.toContain('!zona @persona');
     expect(help(false, ChatKind.Direct)).not.toContain('!zona @persona');
@@ -187,9 +187,9 @@ describe('es messages', () => {
     );
 
     expect(missing).toContain('Faltan datos.');
-    expect(missing).toContain('!alias <apodo> [número]');
+    expect(missing).toContain('!alias apodo número');
     expect(phone).toContain('entre 6 y 15 dígitos');
     expect(alias).toContain('Falta el apodo.');
-    expect(alias).toContain('!alias <apodo> [número]');
+    expect(alias).toContain('!alias apodo número');
   });
 });
