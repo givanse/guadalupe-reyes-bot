@@ -182,7 +182,7 @@ Re-run the workflow to redeploy the current `main` image. Re-run an older workfl
 
 Secrets stay in `/opt/guadalupe-reyes-bot/.env` on the VM. The workflow does not write that file.
 
-`deploy` also copies `docker-compose.gcp.yml` to the VM as `docker-compose.override.yml`. Docker Compose merges that file on its own, so it switches the bot's log driver from `json-file` to `gcplogs`. Logs then reach Cloud Logging, and `docker compose logs` still works on the VM. The VM needs the `logging.write` scope, which the create command above sets. Locally the override is not installed, so `docker compose up` keeps `json-file`.
+`deploy` also copies `docker-compose.gcp.yml` to the VM as `docker-compose.override.yml`. Docker Compose merges that file on its own, so it switches the bot's log driver from `json-file` to `gcplogs`. Logs then reach Cloud Logging, and `docker compose logs` still works on the VM. The VM needs the `logging.write` scope, which the create command above sets. Its service account also needs `roles/logging.logWriter`, because the scope alone is not enough: `gcloud projects add-iam-policy-binding PROJECT_ID --member=serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com --role=roles/logging.logWriter`. Locally the override is not installed, so `docker compose up` keeps `json-file`.
 
 ## Session alerts
 
