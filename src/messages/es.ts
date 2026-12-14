@@ -1,4 +1,6 @@
 import { MEMBER_DIRECT_COMMANDS } from '../commands/direct-commands.js';
+import { AttendanceStatus } from '../types/attendance-types.js';
+import type { AttendanceDay } from '../types/attendance-types.js';
 import { CommandKind, CommandParseError } from '../types/command-types.js';
 import type { LocalDate, TimeZoneId } from '../types/identifiers.js';
 import type { RankingEntry } from '../types/stats-types.js';
@@ -16,6 +18,7 @@ export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.AddSubmission]: 'agregar',
   [CommandKind.RemoveSubmission]: 'borrar',
   [CommandKind.Info]: 'info',
+  [CommandKind.Attendance]: 'asistencia',
 };
 
 export const RELATIVE_DATE_WORDS = {
@@ -37,6 +40,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.AddSubmission]: `!agregar @persona ${DATE_PLACEHOLDER}\n!agregar nombre ${DATE_PLACEHOLDER}`,
   [CommandKind.RemoveSubmission]: `!borrar @persona ${DATE_PLACEHOLDER}\n!borrar nombre ${DATE_PLACEHOLDER}`,
   [CommandKind.Info]: '!info',
+  [CommandKind.Attendance]: '!asistencia nombre\n!asistencia @persona',
 };
 
 const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
@@ -51,6 +55,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.AddSubmission]: 'registra un día a mano',
   [CommandKind.RemoveSubmission]: 'borra el registro de un día',
   [CommandKind.Info]: 'lista los miembros con su alias, zona horaria y número',
+  [CommandKind.Attendance]: 'los días que cumplió o faltó una persona',
 };
 
 const MEMBER_COMMANDS = [
@@ -60,6 +65,7 @@ const MEMBER_COMMANDS = [
   CommandKind.RankingCsv,
   CommandKind.TimeZone,
   CommandKind.Alias,
+  CommandKind.Attendance,
   CommandKind.Help,
 ] as const;
 
@@ -210,6 +216,61 @@ export const CHECK_IN_REACTION = '💪';
 
 export function streakStatus(name: string, currentStreak: number): string {
   return `¡Bien, ${name}! 💪 Llevas ${days(currentStreak)} de racha.`;
+}
+
+const MONTH_NAMES = [
+  'Ene',
+  'Feb',
+  'Mar',
+  'Abr',
+  'May',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dic',
+] as const;
+
+function attendanceToken(day: AttendanceDay): string {
+  switch (day.status) {
+    case AttendanceStatus.Checked: {
+      return day.date.slice(8);
+    }
+    case AttendanceStatus.Missed: {
+      return '❌';
+    }
+    case AttendanceStatus.Excused: {
+      return '🟡';
+    }
+    default: {
+      const unreachable: never = day.status;
+      return unreachable;
+    }
+  }
+}
+
+export function noAttendanceYet(name: string): string {
+  return `${name} todavía no tiene días registrados.`;
+}
+
+export function attendance(
+  name: string,
+  attendanceDays: readonly AttendanceDay[],
+): string {
+  const tokensByMonth = new Map<string, string[]>();
+  for (const day of attendanceDays) {
+    const month = day.date.slice(0, 7);
+    const tokens = tokensByMonth.get(month) ?? [];
+    tokens.push(attendanceToken(day));
+    tokensByMonth.set(month, tokens);
+  }
+  const rows = [...tokensByMonth].map(([month, tokens]) => {
+    const monthName = MONTH_NAMES[Number(month.slice(5)) - 1];
+    return `${monthName} ${tokens.join(' ')}`;
+  });
+  return [`📅 Asistencia de ${name}`, ...rows].join('\n');
 }
 
 export function alreadyCheckedIn(name: string, currentStreak: number): string {

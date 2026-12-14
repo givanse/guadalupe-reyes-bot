@@ -150,6 +150,17 @@ function parseMemberDate(
   return { ok: true, command: { kind, member, date } };
 }
 
+function parseAttendance(args: readonly string[]): ArgumentsResult {
+  if (args.length === 0) {
+    return { ok: false, error: CommandParseError.MissingArguments };
+  }
+  const member: MemberTarget =
+    args[0]?.startsWith(MENTION_PREFIX) === true
+      ? { kind: MemberTargetKind.Mention }
+      : { kind: MemberTargetKind.Reference, reference: args.join(' ') };
+  return { ok: true, command: { kind: CommandKind.Attendance, member } };
+}
+
 function parseArguments(
   kind: CommandKind,
   args: readonly string[],
@@ -165,6 +176,9 @@ function parseArguments(
     }
     case CommandKind.Alias: {
       return parseAlias(args);
+    }
+    case CommandKind.Attendance: {
+      return parseAttendance(args);
     }
     case CommandKind.TimeZone: {
       const mentioned = args[0]?.startsWith(MENTION_PREFIX) === true;

@@ -5,9 +5,11 @@ import {
 } from '../../src/domain/identifiers.js';
 import {
   alreadyCheckedIn,
+  attendance,
   days,
   help,
   invalidCommand,
+  noAttendanceYet,
   plural,
   streakStatus,
   timeZoneChanged,
@@ -15,10 +17,13 @@ import {
   UNSUPPORTED_IN_DIRECT,
   unsupportedInDirect,
 } from '../../src/messages/es.js';
+import { AttendanceStatus } from '../../src/types/attendance-types.js';
+import type { AttendanceDay } from '../../src/types/attendance-types.js';
 import {
   CommandKind,
   CommandParseError,
 } from '../../src/types/command-types.js';
+import type { LocalDate } from '../../src/types/identifiers.js';
 import { ChatKind } from '../../src/types/whatsapp-types.js';
 
 describe('help', () => {
@@ -37,6 +42,7 @@ describe('help', () => {
     expect(text).toContain('!ranking');
     expect(text).toContain('!zona');
     expect(text).toContain('!alias');
+    expect(text).toContain('!asistencia');
     expect(text).toContain('!ayuda');
     expect(text).not.toContain('!listo');
     expect(text).not.toContain('!excusar');
@@ -71,6 +77,10 @@ describe('help', () => {
         '`!alias apodo número`',
         '`!alias @persona apodo`',
         'vincula un apodo a tu número, a otro número o a alguien mencionado',
+        '',
+        '`!asistencia nombre`',
+        '`!asistencia @persona`',
+        'los días que cumplió o faltó una persona',
         '',
         '`!ayuda`',
         'esta ayuda',
@@ -191,5 +201,34 @@ describe('es messages', () => {
     expect(phone).toContain('entre 6 y 15 dígitos');
     expect(alias).toContain('Falta el apodo.');
     expect(alias).toContain('!alias apodo número');
+  });
+});
+
+describe('attendance', () => {
+  function day(date: string, status: AttendanceStatus): AttendanceDay {
+    return { date: date as LocalDate, status };
+  }
+
+  it('prints one row per month with day numbers, misses and excused days', () => {
+    expect(
+      attendance('Ana', [
+        day('2026-12-12', AttendanceStatus.Checked),
+        day('2026-12-13', AttendanceStatus.Checked),
+        day('2026-12-14', AttendanceStatus.Missed),
+        day('2026-12-15', AttendanceStatus.Excused),
+        day('2026-12-16', AttendanceStatus.Checked),
+        day('2027-01-01', AttendanceStatus.Checked),
+        day('2027-01-02', AttendanceStatus.Checked),
+        day('2027-01-03', AttendanceStatus.Missed),
+      ]),
+    ).toBe(
+      ['📅 Asistencia de Ana', 'Dic 12 13 ❌ 🟡 16', 'Ene 01 02 ❌'].join('\n'),
+    );
+  });
+
+  it('explains that there is nothing to show yet', () => {
+    expect(noAttendanceYet('Ana')).toBe(
+      'Ana todavía no tiene días registrados.',
+    );
   });
 });

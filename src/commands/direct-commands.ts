@@ -6,5 +6,6 @@ export const MEMBER_DIRECT_COMMANDS: readonly CommandKind[] = [
   CommandKind.RankingCsv,
   CommandKind.TimeZone,
   CommandKind.Alias,
+  CommandKind.Attendance,
   CommandKind.Help,
 ];

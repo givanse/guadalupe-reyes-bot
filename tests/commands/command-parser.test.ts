@@ -11,6 +11,34 @@ import {
 } from '../../src/types/command-types.js';
 
 describe('parseCommand', () => {
+  it('parses !asistencia with an alias that has spaces', () => {
+    expect(parseCommand('!asistencia  white   mouse')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.Attendance,
+        member: { kind: MemberTargetKind.Reference, reference: 'white mouse' },
+      },
+    });
+  });
+
+  it('parses !asistencia with a mention', () => {
+    expect(parseCommand('!asistencia @5215511111111')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.Attendance,
+        member: { kind: MemberTargetKind.Mention },
+      },
+    });
+  });
+
+  it('requires a member for !asistencia', () => {
+    expect(parseCommand('!asistencia')).toEqual({
+      kind: CommandParseResultKind.Invalid,
+      error: CommandParseError.MissingArguments,
+      commandKind: CommandKind.Attendance,
+    });
+  });
+
   it('parses the hyphenated !ranking-csv as its own command', () => {
     expect(parseCommand('!ranking-csv')).toEqual({
       kind: CommandParseResultKind.Parsed,

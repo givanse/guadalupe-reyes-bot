@@ -15,6 +15,7 @@ export enum CommandKind {
   AddSubmission = 'add_submission',
   RemoveSubmission = 'remove_submission',
   Info = 'info',
+  Attendance = 'attendance',
 }
 
 export enum CommandDateKind {
@@ -42,6 +43,10 @@ export type MemberTarget =
 export interface MemberDateArguments {
   member: MemberTarget;
   date: CommandDate;
+}
+
+export interface AttendanceArguments {
+  member: MemberTarget;
 }
 
 export enum AliasTargetKind {
@@ -85,6 +90,7 @@ export interface CommandArguments {
   [CommandKind.AddSubmission]: MemberDateArguments;
   [CommandKind.RemoveSubmission]: MemberDateArguments;
   [CommandKind.Info]: NoArguments;
+  [CommandKind.Attendance]: AttendanceArguments;
 }
 
 export type CommandOf<K extends CommandKind> = {

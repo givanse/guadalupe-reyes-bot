@@ -10,6 +10,7 @@ import { excuseCommand } from './handlers/admin/excuse.js';
 import { infoCommand } from './handlers/admin/info.js';
 import { removeSubmissionCommand } from './handlers/admin/remove-submission.js';
 import { aliasCommand } from './handlers/alias.js';
+import { attendanceCommand } from './handlers/attendance.js';
 import { checkInCommand } from './handlers/check-in.js';
 import { helpCommand } from './handlers/help.js';
 import { rankingCommand } from './handlers/ranking.js';
@@ -29,6 +30,7 @@ export const commandRegistry: CommandRegistry = {
   [CommandKind.AddSubmission]: addSubmissionCommand,
   [CommandKind.RemoveSubmission]: removeSubmissionCommand,
   [CommandKind.Info]: infoCommand,
+  [CommandKind.Attendance]: attendanceCommand,
 };
 
 export function isAdminOnly(kind: CommandKind): boolean {
