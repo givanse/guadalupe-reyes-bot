@@ -6,6 +6,7 @@ import {
   CommandKind,
   CommandParseError,
   CommandParseResultKind,
+  MemberTargetKind,
   TimeZoneTargetKind,
 } from '../../src/types/command-types.js';
 
@@ -155,9 +156,32 @@ describe('parseCommand', () => {
       kind: CommandParseResultKind.Parsed,
       command: {
         kind,
-        memberReference: 'Ana',
+        member: { kind: MemberTargetKind.Reference, reference: 'Ana' },
         date: { kind: CommandDateKind.Absolute, date: '2026-12-10' },
       },
+    });
+  });
+
+  it.each([
+    ['excusar', CommandKind.Excuse],
+    ['agregar', CommandKind.AddSubmission],
+    ['borrar', CommandKind.RemoveSubmission],
+  ])('parses !%s with a mention and a date', (name, kind) => {
+    expect(parseCommand(`!${name} @5215511111111 ayer`)).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind,
+        member: { kind: MemberTargetKind.Mention },
+        date: { kind: CommandDateKind.Yesterday },
+      },
+    });
+  });
+
+  it('requires a date after the mention', () => {
+    expect(parseCommand('!excusar @5215511111111')).toEqual({
+      kind: CommandParseResultKind.Invalid,
+      error: CommandParseError.MissingArguments,
+      commandKind: CommandKind.Excuse,
     });
   });
 
@@ -166,7 +190,7 @@ describe('parseCommand', () => {
       kind: CommandParseResultKind.Parsed,
       command: {
         kind: CommandKind.AddSubmission,
-        memberReference: 'Tía Lupe',
+        member: { kind: MemberTargetKind.Reference, reference: 'Tía Lupe' },
         date: { kind: CommandDateKind.Absolute, date: '2026-12-10' },
       },
     });
@@ -177,7 +201,7 @@ describe('parseCommand', () => {
       kind: CommandParseResultKind.Parsed,
       command: {
         kind: CommandKind.Excuse,
-        memberReference: 'Beto',
+        member: { kind: MemberTargetKind.Reference, reference: 'Beto' },
         date: { kind: CommandDateKind.Today },
       },
     });
@@ -185,7 +209,7 @@ describe('parseCommand', () => {
       kind: CommandParseResultKind.Parsed,
       command: {
         kind: CommandKind.RemoveSubmission,
-        memberReference: 'Beto',
+        member: { kind: MemberTargetKind.Reference, reference: 'Beto' },
         date: { kind: CommandDateKind.Yesterday },
       },
     });
@@ -232,7 +256,7 @@ describe('parseCommand', () => {
       kind: CommandParseResultKind.Parsed,
       command: {
         kind: CommandKind.Excuse,
-        memberReference: 'Maria Lopez',
+        member: { kind: MemberTargetKind.Reference, reference: 'Maria Lopez' },
         date: { kind: CommandDateKind.Absolute, date: '2026-12-01' },
       },
     });

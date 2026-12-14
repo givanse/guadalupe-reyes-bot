@@ -5,7 +5,6 @@ import {
 import { asMessageId } from '../../../domain/identifiers.js';
 import {
   futureDate,
-  memberNotFound,
   submissionAdded,
   submissionAlreadyExists,
 } from '../../../messages/es.js';
@@ -15,6 +14,7 @@ import type {
 } from '../../../types/command-types.js';
 import { SubmissionRecordResult } from '../../../types/submission-types.js';
 import { resolveCommandDate } from '../../command-parser.js';
+import { resolveMemberTarget } from './member-target.js';
 
 export const addSubmissionCommand: CommandDefinition<CommandKind.AddSubmission> =
   {
@@ -22,11 +22,9 @@ export const addSubmissionCommand: CommandDefinition<CommandKind.AddSubmission> 
     publicReply: false,
     handle(command, context) {
       const { repositories } = context;
-      const target = repositories.members.findByReference(
-        command.memberReference,
-      );
-      if (target === undefined) {
-        return memberNotFound(command.memberReference);
+      const target = resolveMemberTarget(command.kind, command.member, context);
+      if (typeof target === 'string') {
+        return target;
       }
       const today = toLocalDate(context.now, target.timeZone);
       const date = resolveCommandDate(command.date, today);

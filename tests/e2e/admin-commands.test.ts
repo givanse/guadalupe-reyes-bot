@@ -97,6 +97,27 @@ describe('admin commands', () => {
     expect(harness.lastDirectReply('Admin')).toContain('*Grupo*');
   });
 
+  it('lets an admin excuse and remove a day by mentioning the member', async () => {
+    await harness.say('Beto', '!listo');
+    harness.clock.advanceDays(1);
+
+    await harness.sayMentioning('Admin', '!excusar @5215500000001 hoy', 'Beto');
+
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: Beto queda excusado el 2026-12-11. Su racha no se rompe.',
+    );
+
+    await harness.sayMentioning('Admin', '!borrar @5215500000001 ayer', 'Beto');
+
+    expect(harness.lastDirectReply('Admin')).toContain('Beto');
+  });
+
+  it('asks an admin to pick the person from the mention list', async () => {
+    await harness.say('Admin', '!excusar @gaston hoy');
+
+    expect(harness.lastDirectReply('Admin')).toContain('Menciona a la persona');
+  });
+
   it('keeps a streak alive when an admin excuses the gap day', async () => {
     await harness.say('Beto', '!listo');
     harness.clock.advanceDays(1);

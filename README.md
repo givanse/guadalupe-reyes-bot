@@ -36,7 +36,7 @@ The bot answers every command in a direct message to the sender, except `!rankin
 
 Direct messages to the bot's number work like this. An admin can send any command and the bot replies in that chat. A known member, meaning someone the bot has seen in the group, can send `!racha`, `!ranking`, `!ranking-csv`, `!zona`, `!alias`, or `!ayuda` and gets the answer in that chat. `!excusar`, `!agregar`, and `!borrar` work in a direct message for admins only. A member who sends one gets the refusal for non-admins. The help menu differs by role. An admin sees every command, and a member in a direct message sees only the commands above. Anything else from an admin or a known member, including text that is not a command, gets a reply that says it is not supported in a direct message, followed by the help menu for direct messages. The bot ignores direct messages from anyone who is neither an admin nor a known member. It logs each such sender once with the field `senderId`.
 
-`!excusar`, `!agregar`, and `!borrar` take a member and a date. The member is a display name, phone digits, or an alias from `!alias`. The match must be unique. A matching display name wins over an alias. The date is `YYYY-MM-DD`, `hoy`, or `ayer`.
+`!excusar`, `!agregar`, and `!borrar` take a member and a date. The easiest way to name the member is to type `@` and pick the person from WhatsApp's mention list, as in `!excusar @Ana hoy`. You can also type a display name, phone digits, or an alias from `!alias`. A typed name must match exactly one member. A matching display name wins over an alias. The date is `YYYY-MM-DD`, `hoy`, or `ayer`.
 
 | Command | Who | Effect |
 | --- | --- | --- |
@@ -49,9 +49,9 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | `!ayuda` | anyone | The help text. |
 | `!id` | anyone | The WhatsApp id the bot stored for you. |
 | `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. Only an admin can point an existing shorthand at a different number. |
-| `!excusar <miembro> <fecha>` | admin | Excuses a day without breaking the streak. |
-| `!agregar <miembro> <fecha>` | admin | Records a day by hand. |
-| `!borrar <miembro> <fecha>` | admin | Deletes the record for a day. |
+| `!excusar @persona <fecha>` | admin | Excuses a day without breaking the streak. |
+| `!agregar @persona <fecha>` | admin | Records a day by hand. |
+| `!borrar @persona <fecha>` | admin | Deletes the record for a day. |
 | `!info` | admin | Lists every member in two lines. The first has the alias and the UTC offset that applies today, such as `the red fox UTC-6`. The second has the phone number. A member with `!alias` nicknames shows them, comma separated, in place of the display name. The reply goes to the admin by direct message. |
 
 ## Local development

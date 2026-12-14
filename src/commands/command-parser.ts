@@ -13,12 +13,14 @@ import {
   CommandKind,
   CommandParseError,
   CommandParseResultKind,
+  MemberTargetKind,
   TimeZoneTargetKind,
 } from '../types/command-types.js';
 import type {
   Command,
   CommandDate,
   CommandParseResult,
+  MemberTarget,
 } from '../types/command-types.js';
 import type { LocalDate, TimeZoneId } from '../types/identifiers.js';
 
@@ -139,10 +141,14 @@ function parseMemberDate(
   if (date === null) {
     return { ok: false, error: CommandParseError.InvalidDate };
   }
-  return {
-    ok: true,
-    command: { kind, memberReference: args.slice(0, -1).join(' '), date },
-  };
+  const member: MemberTarget =
+    args[0]?.startsWith(MENTION_PREFIX) === true
+      ? { kind: MemberTargetKind.Mention }
+      : {
+          kind: MemberTargetKind.Reference,
+          reference: args.slice(0, -1).join(' '),
+        };
+  return { ok: true, command: { kind, member, date } };
 }
 
 function parseArguments(

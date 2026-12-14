@@ -19,6 +19,7 @@ import {
   CommandDateKind,
   CommandKind,
   CommandParseError,
+  MemberTargetKind,
 } from '../../src/types/command-types.js';
 import type { CommandContext } from '../../src/types/command-types.js';
 import type {
@@ -73,7 +74,11 @@ describe('command registry', () => {
     }
   }
 
-  function context(sender: Member, isAdmin = false): CommandContext {
+  function context(
+    sender: Member,
+    isAdmin = false,
+    mentionedIds: MemberId[] = [],
+  ): CommandContext {
     return {
       sender,
       isAdmin,
@@ -89,7 +94,7 @@ describe('command registry', () => {
         messageId: asMessageId(`ctx-${sender.id}`),
         sentAt: clock.now(),
         chatKind: ChatKind.Group,
-        mentionedIds: [],
+        mentionedIds,
       },
     };
   }
@@ -206,7 +211,7 @@ describe('command registry', () => {
     runCommand(
       {
         kind: CommandKind.AddSubmission,
-        memberReference: 'Kenji',
+        member: { kind: MemberTargetKind.Reference, reference: 'Kenji' },
         date: { kind: CommandDateKind.Today },
       },
       context(admin, true),
@@ -220,7 +225,7 @@ describe('command registry', () => {
   it('refuses every admin command for non-admins', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
     const args = {
-      memberReference: 'Ana',
+      member: { kind: MemberTargetKind.Reference, reference: 'Ana' },
       date: { kind: CommandDateKind.Today },
     } as const;
 
@@ -388,6 +393,92 @@ describe('command registry', () => {
     );
   });
 
+  it('excuses the member the admin mentions', () => {
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+
+    const reply = runCommand(
+      {
+        kind: CommandKind.Excuse,
+        member: { kind: MemberTargetKind.Mention },
+        date: { kind: CommandDateKind.Today },
+      },
+      context(admin, true, [ana.id]),
+    );
+
+    expect(reply).toBe(
+      'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
+    );
+    expect(repositories.excusedDays.listDatesByMember().get(ana.id)).toEqual([
+      '2026-12-12',
+    ]);
+  });
+
+  it('adds and removes a day for the member the admin mentions', () => {
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+    const mention = {
+      member: { kind: MemberTargetKind.Mention },
+      date: { kind: CommandDateKind.Today },
+    } as const;
+
+    runCommand(
+      { kind: CommandKind.AddSubmission, ...mention },
+      context(admin, true, [ana.id]),
+    );
+
+    expect(repositories.submissions.listDatesByMember().get(ana.id)).toEqual([
+      '2026-12-12',
+    ]);
+
+    runCommand(
+      { kind: CommandKind.RemoveSubmission, ...mention },
+      context(admin, true, [ana.id]),
+    );
+
+    expect(
+      repositories.submissions.listDatesByMember().get(ana.id) ?? [],
+    ).toEqual([]);
+  });
+
+  it('asks for a mention when the command has none', () => {
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+
+    expect(
+      runCommand(
+        {
+          kind: CommandKind.RemoveSubmission,
+          member: { kind: MemberTargetKind.Mention },
+          date: { kind: CommandDateKind.Today },
+        },
+        context(admin, true),
+      ),
+    ).toBe(
+      invalidCommand(
+        CommandParseError.MissingMention,
+        CommandKind.RemoveSubmission,
+      ),
+    );
+  });
+
+  it('reports a mentioned person the bot has not seen', () => {
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+    const stranger = asMemberId('5215599999999@s.whatsapp.net');
+
+    expect(
+      runCommand(
+        {
+          kind: CommandKind.Excuse,
+          member: { kind: MemberTargetKind.Mention },
+          date: { kind: CommandDateKind.Today },
+        },
+        context(admin, true, [stranger]),
+      ),
+    ).toBe(
+      'No encontré a un solo miembro que coincida con "5215599999999". Usa su nombre completo o su número.',
+    );
+  });
+
   it('excuses the member an alias points at', () => {
     const ana = register('5215511111111@s.whatsapp.net', 'Ana');
     const admin = register('5215500000000@s.whatsapp.net', 'Papá');
@@ -403,7 +494,7 @@ describe('command registry', () => {
     const reply = runCommand(
       {
         kind: CommandKind.Excuse,
-        memberReference: 'Red Fox',
+        member: { kind: MemberTargetKind.Reference, reference: 'Red Fox' },
         date: { kind: CommandDateKind.Today },
       },
       context(admin, true),
@@ -430,7 +521,7 @@ describe('command registry', () => {
     const reply = runCommand(
       {
         kind: CommandKind.Excuse,
-        memberReference: 'red fox',
+        member: { kind: MemberTargetKind.Reference, reference: 'red fox' },
         date: { kind: CommandDateKind.Today },
       },
       context(admin, true),
@@ -465,7 +556,7 @@ describe('command registry', () => {
       runCommand(
         {
           kind: CommandKind.Excuse,
-          memberReference: 'fantasma',
+          member: { kind: MemberTargetKind.Reference, reference: 'fantasma' },
           date: { kind: CommandDateKind.Today },
         },
         context(admin, true),

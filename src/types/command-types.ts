@@ -31,8 +31,17 @@ export type CommandDate =
 
 type NoArguments = object;
 
+export enum MemberTargetKind {
+  Reference = 'reference',
+  Mention = 'mention',
+}
+
+export type MemberTarget =
+  | { kind: MemberTargetKind.Reference; reference: string }
+  | { kind: MemberTargetKind.Mention };
+
 export interface MemberDateArguments {
-  memberReference: string;
+  member: MemberTarget;
   date: CommandDate;
 }
 

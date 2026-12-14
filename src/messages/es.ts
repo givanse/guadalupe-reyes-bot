@@ -35,9 +35,9 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.Help]: '!ayuda',
   [CommandKind.Identity]: '!id',
   [CommandKind.Alias]: '!alias <apodo> [número]\n!alias @persona <apodo>',
-  [CommandKind.Excuse]: `!excusar <miembro> ${DATE_PLACEHOLDER}`,
-  [CommandKind.AddSubmission]: `!agregar <miembro> ${DATE_PLACEHOLDER}`,
-  [CommandKind.RemoveSubmission]: `!borrar <miembro> ${DATE_PLACEHOLDER}`,
+  [CommandKind.Excuse]: `!excusar @persona ${DATE_PLACEHOLDER}\n!excusar <nombre> ${DATE_PLACEHOLDER}`,
+  [CommandKind.AddSubmission]: `!agregar @persona ${DATE_PLACEHOLDER}\n!agregar <nombre> ${DATE_PLACEHOLDER}`,
+  [CommandKind.RemoveSubmission]: `!borrar @persona ${DATE_PLACEHOLDER}\n!borrar <nombre> ${DATE_PLACEHOLDER}`,
   [CommandKind.Info]: '!info',
 };
 

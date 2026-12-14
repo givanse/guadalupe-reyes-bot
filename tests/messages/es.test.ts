@@ -168,7 +168,7 @@ describe('es messages', () => {
       CommandKind.Excuse,
     );
 
-    expect(text).toContain('!excusar <miembro>');
+    expect(text).toContain('!excusar @persona');
     expect(text).toContain('hoy');
   });
 
