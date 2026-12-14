@@ -46,6 +46,18 @@ describe('time zones', () => {
     );
   });
 
+  it('counts the ranking day from the sender local date', async () => {
+    harness.clock.set(new Date('2026-12-14T21:00:00.000Z'));
+    await harness.say('Ana', '!ranking');
+
+    expect(harness.lastReply()).toContain('🏆 Ranking – día 3 / 26');
+
+    await harness.say('Beto', '!zona UTC+4');
+    await harness.say('Beto', '!ranking');
+
+    expect(harness.lastReply()).toContain('🏆 Ranking – día 4 / 26');
+  });
+
   it('refuses a member who tries to set the time zone of someone else', async () => {
     await harness.say('Ana', '!listo');
     await harness.say('Beto', '!listo');

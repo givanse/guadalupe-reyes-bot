@@ -1,4 +1,5 @@
 import { MEMBER_DIRECT_COMMANDS } from '../commands/direct-commands.js';
+import { CHALLENGE_TOTAL_DAYS } from '../domain/challenge-day.js';
 import { AttendanceStatus } from '../types/attendance-types.js';
 import type { AttendanceDay } from '../types/attendance-types.js';
 import { CommandKind, CommandParseError } from '../types/command-types.js';
@@ -304,12 +305,15 @@ export function timeZoneChangedFor(
   return `Listo: la zona horaria de ${name} ahora es ${timeZoneLabel(timeZone)}. Para esa persona hoy es ${today}.`;
 }
 
-export function ranking(entries: readonly RankingEntry[]): string {
+export function ranking(
+  entries: readonly RankingEntry[],
+  day: number,
+): string {
   if (entries.length === 0) {
     return NO_MEMBERS_YET;
   }
   return [
-    '🏆 Ranking',
+    `🏆 Ranking – día ${day} / ${CHALLENGE_TOTAL_DAYS}`,
     ...entries.map((entry, index) => {
       return `${index + 1}. ${entry.total} total ${entry.current} racha ${entry.label}`;
     }),

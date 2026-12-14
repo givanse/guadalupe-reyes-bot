@@ -1,4 +1,6 @@
 import type { Repositories } from '../../db/create-repositories.js';
+import { challengeDay } from '../../domain/challenge-day.js';
+import { toLocalDate } from '../../domain/day-boundary.js';
 import { rankingLabel } from '../../domain/member-label.js';
 import { buildRanking } from '../../domain/stats.js';
 import { ranking } from '../../messages/es.js';
@@ -26,8 +28,10 @@ export const rankingCommand: CommandDefinition<CommandKind.Ranking> = {
   adminOnly: false,
   publicReply: true,
   handle(_command, context) {
+    const today = toLocalDate(context.now, context.sender.timeZone);
     return ranking(
       buildRanking(loadSnapshots(context.repositories), context.now),
+      challengeDay(today),
     );
   },
 };

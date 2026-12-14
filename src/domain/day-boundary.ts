@@ -47,6 +47,17 @@ export function addDays(date: LocalDate, days: number): LocalDate {
   return `${pad(shifted.getUTCFullYear(), 4)}-${pad(shifted.getUTCMonth() + 1, 2)}-${pad(shifted.getUTCDate(), 2)}` as LocalDate;
 }
 
+function toUtcMillis(date: LocalDate): number {
+  const [year, month, day] = date.split('-').map(Number);
+  const base = new Date(0);
+  base.setUTCFullYear(year ?? 0, (month ?? 1) - 1, day ?? 1);
+  return base.getTime();
+}
+
+export function daysBetween(from: LocalDate, to: LocalDate): number {
+  return Math.round((toUtcMillis(to) - toUtcMillis(from)) / MS_PER_DAY);
+}
+
 export function compareLocalDates(a: LocalDate, b: LocalDate): number {
   if (a < b) {
     return -1;

@@ -112,7 +112,7 @@ describe('alias command', () => {
 
     expect(harness.lastGroupReply()).toBe(
       [
-        '🏆 Ranking',
+        '🏆 Ranking – día 1 / 26',
         '1. 1 total 1 racha The Red Fox 🦊',
         `2. 1 total 1 racha ${harness.phone('Beto')}`,
       ].join('\n'),
@@ -132,7 +132,7 @@ describe('alias command', () => {
     await harness.say('Ana', '!ranking');
 
     expect(harness.lastGroupReply()).toBe(
-      ['🏆 Ranking', '1. 1 total 1 racha azul'].join('\n'),
+      ['🏆 Ranking – día 1 / 26', '1. 1 total 1 racha azul'].join('\n'),
     );
 
     await harness.say('Admin', '!excusar rojo hoy');

@@ -45,7 +45,7 @@ describe('streaks', () => {
     await harness.say('Ana', '!ranking');
     expect(harness.lastReply()).toBe(
       [
-        '🏆 Ranking',
+        '🏆 Ranking – día 1 / 26',
         `1. 3 total 3 racha ${harness.phone('Ana')}`,
         `2. 2 total 2 racha ${harness.phone('Ceci')}`,
         `3. 2 total 1 racha ${harness.phone('Beto')}`,

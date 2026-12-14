@@ -210,7 +210,7 @@ describe('admin commands', () => {
 
     expect(harness.lastReply()).toBe(
       [
-        '🏆 Ranking',
+        '🏆 Ranking – día 1 / 26',
         '1. 1 total 1 racha 5215590000001',
         '2. 1 total 1 racha 5215590000002',
         `3. 0 total 0 racha ${harness.phone('Admin')}`,
