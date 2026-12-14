@@ -638,6 +638,31 @@ describe('message handler', () => {
       ]);
     });
 
+    it('changes the time zone with !zona in a direct message from a known member', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await handle(direct(ANA, '!zona Asia/Dubai', { senderName: 'Ana' }));
+
+      expect(repositories.members.findById(ANA)?.timeZone).toBe('Asia/Dubai');
+      expect(sender.sent).toHaveLength(1);
+      expect(sender.sent[0]?.chatId).toBe(ANA);
+      expect(lastReply()).toContain('Asia/Dubai');
+    });
+
+    it('links an alias to the sender phone with !alias in a direct message from a known member', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+
+      await handle(direct(ANA, '!alias rojo', { senderName: 'Ana' }));
+
+      expect(repositories.aliases.findByAlias('rojo')?.phone).toBe(
+        '5215511111111',
+      );
+      expect(sender.sent).toHaveLength(1);
+      expect(sender.sent[0]?.chatId).toBe(ANA);
+    });
+
     it('answers !ranking in a direct message from a known member', async () => {
       await handle(message({ text: '!listo' }));
       sender.sent.length = 0;
@@ -649,7 +674,7 @@ describe('message handler', () => {
       expect(lastReply()).toContain('🏆 Ranking');
     });
 
-    it.each(['!zona UTC', '!alias rojo', '!id', '!excusar Ana hoy'])(
+    it.each(['!id', '!excusar Ana hoy'])(
       'says %s is unsupported in a direct message from a non-admin member and shows the help',
       async (text) => {
         await handle(message({ text: '!listo' }));

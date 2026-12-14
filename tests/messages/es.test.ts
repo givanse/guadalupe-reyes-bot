@@ -34,6 +34,8 @@ describe('help', () => {
 
     expect(text).toContain('!racha');
     expect(text).toContain('!ranking');
+    expect(text).toContain('!zona');
+    expect(text).toContain('!alias');
     expect(text).toContain('!ayuda');
     expect(text).not.toContain('!listo');
     expect(text).not.toContain('!excusar');
