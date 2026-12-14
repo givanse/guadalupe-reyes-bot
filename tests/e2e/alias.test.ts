@@ -67,8 +67,8 @@ describe('alias command', () => {
   });
 
   it('links an alias to the person mentioned in the command', async () => {
-    await harness.say('Ana', '!id');
-    const phone = harness.lastReply().replace('Tu id es: ', '').split('@')[0];
+    await harness.say('Ana', '!racha');
+    const phone = harness.memberId('Ana').split('@')[0];
     await harness.say('Beto', '!listo');
 
     await harness.sayMentioning('Beto', `!alias @${phone} givanse`, 'Ana');
@@ -113,8 +113,8 @@ describe('alias command', () => {
   });
 
   it('links an alias to the phone in the command', async () => {
-    await harness.say('Ana', '!id');
-    const phone = harness.lastReply().replace('Tu id es: ', '').split('@')[0];
+    await harness.say('Ana', '!racha');
+    const phone = harness.memberId('Ana').split('@')[0];
     if (phone === undefined || phone === '') {
       throw new Error('missing sender phone');
     }

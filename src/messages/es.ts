@@ -11,7 +11,6 @@ export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.RankingCsv]: 'ranking-csv',
   [CommandKind.TimeZone]: 'zona',
   [CommandKind.Help]: 'ayuda',
-  [CommandKind.Identity]: 'id',
   [CommandKind.Alias]: 'alias',
   [CommandKind.Excuse]: 'excusar',
   [CommandKind.AddSubmission]: 'agregar',
@@ -33,7 +32,6 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.RankingCsv]: '!ranking-csv',
   [CommandKind.TimeZone]: '!zona <zona horaria, por ejemplo UTC-6>',
   [CommandKind.Help]: '!ayuda',
-  [CommandKind.Identity]: '!id',
   [CommandKind.Alias]: '!alias <apodo> [número]\n!alias @persona <apodo>',
   [CommandKind.Excuse]: `!excusar @persona ${DATE_PLACEHOLDER}\n!excusar <nombre> ${DATE_PLACEHOLDER}`,
   [CommandKind.AddSubmission]: `!agregar @persona ${DATE_PLACEHOLDER}\n!agregar <nombre> ${DATE_PLACEHOLDER}`,
@@ -48,7 +46,6 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.RankingCsv]: 'la tabla de rachas en un archivo CSV',
   [CommandKind.TimeZone]: 'cambia tu zona horaria',
   [CommandKind.Help]: 'esta ayuda',
-  [CommandKind.Identity]: 'tu id de WhatsApp',
   [CommandKind.Alias]: 'vincula un apodo a un número o a alguien mencionado',
   [CommandKind.Excuse]: 'excusa un día sin romper la racha',
   [CommandKind.AddSubmission]: 'registra un día a mano',
@@ -62,7 +59,6 @@ const MEMBER_COMMANDS = [
   CommandKind.Ranking,
   CommandKind.RankingCsv,
   CommandKind.TimeZone,
-  CommandKind.Identity,
   CommandKind.Alias,
   CommandKind.Help,
 ] as const;
@@ -218,10 +214,6 @@ export function streakStatus(name: string, currentStreak: number): string {
 
 export function alreadyCheckedIn(name: string, currentStreak: number): string {
   return `Hoy ya cumpliste, ${name}. Llevas ${days(currentStreak)} de racha.`;
-}
-
-export function identity(id: string): string {
-  return `Tu id es: ${id}`;
 }
 
 const OFFSET_ID = /^([+-])(\d{2}):(\d{2})$/;

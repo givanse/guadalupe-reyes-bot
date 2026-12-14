@@ -460,14 +460,6 @@ describe('message handler', () => {
     expect(repositories.excusedDays.listDatesByMember().size).toBe(0);
   });
 
-  it('echoes the sender id exactly as received with !id', async () => {
-    const lid = asMemberId('204958372615938@lid');
-
-    await handle(message({ senderId: lid, text: '!id' }));
-
-    expect(lastReply()).toContain('204958372615938@lid');
-  });
-
   it('keeps the submission and does not throw when sending fails', async () => {
     const failing = new FailingSender();
     const failingHandle = createMessageHandler({
@@ -550,7 +542,7 @@ describe('message handler', () => {
       expect(destinations()).toEqual([GROUP]);
     });
 
-    it.each(['!racha', '!ayuda', '!id', '!zona UTC', '!alias rojo'])(
+    it.each(['!racha', '!ayuda', '!zona UTC', '!alias rojo'])(
       'sends the reply to %s to the sender',
       async (text) => {
         await handle(message({ text }));
@@ -704,21 +696,18 @@ describe('message handler', () => {
       expect(lastReply()).toContain('🏆 Ranking');
     });
 
-    it.each(['!id', '!listo'])(
-      'says %s is unsupported in a direct message from a non-admin member and shows the help',
-      async (text) => {
-        await handle(message({ text: '!listo' }));
-        sender.sent.length = 0;
-        sender.reactions.length = 0;
+    it('says !listo is unsupported in a direct message from a non-admin member and shows the help', async () => {
+      await handle(message({ text: '!listo' }));
+      sender.sent.length = 0;
+      sender.reactions.length = 0;
 
-        await handle(direct(ANA, text, { senderName: 'Ana' }));
+      await handle(direct(ANA, '!listo', { senderName: 'Ana' }));
 
-        expect(sender.sent).toEqual([
-          { chatId: ANA, text: unsupportedInDirect(false) },
-        ]);
-        expect(sender.reactions).toEqual([]);
-      },
-    );
+      expect(sender.sent).toEqual([
+        { chatId: ANA, text: unsupportedInDirect(false) },
+      ]);
+      expect(sender.reactions).toEqual([]);
+    });
 
     it.each(['!excusar Ana hoy', '!agregar Ana ayer', '!borrar Ana hoy'])(
       'refuses %s in a direct message from a member who is not an admin',

@@ -48,7 +48,6 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | `!zona <zona>` | anyone | Sets your time zone. Write a UTC offset such as `!zona UTC-6` or `!zona UTC+5:30`. An IANA name such as `America/Mexico_City` also works. An offset never changes for daylight saving time. |
 | `!zona @persona <zona>` | admin | Sets the time zone of the mentioned member. Pick the person from WhatsApp's mention list in the group. The reply goes to the admin by direct message. |
 | `!ayuda` | anyone | The help text. |
-| `!id` | anyone | The WhatsApp id the bot stored for you. |
 | `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. Only an admin can point an existing shorthand at a different number. |
 | `!excusar @persona <fecha>` | admin | Excuses a day without breaking the streak. |
 | `!agregar @persona <fecha>` | admin | Records a day by hand. |
@@ -84,8 +83,8 @@ npm run lint
 4. Post once in the real group.
 5. Read the log. The first message from each group that is not `GROUP_ID` is logged once, with the field `groupId`, and the message `ignoring message from a group that is not GROUP_ID`.
 6. Copy that `groupId` into `GROUP_ID`, then recreate the container with `docker compose up -d`. `docker compose restart` does not re-read `.env`.
-7. Anyone WhatsApp lists as an admin of the group is a bot admin. The bot reads the list when it connects and when someone is added, removed, promoted, or demoted. Put a person in `ADMIN_IDS` only when they are not a group admin. Send `!id` from that account to get the id.
-8. WhatsApp may show `@lid` ids. `!id` prints the id the bot stored. The bot prefers a phone JID when WhatsApp sends both a lid and a phone JID. If `!id` shows a lid, a bare phone number in `ADMIN_IDS` will not match that person.
+7. Anyone WhatsApp lists as an admin of the group is a bot admin. The bot reads the list when it connects and when someone is added, removed, promoted, or demoted. Put a person in `ADMIN_IDS` only when they are not a group admin.
+8. WhatsApp may show `@lid` ids. The bot prefers a phone JID when WhatsApp sends both a lid and a phone JID. If WhatsApp sends only a lid, a bare phone number in `ADMIN_IDS` will not match that person.
 
 ## Docker
 
@@ -182,6 +181,7 @@ A push to `main` runs `test`, then `image`, then `deploy`. `test` runs the unit 
 Re-run the workflow to redeploy the current `main` image. Re-run an older workflow run to roll back. To pin a build on the VM, edit the image line in `/opt/guadalupe-reyes-bot/docker-compose.yml` to `ghcr.io/givanse/guadalupe-reyes-bot:<sha>`. Run `docker compose up -d --no-build` from that directory. The next deploy overwrites that edit with the repo copy, which uses `:latest`.
 
 Secrets stay in `/opt/guadalupe-reyes-bot/.env` on the VM. The workflow does not write that file.
+
 `deploy` also copies `docker-compose.gcp.yml` to the VM as `docker-compose.override.yml`. Docker Compose merges that file on its own, so it switches the bot's log driver from `json-file` to `gcplogs`. Logs then reach Cloud Logging, and `docker compose logs` still works on the VM. The VM needs the `logging.write` scope, which the create command above sets. Locally the override is not installed, so `docker compose up` keeps `json-file`.
 
 ## Session alerts
@@ -206,7 +206,6 @@ NOTIFICATION_CHANNEL=projects/PROJECT/notificationChannels/ID scripts/gcp-alerts
 ```
 
 3. Deploy once, so the VM picks up the `gcplogs` driver. Logs from before that deploy are not in Cloud Logging.
-
 
 ## Backups
 

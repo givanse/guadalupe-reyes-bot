@@ -161,8 +161,7 @@ function parseArguments(
     case CommandKind.Ranking:
     case CommandKind.RankingCsv:
     case CommandKind.Info:
-    case CommandKind.Help:
-    case CommandKind.Identity: {
+    case CommandKind.Help: {
       return { ok: true, command: { kind } };
     }
     case CommandKind.Alias: {

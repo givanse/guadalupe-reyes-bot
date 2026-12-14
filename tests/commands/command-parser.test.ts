@@ -39,7 +39,6 @@ describe('parseCommand', () => {
     ['!racha', CommandKind.Streak],
     ['!ranking', CommandKind.Ranking],
     ['!ayuda', CommandKind.Help],
-    ['!id', CommandKind.Identity],
   ])('parses %s', (text, kind) => {
     expect(parseCommand(text)).toEqual({
       kind: CommandParseResultKind.Parsed,
@@ -357,16 +356,13 @@ describe('parseCommand', () => {
     '!alias fox 12345',
     '!alias red fox 12 34',
     '!alias fox 1234567890123456',
-  ])(
-    'reports an invalid phone for "%s"',
-    (text) => {
-      expect(parseCommand(text)).toEqual({
-        kind: CommandParseResultKind.Invalid,
-        error: CommandParseError.InvalidPhone,
-        commandKind: CommandKind.Alias,
-      });
-    },
-  );
+  ])('reports an invalid phone for "%s"', (text) => {
+    expect(parseCommand(text)).toEqual({
+      kind: CommandParseResultKind.Invalid,
+      error: CommandParseError.InvalidPhone,
+      commandKind: CommandKind.Alias,
+    });
+  });
 
   it.each([
     'listo, 30 minutos de bici',
@@ -382,12 +378,9 @@ describe('parseCommand', () => {
     '!vamos',
     '!yo',
     '!stats',
-  ])(
-    'treats "%s" as not a command',
-    (text) => {
-      expect(parseCommand(text)).toEqual({
-        kind: CommandParseResultKind.NotACommand,
-      });
-    },
-  );
+  ])('treats "%s" as not a command', (text) => {
+    expect(parseCommand(text)).toEqual({
+      kind: CommandParseResultKind.NotACommand,
+    });
+  });
 });

@@ -80,7 +80,7 @@ describe('mapBaileysMessage', () => {
     const lid = '204958372615938@lid';
     const mapped = mapBaileysMessage(
       groupMessage(
-        { conversation: '!id' },
+        { conversation: '!racha' },
         {
           key: {
             remoteJid: lid,

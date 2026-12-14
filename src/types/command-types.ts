@@ -10,7 +10,6 @@ export enum CommandKind {
   RankingCsv = 'ranking_csv',
   TimeZone = 'timezone',
   Help = 'help',
-  Identity = 'identity',
   Alias = 'alias',
   Excuse = 'excuse',
   AddSubmission = 'add_submission',
@@ -81,7 +80,6 @@ export interface CommandArguments {
   [CommandKind.RankingCsv]: NoArguments;
   [CommandKind.TimeZone]: TimeZoneArguments;
   [CommandKind.Help]: NoArguments;
-  [CommandKind.Identity]: NoArguments;
   [CommandKind.Alias]: AliasArguments;
   [CommandKind.Excuse]: MemberDateArguments;
   [CommandKind.AddSubmission]: MemberDateArguments;

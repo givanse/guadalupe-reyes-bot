@@ -239,7 +239,7 @@ export class Harness {
     });
   }
 
-  private memberId(name: string): MemberId {
+  memberId(name: string): MemberId {
     const key = name.trim().toLowerCase();
     if (key === '') {
       throw new Error('member name is empty');
