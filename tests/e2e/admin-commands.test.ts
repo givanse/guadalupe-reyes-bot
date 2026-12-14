@@ -211,9 +211,9 @@ describe('admin commands', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking',
-        '1. 1 total 1 racha Gemelo',
-        '2. 1 total 1 racha Gemelo',
-        '3. 0 total 0 racha Admin',
+        '1. 1 total 1 racha 5215590000001',
+        '2. 1 total 1 racha 5215590000002',
+        `3. 0 total 0 racha ${harness.phone('Admin')}`,
       ].join('\n'),
     );
   });

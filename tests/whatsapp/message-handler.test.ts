@@ -11,6 +11,7 @@ import {
   parseLocalDate,
   parseTimeZoneId,
 } from '../../src/domain/identifiers.js';
+import { jidDigits } from '../../src/domain/jid.js';
 import type { Logger } from '../../src/logger.js';
 import {
   ADMIN_ONLY,
@@ -321,8 +322,8 @@ describe('message handler', () => {
     await handle(message({ text: '!ranking' }));
 
     expect(repositories.members.findById(BETO)?.displayName).toBe('Beto');
-    expect(lastReply()).toContain('1. 1 total 1 racha Ana');
-    expect(lastReply()).toContain('2. 0 total 0 racha Beto');
+    expect(lastReply()).toContain(`1. 1 total 1 racha ${jidDigits(ANA)}`);
+    expect(lastReply()).toContain(`2. 0 total 0 racha ${jidDigits(BETO)}`);
   });
 
   it('records a late message on the local day of sentAt, not the clock', async () => {

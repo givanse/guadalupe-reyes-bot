@@ -14,7 +14,7 @@ export function rankingCsv(entries: readonly RankingEntry[]): string {
   const rows = entries.map((entry, index) => {
     return [
       String(index + 1),
-      csvField(entry.member.displayName),
+      csvField(entry.label),
       String(entry.current),
       String(entry.longest),
       String(entry.total),

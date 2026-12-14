@@ -104,6 +104,27 @@ describe('alias command', () => {
     );
   });
 
+  it('shows the alias in !ranking and !ranking-csv, and the phone number without one', async () => {
+    await harness.say('Ana', '!listo');
+    await harness.say('Beto', '!listo');
+    await harness.say('Ana', '!alias The Red Fox');
+    await harness.say('Ana', '!ranking');
+
+    expect(harness.lastGroupReply()).toBe(
+      [
+        '🏆 Ranking',
+        '1. 1 total 1 racha the red fox',
+        `2. 1 total 1 racha ${harness.phone('Beto')}`,
+      ].join('\n'),
+    );
+
+    await harness.say('Ana', '!ranking-csv');
+
+    expect(harness.directFiles('Ana').at(-1)?.content).toContain(
+      `1,the red fox,1,1,1\n2,${harness.phone('Beto')},1,1,1\n`,
+    );
+  });
+
   it('asks for a real mention when the @ is not a mention', async () => {
     await harness.say('Beto', '!alias @gaston givanse');
 

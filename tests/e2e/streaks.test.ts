@@ -46,9 +46,9 @@ describe('streaks', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking',
-        '1. 3 total 3 racha Ana',
-        '2. 2 total 2 racha Ceci',
-        '3. 2 total 1 racha Beto',
+        `1. 3 total 3 racha ${harness.phone('Ana')}`,
+        `2. 2 total 2 racha ${harness.phone('Ceci')}`,
+        `3. 2 total 1 racha ${harness.phone('Beto')}`,
       ].join('\n'),
     );
   });
@@ -67,9 +67,9 @@ describe('streaks', () => {
         mimeType: 'text/csv',
         content: [
           '\uFEFFposicion,nombre,racha,racha_maxima,total',
-          '1,Ana,3,3,3',
-          '2,Ceci,2,2,2',
-          '3,Beto,1,1,2',
+          `1,${harness.phone('Ana')},3,3,3`,
+          `2,${harness.phone('Ceci')},2,2,2`,
+          `3,${harness.phone('Beto')},1,1,2`,
           '',
         ].join('\n'),
       },

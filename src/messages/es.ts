@@ -250,7 +250,7 @@ export function ranking(entries: readonly RankingEntry[]): string {
   return [
     '🏆 Ranking',
     ...entries.map((entry, index) => {
-      return `${index + 1}. ${entry.total} total ${entry.current} racha ${entry.member.displayName}`;
+      return `${index + 1}. ${entry.total} total ${entry.current} racha ${entry.label}`;
     }),
   ].join('\n');
 }

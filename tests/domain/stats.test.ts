@@ -26,6 +26,7 @@ function snapshot(
 ): MemberSnapshot {
   return {
     member: who,
+    label: who.displayName,
     submitted: submitted as LocalDate[],
     excused: excused as LocalDate[],
   };
@@ -107,6 +108,7 @@ describe('buildRanking', () => {
     expect(ranking).toEqual([
       {
         member: dubai,
+        label: 'Dos',
         current: 1,
         longest: 1,
         total: 1,
@@ -114,6 +116,7 @@ describe('buildRanking', () => {
       },
       {
         member: utc,
+        label: 'Uno',
         current: 1,
         longest: 1,
         total: 1,
@@ -121,6 +124,7 @@ describe('buildRanking', () => {
       },
       {
         member: montevideo,
+        label: 'Tres',
         current: 0,
         longest: 0,
         total: 0,

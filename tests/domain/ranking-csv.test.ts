@@ -14,6 +14,7 @@ function entry(
       displayName,
       timeZone: 'UTC' as TimeZoneId,
     },
+    label: displayName,
     current,
     longest: current + 1,
     total,

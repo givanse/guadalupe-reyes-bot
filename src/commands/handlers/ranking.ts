@@ -1,4 +1,5 @@
 import type { Repositories } from '../../db/create-repositories.js';
+import { rankingLabel } from '../../domain/member-label.js';
 import { buildRanking } from '../../domain/stats.js';
 import { ranking } from '../../messages/es.js';
 import type {
@@ -10,9 +11,11 @@ import type { MemberSnapshot } from '../../types/stats-types.js';
 export function loadSnapshots(repositories: Repositories): MemberSnapshot[] {
   const submitted = repositories.submissions.listDatesByMember();
   const excused = repositories.excusedDays.listDatesByMember();
+  const aliases = repositories.aliases.list();
   return repositories.members.list().map((member) => {
     return {
       member,
+      label: rankingLabel(member.id, aliases),
       submitted: submitted.get(member.id) ?? [],
       excused: excused.get(member.id) ?? [],
     };

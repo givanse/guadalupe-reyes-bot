@@ -59,7 +59,12 @@ function snapshot(
   target: Member,
   submitted: readonly string[],
 ): MemberSnapshot {
-  return { member: target, submitted: submitted.map(day), excused: [] };
+  return {
+    member: target,
+    label: target.displayName,
+    submitted: submitted.map(day),
+    excused: [],
+  };
 }
 
 function section(text: string, heading: string): string {

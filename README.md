@@ -43,8 +43,8 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | --- | --- | --- |
 | `!listo` | anyone | Records your exercise for today. |
 | `!racha` | anyone | Your current streak, as a direct message. Send it to the bot's number or in the group. The reply is private either way. |
-| `!ranking` | anyone | The streak table. In the group it posts to the group. In a direct message it replies there. |
-| `!ranking-csv` | anyone | Sends the full ranking as a CSV file (`ranking-AAAA-MM-DD.csv`) in a direct message to you, with the columns `posicion`, `nombre`, `racha`, `racha_maxima`, and `total`. |
+| `!ranking` | anyone | The streak table. In the group it posts to the group. In a direct message it replies there. Each row shows the member's `!alias` nickname, or their phone number if they have none. A member with several nicknames shows the first alphabetically. |
+| `!ranking-csv` | anyone | Sends the full ranking as a CSV file (`ranking-AAAA-MM-DD.csv`) in a direct message to you, with the columns `posicion`, `nombre`, `racha`, `racha_maxima`, and `total`. The `nombre` column follows the same alias-or-phone rule as `!ranking`. |
 | `!zona <zona>` | anyone | Sets your time zone. Write a UTC offset such as `!zona UTC-6` or `!zona UTC+5:30`. An IANA name such as `America/Mexico_City` also works. An offset never changes for daylight saving time. |
 | `!zona @persona <zona>` | admin | Sets the time zone of the mentioned member. Pick the person from WhatsApp's mention list in the group. The reply goes to the admin by direct message. |
 | `!ayuda` | anyone | The help text. |

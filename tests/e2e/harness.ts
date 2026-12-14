@@ -13,6 +13,7 @@ import {
   asMessageId,
   parseTimeZoneId,
 } from '../../src/domain/identifiers.js';
+import { jidDigits } from '../../src/domain/jid.js';
 import { createLogger } from '../../src/logger.js';
 import type { Logger } from '../../src/logger.js';
 import type {
@@ -252,6 +253,10 @@ export class Harness {
     this.nextPhone += 1;
     this.ids.set(key, id);
     return id;
+  }
+
+  phone(name: string): string {
+    return jidDigits(this.memberId(name));
   }
 
   private nextMessageId(): MessageId {

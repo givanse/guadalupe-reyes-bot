@@ -13,7 +13,7 @@ function toEntry(snapshot: MemberSnapshot, now: Date): RankingEntry {
     excused: snapshot.excused,
     today,
   });
-  return { member: snapshot.member, ...streaks };
+  return { member: snapshot.member, label: snapshot.label, ...streaks };
 }
 
 function compareEntries(a: RankingEntry, b: RankingEntry): number {
