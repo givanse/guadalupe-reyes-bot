@@ -44,6 +44,21 @@ describe('admin commands', () => {
     expect(harness.lastReply()).toBe(streakReply('Ana', 1));
   });
 
+  it('shows an admin the group table by direct message and refuses a member', async () => {
+    await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!alias red fox');
+
+    await harness.say('Admin', '!group');
+    await harness.say('Ana', '!group');
+
+    const table = harness.lastDirectReply('Admin');
+    expect(table).toContain('*Grupo* (2 miembros)');
+    expect(table).toMatch(/red fox\s+UTC\s+\d+/);
+    expect(table).toMatch(/Admin\s+UTC\s+\d+/);
+    expect(harness.lastDirectReply('Ana')).toBe(ADMIN_ONLY);
+    expect(harness.groupReplies()).toEqual([]);
+  });
+
   it('keeps a streak alive when an admin excuses the gap day', async () => {
     await harness.say('Beto', '!listo');
     harness.clock.advanceDays(1);

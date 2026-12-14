@@ -16,6 +16,7 @@ export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.Excuse]: 'excusar',
   [CommandKind.AddSubmission]: 'agregar',
   [CommandKind.RemoveSubmission]: 'borrar',
+  [CommandKind.Group]: 'group',
 };
 
 export const RELATIVE_DATE_WORDS = {
@@ -38,6 +39,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.Excuse]: `!excusar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.AddSubmission]: `!agregar <miembro> ${DATE_PLACEHOLDER}`,
   [CommandKind.RemoveSubmission]: `!borrar <miembro> ${DATE_PLACEHOLDER}`,
+  [CommandKind.Group]: '!group',
 };
 
 const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
@@ -52,6 +54,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.Excuse]: 'excusa un día sin romper la racha',
   [CommandKind.AddSubmission]: 'registra un día a mano',
   [CommandKind.RemoveSubmission]: 'borra el registro de un día',
+  [CommandKind.Group]: 'lista los miembros con su alias, zona horaria y número',
 };
 
 const MEMBER_COMMANDS = [
@@ -69,6 +72,7 @@ const ADMIN_COMMANDS = [
   CommandKind.Excuse,
   CommandKind.AddSubmission,
   CommandKind.RemoveSubmission,
+  CommandKind.Group,
 ] as const;
 
 export const ADMIN_ONLY = 'Ese comando es solo para administradores.';
@@ -163,6 +167,44 @@ export function help(isAdmin: boolean, chatKind: ChatKind): string {
     sections.push(helpSection('Para administradores', ADMIN_COMMANDS));
   }
   return sections.join('\n\n');
+}
+
+export interface GroupConfigRow {
+  alias: string;
+  timeZone: string;
+  number: string;
+}
+
+const GROUP_CONFIG_HEADERS = ['alias', 'zona horaria', 'número'] as const;
+const GROUP_CONFIG_GAP = '  ';
+
+export function groupConfig(rows: readonly GroupConfigRow[]): string {
+  const table = [
+    [...GROUP_CONFIG_HEADERS],
+    ...rows.map((row) => {
+      return [row.alias, row.timeZone, row.number];
+    }),
+  ];
+  const widths = GROUP_CONFIG_HEADERS.map((_header, column) => {
+    return Math.max(
+      ...table.map((cells) => {
+        return (cells[column] ?? '').length;
+      }),
+    );
+  });
+  const lines = table.map((cells) => {
+    return cells
+      .map((cell, column) => {
+        return column === cells.length - 1
+          ? cell
+          : cell.padEnd(widths[column] ?? 0);
+      })
+      .join(GROUP_CONFIG_GAP);
+  });
+  return [
+    `*Grupo* (${plural(rows.length, 'miembro', 'miembros')})`,
+    ['```', ...lines, '```'].join('\n'),
+  ].join('\n\n');
 }
 
 export const CHECK_IN_REACTION = '💪';

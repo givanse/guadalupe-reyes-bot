@@ -146,6 +146,7 @@ function parseArguments(
     case CommandKind.Streak:
     case CommandKind.Ranking:
     case CommandKind.RankingCsv:
+    case CommandKind.Group:
     case CommandKind.Help:
     case CommandKind.Identity: {
       return { ok: true, command: { kind } };

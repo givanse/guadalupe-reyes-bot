@@ -237,6 +237,37 @@ describe('command registry', () => {
     expect(repositories.excusedDays.listDatesByMember().size).toBe(0);
   });
 
+  it('!group lists every member with alias, time zone and number for an admin', () => {
+    const admin = register('5215500000000@s.whatsapp.net', 'Papá');
+    register('5215511111111@s.whatsapp.net', 'Ana');
+    repositories.aliases.set('red fox', '5215511111111');
+    repositories.aliases.set('zorro', '5215511111111');
+
+    const reply = requireReply(
+      runCommand({ kind: CommandKind.Group }, context(admin, true)),
+    );
+
+    expect(reply).toBe(
+      [
+        '*Grupo* (2 miembros)',
+        '',
+        '```',
+        'alias           zona horaria         número',
+        'red fox, zorro  America/Mexico_City  5215511111111',
+        'Papá            America/Mexico_City  5215500000000',
+        '```',
+      ].join('\n'),
+    );
+  });
+
+  it('!group is refused for a member who is not an admin', () => {
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+
+    expect(runCommand({ kind: CommandKind.Group }, context(ana))).toBe(
+      ADMIN_ONLY,
+    );
+  });
+
   it('links an alias to the sender phone', () => {
     const ana = register('5215511111111:7@s.whatsapp.net', 'Ana');
 

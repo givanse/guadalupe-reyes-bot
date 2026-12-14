@@ -51,6 +51,7 @@ Direct messages to the bot's number work like this. An admin can send any comman
 | `!excusar <miembro> <fecha>` | admin | Excuses a day without breaking the streak. |
 | `!agregar <miembro> <fecha>` | admin | Records a day by hand. |
 | `!borrar <miembro> <fecha>` | admin | Deletes the record for a day. |
+| `!group` | admin | Lists every member in a table with their alias, time zone, and phone number. A member with `!alias` nicknames shows them, comma separated, in place of the display name. The reply goes to the admin by direct message. |
 
 ## Local development
 

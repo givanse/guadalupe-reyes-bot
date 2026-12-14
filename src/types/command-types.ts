@@ -15,6 +15,7 @@ export enum CommandKind {
   Excuse = 'excuse',
   AddSubmission = 'add_submission',
   RemoveSubmission = 'remove_submission',
+  Group = 'group',
 }
 
 export enum CommandDateKind {
@@ -63,6 +64,7 @@ export interface CommandArguments {
   [CommandKind.Excuse]: MemberDateArguments;
   [CommandKind.AddSubmission]: MemberDateArguments;
   [CommandKind.RemoveSubmission]: MemberDateArguments;
+  [CommandKind.Group]: NoArguments;
 }
 
 export type CommandOf<K extends CommandKind> = {

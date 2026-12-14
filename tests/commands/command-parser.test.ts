@@ -20,6 +20,13 @@ describe('parseCommand', () => {
     });
   });
 
+  it('parses !group as a command without arguments', () => {
+    expect(parseCommand('!group')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: { kind: CommandKind.Group },
+    });
+  });
+
   it('does not read !ranking-unknown as !ranking', () => {
     expect(parseCommand('!ranking-unknown')).toEqual({
       kind: CommandParseResultKind.NotACommand,

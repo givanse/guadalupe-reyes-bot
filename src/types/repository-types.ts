@@ -26,6 +26,7 @@ export interface AliasRecord {
 
 export interface AliasesRepository {
   findByAlias(alias: string): AliasRecord | undefined;
+  list(): AliasRecord[];
   set(alias: string, phone: string): void;
 }
 

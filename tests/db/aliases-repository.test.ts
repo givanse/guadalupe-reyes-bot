@@ -33,6 +33,16 @@ describe('aliases repository', () => {
     );
   });
 
+  it('lists every alias in alphabetical order', () => {
+    repositories.aliases.set('zorro', '5215522222222');
+    repositories.aliases.set('Red Fox', '5215511111111');
+
+    expect(repositories.aliases.list()).toEqual([
+      { alias: 'red fox', phone: '5215511111111' },
+      { alias: 'zorro', phone: '5215522222222' },
+    ]);
+  });
+
   it('keeps the same phone when set again', () => {
     repositories.aliases.set('red fox', '5215511111111');
     repositories.aliases.set('red fox', '5215511111111');

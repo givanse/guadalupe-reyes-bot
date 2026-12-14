@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { normalizeAlias } from '../../domain/alias.js';
 import type {
   AliasRecord,
@@ -33,5 +33,16 @@ export function createAliasesRepository(
       .run();
   }
 
-  return { findByAlias, set };
+  function list(): AliasRecord[] {
+    return orm
+      .select()
+      .from(aliases)
+      .orderBy(asc(aliases.alias))
+      .all()
+      .map((row) => {
+        return { alias: row.alias, phone: row.phone };
+      });
+  }
+
+  return { findByAlias, list, set };
 }
