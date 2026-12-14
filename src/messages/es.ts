@@ -200,35 +200,13 @@ export interface MemberInfoRow {
   number: string;
 }
 
-const MEMBER_INFO_HEADERS = ['alias', 'zona horaria', 'número'] as const;
-const MEMBER_INFO_GAP = '  ';
-
 export function memberInfo(rows: readonly MemberInfoRow[]): string {
-  const table = [
-    [...MEMBER_INFO_HEADERS],
-    ...rows.map((row) => {
-      return [row.alias, row.timeZone, row.number];
-    }),
-  ];
-  const widths = MEMBER_INFO_HEADERS.map((_header, column) => {
-    return Math.max(
-      ...table.map((cells) => {
-        return (cells[column] ?? '').length;
-      }),
-    );
-  });
-  const lines = table.map((cells) => {
-    return cells
-      .map((cell, column) => {
-        return column === cells.length - 1
-          ? cell
-          : cell.padEnd(widths[column] ?? 0);
-      })
-      .join(MEMBER_INFO_GAP);
+  const entries = rows.map((row) => {
+    return `${row.alias} ${row.timeZone}\n${row.number}`;
   });
   return [
     `*Grupo* (${plural(rows.length, 'miembro', 'miembros')})`,
-    ['```', ...lines, '```'].join('\n'),
+    ...entries,
   ].join('\n\n');
 }
 

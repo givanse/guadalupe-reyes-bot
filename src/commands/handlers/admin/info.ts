@@ -1,9 +1,6 @@
 import { jidDigits, jidLocalPart } from '../../../domain/jid.js';
-import {
-  memberInfo,
-  NO_MEMBERS_YET,
-  timeZoneLabel,
-} from '../../../messages/es.js';
+import { utcOffsetLabel } from '../../../domain/utc-offset.js';
+import { memberInfo, NO_MEMBERS_YET } from '../../../messages/es.js';
 import type {
   CommandDefinition,
   CommandKind,
@@ -30,7 +27,7 @@ export const infoCommand: CommandDefinition<CommandKind.Info> = {
           });
         return {
           alias: owned.length === 0 ? member.displayName : owned.join(', '),
-          timeZone: timeZoneLabel(member.timeZone),
+          timeZone: utcOffsetLabel(member.timeZone, context.now),
           number: jidDigits(member.id),
         };
       }),

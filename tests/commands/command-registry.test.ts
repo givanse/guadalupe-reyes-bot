@@ -251,11 +251,11 @@ describe('command registry', () => {
       [
         '*Grupo* (2 miembros)',
         '',
-        '```',
-        'alias           zona horaria         número',
-        'red fox, zorro  America/Mexico_City  5215511111111',
-        'Papá            America/Mexico_City  5215500000000',
-        '```',
+        'red fox, zorro UTC-6',
+        '5215511111111',
+        '',
+        'Papá UTC-6',
+        '5215500000000',
       ].join('\n'),
     );
   });

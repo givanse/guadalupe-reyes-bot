@@ -53,8 +53,8 @@ describe('admin commands', () => {
 
     const table = harness.lastDirectReply('Admin');
     expect(table).toContain('*Grupo* (2 miembros)');
-    expect(table).toMatch(/red fox\s+UTC\s+\d+/);
-    expect(table).toMatch(/Admin\s+UTC\s+\d+/);
+    expect(table).toMatch(/red fox UTC\+0\n\d+/);
+    expect(table).toMatch(/Admin UTC\+0\n\d+/);
     expect(harness.lastDirectReply('Ana')).toBe(ADMIN_ONLY);
     expect(harness.groupReplies()).toEqual([]);
   });
