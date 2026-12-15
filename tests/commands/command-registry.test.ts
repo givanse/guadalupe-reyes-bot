@@ -168,12 +168,12 @@ describe('command registry', () => {
     )
       .split('\n')
       .filter((line) => {
-        return /^\d+\. /.test(line);
+        return /^ *\d+ {2}/.test(line);
       });
 
     expect(lines).toHaveLength(20);
-    expect(lines[0]).toMatch(/^1\. 3 total 3 racha 5215500000001$/);
-    expect(lines[1]).toMatch(/^2\. 2 total 1 racha 5215500000000$/);
+    expect(lines[0]).toBe(' 1  3   3  5215500000001');
+    expect(lines[1]).toBe(' 2  2   1  5215500000000');
   });
 
   it('!ayuda shows admin commands only to admins', () => {

@@ -35,8 +35,11 @@ describe('restart', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking – día 1 / 26',
-        `1. 2 total 2 racha ${harness.phone('Ana')}`,
-        `2. 1 total 1 racha ${harness.phone('Beto')}`,
+        '```',
+        '    ✅  🔥',
+        ` 1  2   2  ${harness.phone('Ana')}`,
+        ` 2  1   1  ${harness.phone('Beto')}`,
+        '```',
       ].join('\n'),
     );
   });

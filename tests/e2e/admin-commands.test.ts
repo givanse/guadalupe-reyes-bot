@@ -211,9 +211,12 @@ describe('admin commands', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking – día 1 / 26',
-        '1. 1 total 1 racha 5215590000001',
-        '2. 1 total 1 racha 5215590000002',
-        `3. 0 total 0 racha ${harness.phone('Admin')}`,
+        '```',
+        '    ✅  🔥',
+        ' 1  1   1  5215590000001',
+        ' 2  1   1  5215590000002',
+        ` 3  0   0  ${harness.phone('Admin')}`,
+        '```',
       ].join('\n'),
     );
   });

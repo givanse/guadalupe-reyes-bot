@@ -345,18 +345,62 @@ export function timeZoneChangedFor(
   return `Listo: la zona horaria de ${name} ahora es ${timeZoneLabel(timeZone)}. Para esa persona hoy es ${today}.`;
 }
 
-export function ranking(
-  entries: readonly RankingEntry[],
-  day: number,
+const RANKING_POSITION_WIDTH = 2;
+const RANKING_GAP_AFTER_POSITION = 2;
+const RANKING_GAP_BETWEEN_STATS = 3;
+const RANKING_GAP_BEFORE_LABEL = 2;
+const RANKING_EMOJI_COLUMNS = 2;
+
+function rankingPositionWidth(count: number): number {
+  return Math.max(RANKING_POSITION_WIDTH, String(count).length);
+}
+
+function rankingStatWidth(entries: readonly RankingEntry[]): number {
+  let width = 1;
+  for (const entry of entries) {
+    width = Math.max(
+      width,
+      String(entry.total).length,
+      String(entry.current).length,
+    );
+  }
+  return width;
+}
+
+function rankingTableHeader(positionWidth: number, statWidth: number): string {
+  const beforeCheck = positionWidth + RANKING_GAP_AFTER_POSITION;
+  const betweenEmoji =
+    statWidth + RANKING_GAP_BETWEEN_STATS - RANKING_EMOJI_COLUMNS;
+  return `${' '.repeat(beforeCheck)}✅${' '.repeat(betweenEmoji)}🔥`;
+}
+
+function rankingTableRow(
+  position: number,
+  entry: RankingEntry,
+  positionWidth: number,
+  statWidth: number,
 ): string {
+  const rank = String(position).padStart(positionWidth);
+  const total = String(entry.total).padStart(statWidth);
+  const current = String(entry.current).padStart(statWidth);
+  return `${rank}${' '.repeat(RANKING_GAP_AFTER_POSITION)}${total}${' '.repeat(RANKING_GAP_BETWEEN_STATS)}${current}${' '.repeat(RANKING_GAP_BEFORE_LABEL)}${entry.label}`;
+}
+
+export function ranking(entries: readonly RankingEntry[], day: number): string {
   if (entries.length === 0) {
     return NO_MEMBERS_YET;
   }
+  const positionWidth = rankingPositionWidth(entries.length);
+  const statWidth = rankingStatWidth(entries);
+  const rows = entries.map((entry, index) => {
+    return rankingTableRow(index + 1, entry, positionWidth, statWidth);
+  });
   return [
     `🏆 Ranking – día ${day} / ${CHALLENGE_TOTAL_DAYS}`,
-    ...entries.map((entry, index) => {
-      return `${index + 1}. ${entry.total} total ${entry.current} racha ${entry.label}`;
-    }),
+    '```',
+    rankingTableHeader(positionWidth, statWidth),
+    ...rows,
+    '```',
   ].join('\n');
 }
 

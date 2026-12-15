@@ -101,7 +101,10 @@ describe('submission flow', () => {
     expect(harness.replies()).toEqual([
       [
         '🏆 Ranking – día 1 / 26',
-        `1. 0 total 0 racha ${harness.phone('Maria')}`,
+        '```',
+        '    ✅  🔥',
+        ` 1  0   0  ${harness.phone('Maria')}`,
+        '```',
       ].join('\n'),
     ]);
   });
