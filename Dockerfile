@@ -12,6 +12,7 @@ RUN npm ci
 
 COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
+COPY scripts ./scripts
 RUN npm run build \
   && npm prune --omit=dev \
   && node --input-type=module -e "import { createRequire } from 'node:module'; const Database = createRequire(import.meta.url)('better-sqlite3'); const db = new Database(':memory:'); db.close();"
