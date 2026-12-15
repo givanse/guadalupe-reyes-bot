@@ -56,7 +56,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.Excuse]: 'excusa un día sin romper la racha',
   [CommandKind.AddSubmission]: 'registra un día a mano',
   [CommandKind.RemoveSubmission]: 'borra el registro de un día',
-  [CommandKind.Info]: 'lista los miembros con su alias, zona horaria y número',
+  [CommandKind.Info]: 'lista los miembros con su alias, nombre, zona horaria y número',
   [CommandKind.Attendance]: 'los días que cumplió o faltó una persona',
 };
 
@@ -238,13 +238,14 @@ export function commandsMarkdown(): string {
 
 export interface MemberInfoRow {
   alias: string;
-  timeZone: string;
+  name: string;
   number: string;
+  timeZone: string;
 }
 
 export function memberInfo(rows: readonly MemberInfoRow[]): string {
   const entries = rows.map((row) => {
-    return `${row.alias} ${row.timeZone}\n${row.number}`;
+    return [row.alias, row.name, row.number, row.timeZone].join('\n');
   });
   return [
     `*Grupo* (${plural(rows.length, 'miembro', 'miembros')})`,

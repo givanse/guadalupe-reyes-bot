@@ -242,7 +242,7 @@ describe('command registry', () => {
     expect(repositories.excusedDays.listDatesByMember().size).toBe(0);
   });
 
-  it('!info lists every member with alias, time zone and number for an admin', () => {
+  it('!info lists every member as alias, name, number and time zone for an admin', () => {
     const admin = register('5215500000000@s.whatsapp.net', 'Papá');
     register('5215511111111@s.whatsapp.net', 'Ana');
     repositories.aliases.set('red fox', '5215511111111');
@@ -256,11 +256,15 @@ describe('command registry', () => {
       [
         '*Grupo* (2 miembros)',
         '',
-        'zorro UTC-6',
+        'zorro',
+        'Ana',
         '5215511111111',
+        'UTC-6',
         '',
-        'Papá UTC-6',
+        '',
+        'Papá',
         '5215500000000',
+        'UTC-6',
       ].join('\n'),
     );
   });
