@@ -4,6 +4,7 @@ import { loadSnapshots } from '../commands/handlers/ranking.js';
 import type { Config } from '../config.js';
 import type { Repositories } from '../db/create-repositories.js';
 import { buildDailyStatus, buildRanking } from '../domain/stats.js';
+import { utcOffsetLabel } from '../domain/utc-offset.js';
 import type { Logger } from '../logger.js';
 import { summary } from '../messages/es.js';
 import type { TimeZoneId } from '../types/identifiers.js';
@@ -16,7 +17,7 @@ export interface SummaryDeps {
   repositories: Repositories;
   clock: Clock;
   sender: Pick<WhatsAppTransport, 'sendText'>;
-  config: Pick<Config, 'groupId'>;
+  config: Pick<Config, 'groupId' | 'summaryTimeZone'>;
   logger: Logger;
 }
 
@@ -32,6 +33,7 @@ export interface ScheduledSummary {
 export function buildSummaryText(
   snapshots: readonly MemberSnapshot[],
   now: Date,
+  summaryTimeZone: TimeZoneId,
 ): string {
   const status = buildDailyStatus(snapshots, now);
   const topStreaks = buildRanking(snapshots, now)
@@ -39,7 +41,12 @@ export function buildSummaryText(
       return entry.current > 0;
     })
     .slice(0, TOP_STREAKS);
-  return summary(status.done, status.pending, topStreaks);
+  return summary(
+    status.done,
+    status.pending,
+    topStreaks,
+    utcOffsetLabel(summaryTimeZone, now),
+  );
 }
 
 export async function runSummary(deps: SummaryDeps): Promise<void> {
@@ -50,7 +57,11 @@ export async function runSummary(deps: SummaryDeps): Promise<void> {
   }
   await deps.sender.sendText(
     deps.config.groupId,
-    buildSummaryText(snapshots, deps.clock.now()),
+    buildSummaryText(
+      snapshots,
+      deps.clock.now(),
+      deps.config.summaryTimeZone,
+    ),
   );
   deps.logger.info({ members: snapshots.length }, 'posted daily summary');
 }

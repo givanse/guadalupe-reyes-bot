@@ -32,6 +32,7 @@ const PHONE_BASE = 5215500000000;
 export interface HarnessOptions {
   admins?: readonly string[];
   defaultTimeZone?: string;
+  summaryTimeZone?: string;
   now?: Date;
 }
 
@@ -93,7 +94,9 @@ export class Harness {
       ),
       defaultTimeZone: timeZone,
       summaryCron: '0 21 * * *',
-      summaryTimeZone: timeZone,
+      summaryTimeZone: requireTimeZone(
+        options.summaryTimeZone ?? 'America/Mexico_City',
+      ),
       dataDir: tempDir,
       databasePath: this.databasePath,
       authDir: path.join(tempDir, 'auth'),

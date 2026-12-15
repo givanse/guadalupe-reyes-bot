@@ -43,17 +43,44 @@ describe('daily summary', () => {
 
     expect(harness.replies().slice(before)).toEqual([
       [
-        '📋 Resumen del día',
+        '📋 Resumen del día – UTC-6',
         '',
         '✅ Ya cumplieron (1 de 2):',
-        '• Ana (2 días)',
+        `• ${harness.phone('Ana')} (2 días)`,
         '',
         '⏳ Pendientes:',
-        'Beto',
+        harness.phone('Beto'),
         '',
         '🔥 Mejores rachas:',
-        '1. Ana: 2 días',
-        '2. Beto: 1 día',
+        `1. ${harness.phone('Ana')}: 2 días`,
+        `2. ${harness.phone('Beto')}: 1 día`,
+      ].join('\n'),
+    ]);
+  });
+
+  it('shows registered aliases in the summary', async () => {
+    harness.clock.set(new Date('2026-12-12T18:00:00.000Z'));
+    await harness.say('Ana', '!listo');
+    await harness.say('Ana', '!alias Red Fox');
+    await harness.say('Beto', '!listo');
+
+    const before = harness.replies().length;
+    await harness.app.runSummaryNow();
+
+    expect(harness.replies().slice(before)).toEqual([
+      [
+        '📋 Resumen del día – UTC-6',
+        '',
+        '✅ Ya cumplieron (2 de 2):',
+        '• Red Fox (1 día)',
+        `• ${harness.phone('Beto')} (1 día)`,
+        '',
+        '⏳ Pendientes:',
+        '¡Todos cumplieron hoy! 🎉',
+        '',
+        '🔥 Mejores rachas:',
+        '1. Red Fox: 1 día',
+        `2. ${harness.phone('Beto')}: 1 día`,
       ].join('\n'),
     ]);
   });
@@ -81,17 +108,17 @@ describe('daily summary', () => {
 
     expect(harness.replies().slice(before)).toEqual([
       [
-        '📋 Resumen del día',
+        '📋 Resumen del día – UTC-6',
         '',
         '✅ Ya cumplieron (1 de 3):',
-        '• Ana (1 día)',
+        `• ${harness.phone('Ana')} (1 día)`,
         '',
         '⏳ Pendientes:',
-        'Beto, Carla',
+        `${harness.phone('Beto')}, ${harness.phone('Carla')}`,
         '',
         '🔥 Mejores rachas:',
-        '1. Ana: 1 día',
-        '2. Beto: 1 día',
+        `1. ${harness.phone('Ana')}: 1 día`,
+        `2. ${harness.phone('Beto')}: 1 día`,
       ].join('\n'),
     ]);
   });

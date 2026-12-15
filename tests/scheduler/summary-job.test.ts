@@ -98,7 +98,10 @@ describe('buildSummaryText', () => {
         snapshot(dani, ['2026-12-11', '2026-12-12']),
       ],
       now,
+      MEXICO,
     );
+
+    expect(text).toContain('📋 Resumen del día – UTC-6');
 
     const done = section(text, '✅');
     expect(done).toContain('3 de 4');
@@ -123,6 +126,7 @@ describe('buildSummaryText', () => {
     const text = buildSummaryText(
       [snapshot(ana, ['2026-12-12']), snapshot(kenji, ['2026-12-12'])],
       now,
+      MEXICO,
     );
 
     expect(section(text, '✅')).toContain('Ana');
@@ -130,7 +134,11 @@ describe('buildSummaryText', () => {
   });
 
   it('leaves out members without a current streak from the top', () => {
-    const text = buildSummaryText([snapshot(ana, []), snapshot(beto, [])], now);
+    const text = buildSummaryText(
+      [snapshot(ana, []), snapshot(beto, [])],
+      now,
+      MEXICO,
+    );
 
     const top = section(text, '🔥');
     expect(top).not.toMatch(/Ana|Beto/);
@@ -162,7 +170,7 @@ describe('runSummary', () => {
       repositories,
       clock,
       sender,
-      config: { groupId: GROUP },
+      config: { groupId: GROUP, summaryTimeZone: MEXICO },
       logger: pino({ level: 'silent' }),
     };
   });
@@ -187,8 +195,27 @@ describe('runSummary', () => {
     expect(sender.sent).toHaveLength(1);
     expect(sender.sent[0]?.chatId).toBe(GROUP);
     const text = sender.sent[0]?.text ?? '';
-    expect(section(text, '✅')).toContain('Ana (1 día)');
-    expect(section(text, '⏳')).toContain('Beto');
+    expect(text).toContain('📋 Resumen del día – UTC-6');
+    expect(section(text, '✅')).toContain('5215511111111 (1 día)');
+    expect(section(text, '⏳')).toContain('5215522222222');
+  });
+
+  it('uses a registered alias in the posted summary', async () => {
+    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
+    register('5215522222222@s.whatsapp.net', 'Beto');
+    repositories.aliases.set('Red Fox', '5215511111111');
+    repositories.submissions.record({
+      memberId: ana,
+      localDate: day('2026-12-12'),
+      messageId: asMessageId('m1'),
+      submittedAt: clock.now(),
+    });
+
+    await runSummary(deps);
+
+    const text = sender.sent[0]?.text ?? '';
+    expect(section(text, '✅')).toContain('Red Fox (1 día)');
+    expect(section(text, '⏳')).toContain('5215522222222');
   });
 
   it('does not post when the group has no members', async () => {

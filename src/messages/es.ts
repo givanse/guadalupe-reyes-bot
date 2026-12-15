@@ -363,30 +363,31 @@ export function summary(
   done: readonly RankingEntry[],
   pending: readonly RankingEntry[],
   topStreaks: readonly RankingEntry[],
+  timeZoneLabel: string,
 ): string {
   const memberCount = done.length + pending.length;
   const doneLines =
     done.length === 0
       ? [SUMMARY_NOBODY_DONE]
       : done.map((entry) => {
-          return `• ${entry.member.displayName} (${days(entry.current)})`;
+          return `• ${entry.label} (${days(entry.current)})`;
         });
   const pendingLine =
     pending.length === 0
       ? SUMMARY_NOBODY_PENDING
       : pending
           .map((entry) => {
-            return entry.member.displayName;
+            return entry.label;
           })
           .join(', ');
   const topLines =
     topStreaks.length === 0
       ? [NO_STREAKS_YET]
       : topStreaks.map((entry, index) => {
-          return `${index + 1}. ${entry.member.displayName}: ${days(entry.current)}`;
+          return `${index + 1}. ${entry.label}: ${days(entry.current)}`;
         });
   return [
-    '📋 Resumen del día',
+    `📋 Resumen del día – ${timeZoneLabel}`,
     '',
     `✅ Ya cumplieron (${done.length} de ${memberCount}):`,
     ...doneLines,

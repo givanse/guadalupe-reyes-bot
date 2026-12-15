@@ -18,7 +18,7 @@ Copy `.env.example` to `.env`. The names below are the ones `loadConfig` reads i
 | `ADMIN_IDS` | no | empty | Comma-separated admin JIDs or phone numbers, on top of the group admins. A phone number is stored as `<digits>@s.whatsapp.net`. |
 | `DEFAULT_TIME_ZONE` | no | `America/Mexico_City` | IANA time zone for a member who has not set one with `!zona`. |
 | `SUMMARY_CRON` | no | `0 21 * * *` | Cron expression for the daily summary. node-cron must accept it. |
-| `SUMMARY_TIME_ZONE` | no | `DEFAULT_TIME_ZONE` | IANA time zone `SUMMARY_CRON` runs in. |
+| `SUMMARY_TIME_ZONE` | no | `DEFAULT_TIME_ZONE` | IANA time zone `SUMMARY_CRON` runs in. The daily summary header shows that zone as a UTC offset, such as `📋 Resumen del día – UTC-6` for `America/Mexico_City`. Names in the summary use each member's `!alias` nickname, or their phone number if they have none. |
 | `DATA_DIR` | no | `./data` | Directory for the database and the WhatsApp session. Trailing slashes are removed. |
 | `LOG_LEVEL` | no | `info` | One of `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`. |
 | `ALERT_WEBHOOK_URL` | no | unset | `http` or `https` URL that receives a plain text `POST` when the WhatsApp session is lost. See Session alerts. |
