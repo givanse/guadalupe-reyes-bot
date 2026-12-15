@@ -368,7 +368,7 @@ function rankingStatWidth(entries: readonly RankingEntry[]): number {
 }
 
 function rankingTableHeader(positionWidth: number, statWidth: number): string {
-  const beforeCheck = positionWidth + RANKING_GAP_AFTER_POSITION;
+  const beforeCheck = positionWidth + RANKING_GAP_AFTER_POSITION - 1;
   const betweenEmoji =
     statWidth + RANKING_GAP_BETWEEN_STATS - RANKING_EMOJI_COLUMNS;
   return `${' '.repeat(beforeCheck)}✅${' '.repeat(betweenEmoji)}🔥`;

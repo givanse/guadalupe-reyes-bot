@@ -98,7 +98,7 @@ describe('daily summary', () => {
       [
         '🏆 Ranking – día 1 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ` 1  1   1  ${harness.phone('Ana')}`,
         ` 2  1   1  ${harness.phone('Beto')}`,
         ` 3  0   0  ${harness.phone('Carla')}`,

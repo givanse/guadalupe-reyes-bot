@@ -25,7 +25,7 @@ describe('group roster', () => {
       [
         '🏆 Ranking – día 1 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ` 1  0   0  ${harness.phone('Ana')}`,
         ` 2  0   0  ${harness.phone('Beto')}`,
         '```',

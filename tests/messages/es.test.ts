@@ -309,7 +309,7 @@ describe('ranking', () => {
       [
         '🏆 Ranking – día 4 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ' 1  3   3  el zorro gris',
         ' 2  3   3  red fox',
         ' 3  3   3  White Mouse',
@@ -342,7 +342,7 @@ describe('ranking', () => {
       [
         '🏆 Ranking – día 4 / 26',
         '```',
-        '    ✅   🔥',
+        '   ✅   🔥',
         ' 1  26   10  ana',
         ' 2   3    1  beto',
         '```',
@@ -356,7 +356,7 @@ describe('ranking', () => {
     });
     const lines = ranking(entries, 4).split('\n');
 
-    expect(lines[2]).toBe('     ✅  🔥');
+    expect(lines[2]).toBe('    ✅  🔥');
     expect(lines[3]).toBe('  1  1   1  p1');
     expect(lines[102]).toBe('100  1   1  p100');
     expect(lines.at(-1)).toBe('```');

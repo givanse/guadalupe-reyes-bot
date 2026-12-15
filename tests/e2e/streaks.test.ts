@@ -47,7 +47,7 @@ describe('streaks', () => {
       [
         '🏆 Ranking – día 1 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ` 1  3   3  ${harness.phone('Ana')}`,
         ` 2  2   2  ${harness.phone('Ceci')}`,
         ` 3  2   1  ${harness.phone('Beto')}`,

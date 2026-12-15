@@ -127,7 +127,7 @@ describe('alias command', () => {
       [
         '🏆 Ranking – día 1 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ' 1  1   1  The Red Fox 🦊',
         ` 2  1   1  ${harness.phone('Beto')}`,
         '```',
@@ -151,7 +151,7 @@ describe('alias command', () => {
       [
         '🏆 Ranking – día 1 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ' 1  1   1  azul',
         '```',
       ].join('\n'),

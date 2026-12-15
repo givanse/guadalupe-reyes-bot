@@ -36,7 +36,7 @@ describe('restart', () => {
       [
         '🏆 Ranking – día 1 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ` 1  2   2  ${harness.phone('Ana')}`,
         ` 2  1   1  ${harness.phone('Beto')}`,
         '```',

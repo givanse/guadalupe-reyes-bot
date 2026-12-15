@@ -102,7 +102,7 @@ describe('submission flow', () => {
       [
         '🏆 Ranking – día 1 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ` 1  0   0  ${harness.phone('Maria')}`,
         '```',
       ].join('\n'),

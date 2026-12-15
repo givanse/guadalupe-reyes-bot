@@ -212,7 +212,7 @@ describe('admin commands', () => {
       [
         '🏆 Ranking – día 1 / 26',
         '```',
-        '    ✅  🔥',
+        '   ✅  🔥',
         ' 1  1   1  5215590000001',
         ' 2  1   1  5215590000002',
         ` 3  0   0  ${harness.phone('Admin')}`,
