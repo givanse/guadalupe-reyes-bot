@@ -6,7 +6,7 @@ Private WhatsApp check-in bot for one family group of 16. A member checks in by 
 
 The process is TypeScript on Node.js 22. WhatsApp uses Baileys. State is SQLite through better-sqlite3 and Drizzle. The daily summary is a node-cron job.
 
-`npm run build` writes `dist/`. `npm start` runs `node dist/index.js`.
+`npm run build` writes `dist/` and regenerates [`COMMANDS.md`](COMMANDS.md). `npm start` runs `node dist/index.js`.
 
 ## Environment variables
 
@@ -29,32 +29,15 @@ Docker Compose sets `DATA_DIR=/data` on the service. The process writes to the `
 
 ## Commands
 
-Send these in the group. `!listo` records that member's exercise for their local day. Words after `!listo` are ignored. A photo, video, or other media message counts when the caption is `!listo`, with or without more words. Any other message gets no reply. The bot reads a caption when there is one, and it does not download the file.
+The command menu is [`COMMANDS.md`](COMMANDS.md), generated from [`src/messages/es.ts`](src/messages/es.ts) on `npm run build` (or `npm run commands:md`). Who may run a command and whether the reply is public live in [`src/commands/command-registry.ts`](src/commands/command-registry.ts) and each handler's `adminOnly` / `publicReply` flags. Which commands a known member may send in a direct message live in [`src/commands/direct-commands.ts`](src/commands/direct-commands.ts).
+
+Send commands in the group. `!listo` records that member's exercise for their local day. Words after `!listo` are ignored. A photo, video, or other media message counts when the caption is `!listo`, with or without more words. Any other message gets no reply. The bot reads a caption when there is one, and it does not download the file.
 
 Being in the group counts as opting in. When the bot connects, and whenever someone is added to the group, it reads the group's member list and adds everyone to the ranking with no streak, except the bot's own number. A member the bot already knows keeps their name and streak. WhatsApp does not give the bot a name for people it has not seen, so they appear as their phone number until they write in the group. Any message in the group, command or not, also adds the sender. The bot skips a participant whose phone number it cannot work out, until that person writes in the group. Someone who leaves the group stays in the ranking, and an admin cannot remove them yet.
 
-The bot answers every command in a direct message to the sender, except `!ranking`, whose table it posts in the group. That includes the refusal a non-admin gets for an admin command. `!listo` gets no text reply. The group sees a 💪 reaction on each `!listo` message that records a new day. A repeated `!listo` the same day gets no reaction and a private note that the day is already recorded. Apart from reactions, only the daily summary and the `!ranking` table appear in the group.
+In the group, a command whose handler sets `publicReply: false` answers in a direct message to the sender. That includes the refusal a non-admin gets for an admin command. `!listo` gets no text reply. The group sees a 💪 reaction on each `!listo` message that records a new day. A repeated `!listo` the same day gets no reaction and a private note that the day is already recorded. Apart from reactions, only the daily summary and public command replies appear in the group.
 
-Direct messages to the bot's number work like this. An admin can send any command and the bot replies in that chat. A known member, meaning someone the bot has seen in the group, can send `!racha`, `!ranking`, `!ranking-csv`, `!zona`, `!alias`, `!asistencia`, or `!ayuda` and gets the answer in that chat. `!excusar`, `!agregar`, and `!borrar` work in a direct message for admins only. A member who sends one gets the refusal for non-admins. The help menu differs by role. An admin sees every command, and a member in a direct message sees only the commands above. Anything else from an admin or a known member, including text that is not a command, gets a reply that says it is not supported in a direct message, followed by the help menu for direct messages. The bot ignores direct messages from anyone who is neither an admin nor a known member. It logs each such sender once with the field `senderId`.
-
-`!excusar`, `!agregar`, and `!borrar` take a member and a date. The easiest way to name the member is to type `@` and pick the person from WhatsApp's mention list, as in `!excusar @Ana hoy`. You can also type a display name, phone digits, or an alias from `!alias`. A typed name must match exactly one member. A matching display name wins over an alias. The date is `YYYY-MM-DD`, `hoy`, or `ayer`.
-
-| Command | Who | Effect |
-| --- | --- | --- |
-| `!listo` | anyone | Records your exercise for today. |
-| `!racha` | anyone | Your current streak, as a direct message. Send it to the bot's number or in the group. The reply is private either way. |
-| `!ranking` | anyone | The streak table, headed `🏆 Ranking – día N / 26`. N counts from 12 December 2026 as day 1, using the sender's time zone, and stays between 1 and 26. In the group it posts to the group. In a direct message it replies there. Each row shows the member's `!alias` nickname, or their phone number if they have none. |
-| `!ranking-csv` | anyone | Sends the full ranking as a CSV file (`ranking-AAAA-MM-DD.csv`) in a direct message to you, with the columns `posicion`, `nombre`, `racha`, `racha_maxima`, and `total`. The `nombre` column follows the same alias-or-phone rule as `!ranking`. |
-| `!zona <zona>` | anyone | Sets your time zone. Write a UTC offset such as `!zona UTC-6` or `!zona UTC+5:30`. An IANA name such as `America/Mexico_City` also works. An offset never changes for daylight saving time. |
-| `!zona @persona <zona>` | admin | Sets the time zone of the mentioned member. Pick the person from WhatsApp's mention list in the group. The reply goes to the admin by direct message. |
-| `!zona <nombre> <zona>` | admin | Sets the time zone of the member with that alias or name, such as `!zona white mouse UTC+1`. The reply goes to the admin by direct message. |
-| `!ayuda` | anyone | The help text. |
-| `!alias <apodo> [número]` or `!alias @persona <apodo>` | anyone | Links the shorthand to a phone number. The number defaults to yours. With `@persona`, pick the person from WhatsApp's mention list and the shorthand points at their number. The mention only works in the group, where WhatsApp lists people. A number has one shorthand, and setting a new one replaces the previous one. Only an admin can point an existing shorthand at a different number. The shorthand is stored and shown exactly as typed, with its capitalization and any emojis, and it matches only the same exact text, so `Fox` and `fox` are different shorthands. |
-| `!asistencia <nombre>` or `!asistencia @persona` | anyone | Shows one member's days grouped by month, from their first check-in to today. A day they checked in prints its day number, a missed day prints ❌, and an excused day prints 🟡. Today does not count as missed until it ends. The member can be a display name, phone digits, an `!alias` nickname, or a mention. The reply goes to the group. |
-| `!excusar @persona <fecha>` | admin | Excuses a day without breaking the streak. |
-| `!agregar @persona <fecha>` | admin | Records a day by hand. |
-| `!borrar @persona <fecha>` | admin | Deletes the record for a day. |
-| `!info` | admin | Lists every member in two lines. The first has the alias and the UTC offset that applies today, such as `the red fox UTC-6`. The second has the phone number. A member with an `!alias` nickname shows it in place of the display name. The reply goes to the admin by direct message. |
+Direct messages to the bot's number work like this. An admin can send any command and the bot replies in that chat. A known member, meaning someone the bot has seen in the group, can send the commands listed in `MEMBER_DIRECT_COMMANDS` and gets the answer in that chat. Admin-only commands work in a direct message for admins only. A member who sends one gets the refusal for non-admins. The help menu differs by role. Anything else from an admin or a known member, including text that is not a command, gets a reply that says it is not supported in a direct message, followed by the help menu for direct messages. The bot ignores direct messages from anyone who is neither an admin nor a known member. It logs each such sender once with the field `senderId`.
 
 ## Local development
 
@@ -221,8 +204,8 @@ To restore, stop the bot, extract the archive, copy `bot.sqlite` to `DATA_DIR`, 
 
 Use a spare number that you can lose. Link it by scanning the QR from the logs.
 
-1. Send `!listo` in the group. The bot replies in Spanish that the day was recorded.
-2. Send `!ayuda`. The reply lists the commands.
+1. Send `!listo` in the group. The bot reacts with 💪 on that message.
+2. Send `!ayuda`. The bot lists the commands in a direct message.
 3. Send `!racha`. The bot replies with your streak in a direct message.
 4. Restart the container with `docker compose restart`. It reconnects without a new QR code.
 5. Set `SUMMARY_CRON` to the next minute in the summary time zone, run `docker compose up -d`, and confirm the summary arrives in the group. Put the cron back to `0 21 * * *` when you are done.

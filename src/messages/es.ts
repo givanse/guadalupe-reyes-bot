@@ -160,7 +160,29 @@ function helpEntryOf(kind: CommandKind): HelpEntry {
   };
 }
 
+function helpEntriesFor(
+  kinds: readonly CommandKind[],
+  extras: readonly HelpEntry[] = [],
+): HelpEntry[] {
+  return [...kinds.map(helpEntryOf), ...extras];
+}
+
+function formatHelpEntry(entry: HelpEntry): string {
+  const syntax = entry.syntax
+    .split('\n')
+    .map((line) => {
+      return `\`${line}\``;
+    })
+    .join('\n');
+  return `${syntax}\n${entry.description}`;
+}
+
 function helpSection(title: string, entries: readonly HelpEntry[]): string {
+  const rendered = entries.map(formatHelpEntry);
+  return [`*${title}*`, ...rendered].join('\n\n');
+}
+
+function markdownSection(title: string, entries: readonly HelpEntry[]): string {
   const rendered = entries.map((entry) => {
     const syntax = entry.syntax
       .split('\n')
@@ -168,9 +190,9 @@ function helpSection(title: string, entries: readonly HelpEntry[]): string {
         return `\`${line}\``;
       })
       .join('\n');
-    return `${syntax}\n${entry.description}`;
+    return `${syntax}\n\n${entry.description}`;
   });
-  return [`*${title}*`, ...rendered].join('\n\n');
+  return [`## ${title}`, ...rendered].join('\n\n');
 }
 
 export function help(isAdmin: boolean, chatKind: ChatKind): string {
@@ -181,20 +203,36 @@ export function help(isAdmin: boolean, chatKind: ChatKind): string {
       : '*¡Hola!* Para registrar tu ejercicio del día, manda `!listo`.',
     helpSection(
       'Comandos',
-      (memberOnlyDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS).map(
-        helpEntryOf,
+      helpEntriesFor(
+        memberOnlyDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS,
       ),
     ),
   ];
   if (isAdmin) {
     sections.push(
-      helpSection('Para administradores', [
-        ...ADMIN_COMMANDS.map(helpEntryOf),
-        ...ADMIN_EXTRA_HELP,
-      ]),
+      helpSection(
+        'Para administradores',
+        helpEntriesFor(ADMIN_COMMANDS, ADMIN_EXTRA_HELP),
+      ),
     );
   }
   return sections.join('\n\n');
+}
+
+export function commandsMarkdown(): string {
+  return [
+    '# Commands',
+    '',
+    'Generated from `src/messages/es.ts`. Do not edit by hand. Run `npm run commands:md`.',
+    '',
+    markdownSection('Comandos', helpEntriesFor(MEMBER_COMMANDS)),
+    '',
+    markdownSection(
+      'Para administradores',
+      helpEntriesFor(ADMIN_COMMANDS, ADMIN_EXTRA_HELP),
+    ),
+    '',
+  ].join('\n');
 }
 
 export interface MemberInfoRow {

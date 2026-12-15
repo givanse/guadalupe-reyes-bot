@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "sim": "tsx src/sim/sim.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "commands:md": "tsx scripts/generate-commands-md.ts",
+    "build": "tsc -p tsconfig.build.json && npm run commands:md",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
