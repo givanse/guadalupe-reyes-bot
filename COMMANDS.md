@@ -57,7 +57,7 @@ borra el registro de un día
 
 `!info`
 
-lista los miembros con su alias, zona horaria y número
+lista los miembros con su alias, nombre, zona horaria y número
 
 `!zona alias UTC+0`
 `!zona @persona UTC+0`

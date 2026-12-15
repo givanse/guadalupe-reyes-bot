@@ -20,9 +20,10 @@ export const infoCommand: CommandDefinition<CommandKind.Info> = {
     return memberInfo(
       members.map((member) => {
         return {
-          alias: aliasOf(member.id, aliases) ?? member.displayName,
-          timeZone: utcOffsetLabel(member.timeZone, context.now),
+          alias: aliasOf(member.id, aliases) ?? '',
+          name: member.displayName,
           number: jidDigits(member.id),
+          timeZone: utcOffsetLabel(member.timeZone, context.now),
         };
       }),
     );
