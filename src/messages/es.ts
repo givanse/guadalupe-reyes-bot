@@ -28,20 +28,21 @@ export const RELATIVE_DATE_WORDS = {
 } as const;
 
 const DATE_PLACEHOLDER = 'yyyy-mm-dd';
+const UTC_OFFSET_PLACEHOLDER = 'UTC+0';
 
 const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: '!listo',
   [CommandKind.Streak]: '!racha',
   [CommandKind.Ranking]: '!ranking',
   [CommandKind.RankingCsv]: '!ranking-csv',
-  [CommandKind.TimeZone]: '!zona zona_horaria',
+  [CommandKind.TimeZone]: `!zona ${UTC_OFFSET_PLACEHOLDER}`,
   [CommandKind.Help]: '!ayuda',
-  [CommandKind.Alias]: '!alias apodo número\n!alias @persona apodo',
-  [CommandKind.Excuse]: `!excusar @persona ${DATE_PLACEHOLDER}\n!excusar nombre ${DATE_PLACEHOLDER}`,
-  [CommandKind.AddSubmission]: `!agregar @persona ${DATE_PLACEHOLDER}\n!agregar nombre ${DATE_PLACEHOLDER}`,
-  [CommandKind.RemoveSubmission]: `!borrar @persona ${DATE_PLACEHOLDER}\n!borrar nombre ${DATE_PLACEHOLDER}`,
+  [CommandKind.Alias]: '!alias apodo número\n!alias apodo @persona',
+  [CommandKind.Excuse]: `!excusar @persona ${DATE_PLACEHOLDER}\n!excusar alias ${DATE_PLACEHOLDER}`,
+  [CommandKind.AddSubmission]: `!agregar @persona ${DATE_PLACEHOLDER}\n!agregar alias ${DATE_PLACEHOLDER}`,
+  [CommandKind.RemoveSubmission]: `!borrar @persona ${DATE_PLACEHOLDER}\n!borrar alias ${DATE_PLACEHOLDER}`,
   [CommandKind.Info]: '!info',
-  [CommandKind.Attendance]: '!asistencia nombre\n!asistencia @persona',
+  [CommandKind.Attendance]: '!asistencia alias\n!asistencia @persona',
 };
 
 const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
@@ -148,7 +149,7 @@ interface HelpEntry {
 
 const ADMIN_EXTRA_HELP: readonly HelpEntry[] = [
   {
-    syntax: '!zona @persona zona_horaria',
+    syntax: `!zona alias ${UTC_OFFSET_PLACEHOLDER}\n!zona @persona ${UTC_OFFSET_PLACEHOLDER}`,
     description: 'cambia la zona horaria de otra persona',
   },
 ];

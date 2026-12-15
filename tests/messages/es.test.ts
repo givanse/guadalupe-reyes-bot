@@ -71,14 +71,14 @@ describe('help', () => {
         '`!ranking-csv`',
         'la tabla de rachas en un archivo CSV',
         '',
-        '`!zona zona_horaria`',
+        '`!zona UTC+0`',
         'cambia tu zona horaria',
         '',
         '`!alias apodo número`',
-        '`!alias @persona apodo`',
+        '`!alias apodo @persona`',
         'vincula un apodo a tu número, a otro número o a alguien mencionado',
         '',
-        '`!asistencia nombre`',
+        '`!asistencia alias`',
         '`!asistencia @persona`',
         'los días que cumplió o faltó una persona',
         '',
@@ -101,17 +101,22 @@ describe('help', () => {
     const text = help(true, ChatKind.Group);
 
     expect(text).toContain('`!excusar @persona yyyy-mm-dd`');
-    expect(text).toContain('`!excusar nombre yyyy-mm-dd`');
+    expect(text).toContain('`!excusar alias yyyy-mm-dd`');
     expect(text).toContain('`!agregar @persona yyyy-mm-dd`');
-    expect(text).toContain('`!agregar nombre yyyy-mm-dd`');
+    expect(text).toContain('`!agregar alias yyyy-mm-dd`');
     expect(text).toContain('`!borrar @persona yyyy-mm-dd`');
-    expect(text).toContain('`!borrar nombre yyyy-mm-dd`');
+    expect(text).toContain('`!borrar alias yyyy-mm-dd`');
   });
 
-  it('shows the admin form of !zona only to admins', () => {
+  it('shows the admin forms of !zona only to admins', () => {
     expect(help(true, ChatKind.Group)).toContain(
-      '`!zona @persona zona_horaria`\ncambia la zona horaria de otra persona',
+      [
+        '`!zona alias UTC+0`',
+        '`!zona @persona UTC+0`',
+        'cambia la zona horaria de otra persona',
+      ].join('\n'),
     );
+    expect(help(false, ChatKind.Group)).not.toContain('!zona alias');
     expect(help(false, ChatKind.Group)).not.toContain('!zona @persona');
     expect(help(false, ChatKind.Direct)).not.toContain('!zona @persona');
   });

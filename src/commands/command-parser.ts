@@ -80,7 +80,7 @@ function trailingPhoneStart(tokens: readonly string[]): number {
 }
 
 function parseMentionAlias(args: readonly string[]): ArgumentsResult {
-  const aliasTokens = args.slice(1);
+  const aliasTokens = args.slice(0, -1);
   if (aliasTokens.length === 0 || trailingPhoneStart(aliasTokens) === 0) {
     return { ok: false, error: CommandParseError.InvalidAlias };
   }
@@ -99,8 +99,16 @@ function parseAlias(args: readonly string[]): ArgumentsResult {
   if (first === undefined) {
     return { ok: false, error: CommandParseError.MissingArguments };
   }
-  if (first.startsWith(MENTION_PREFIX)) {
+  const last = args.at(-1);
+  if (last !== undefined && last.startsWith(MENTION_PREFIX)) {
     return parseMentionAlias(args);
+  }
+  if (
+    args.some((token) => {
+      return token.startsWith(MENTION_PREFIX);
+    })
+  ) {
+    return { ok: false, error: CommandParseError.InvalidAlias };
   }
   const phoneStart = trailingPhoneStart(args);
   const aliasTokens = args.slice(0, phoneStart);

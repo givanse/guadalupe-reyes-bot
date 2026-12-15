@@ -71,7 +71,7 @@ describe('alias command', () => {
     const phone = harness.memberId('Ana').split('@')[0];
     await harness.say('Beto', '!listo');
 
-    await harness.sayMentioning('Beto', `!alias @${phone} givanse`, 'Ana');
+    await harness.sayMentioning('Beto', `!alias givanse @${phone}`, 'Ana');
 
     expect(harness.lastDirectReply('Beto')).toBe(
       `Listo: "givanse" ahora apunta a +${phone}.`,
@@ -89,7 +89,7 @@ describe('alias command', () => {
 
     await harness.sayMentioning(
       'Beto',
-      '!alias @5215500000001 the red fox',
+      '!alias the red fox @5215500000001',
       'Ana',
     );
     await harness.say('Beto', '!alias the blue fox');
@@ -141,7 +141,7 @@ describe('alias command', () => {
   });
 
   it('asks for a real mention when the @ is not a mention', async () => {
-    await harness.say('Beto', '!alias @gaston givanse');
+    await harness.say('Beto', '!alias givanse @gaston');
 
     expect(harness.lastDirectReply('Beto')).toBe(
       invalidCommand(CommandParseError.MissingMention, CommandKind.Alias),

@@ -355,10 +355,10 @@ describe('parseCommand', () => {
   });
 
   it.each([
-    ['!alias @5215511111111 givanse', 'givanse'],
-    ['!alias @gaston Red   Fox', 'Red Fox'],
-    ['!alias @gaston 🦊 Fox', '🦊 Fox'],
-    ['!alias   @5215511111111   GIVANSE  ', 'GIVANSE'],
+    ['!alias givanse @5215511111111', 'givanse'],
+    ['!alias Red   Fox @gaston', 'Red Fox'],
+    ['!alias 🦊 Fox @gaston', '🦊 Fox'],
+    ['!alias   GIVANSE   @5215511111111  ', 'GIVANSE'],
   ])('parses %s as an alias for a mentioned person', (text, alias) => {
     expect(parseCommand(text)).toEqual({
       kind: CommandParseResultKind.Parsed,
@@ -372,8 +372,9 @@ describe('parseCommand', () => {
 
   it.each([
     '!alias @5215511111111',
-    '!alias @5215511111111 5512345678',
-    '!alias @5215511111111 +55 1234 5678',
+    '!alias 5512345678 @5215511111111',
+    '!alias +55 1234 5678 @5215511111111',
+    '!alias @5215511111111 givanse',
   ])('reports a missing shorthand for the mention in "%s"', (text) => {
     expect(parseCommand(text)).toEqual({
       kind: CommandParseResultKind.Invalid,

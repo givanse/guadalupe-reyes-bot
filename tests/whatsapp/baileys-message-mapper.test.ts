@@ -52,7 +52,7 @@ describe('mapBaileysMessage', () => {
     const mapped = mapBaileysMessage(
       groupMessage({
         extendedTextMessage: {
-          text: '!alias @gaston givanse',
+          text: '!alias givanse @gaston',
           contextInfo: { mentionedJid: [SENDER, lid, unknownLid] },
         },
       }),

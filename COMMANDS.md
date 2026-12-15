@@ -20,16 +20,16 @@ la tabla de rachas
 
 la tabla de rachas en un archivo CSV
 
-`!zona zona_horaria`
+`!zona UTC+0`
 
 cambia tu zona horaria
 
 `!alias apodo número`
-`!alias @persona apodo`
+`!alias apodo @persona`
 
 vincula un apodo a tu número, a otro número o a alguien mencionado
 
-`!asistencia nombre`
+`!asistencia alias`
 `!asistencia @persona`
 
 los días que cumplió o faltó una persona
@@ -41,17 +41,17 @@ esta ayuda
 ## Para administradores
 
 `!excusar @persona yyyy-mm-dd`
-`!excusar nombre yyyy-mm-dd`
+`!excusar alias yyyy-mm-dd`
 
 excusa un día sin romper la racha
 
 `!agregar @persona yyyy-mm-dd`
-`!agregar nombre yyyy-mm-dd`
+`!agregar alias yyyy-mm-dd`
 
 registra un día a mano
 
 `!borrar @persona yyyy-mm-dd`
-`!borrar nombre yyyy-mm-dd`
+`!borrar alias yyyy-mm-dd`
 
 borra el registro de un día
 
@@ -59,6 +59,7 @@ borra el registro de un día
 
 lista los miembros con su alias, zona horaria y número
 
-`!zona @persona zona_horaria`
+`!zona alias UTC+0`
+`!zona @persona UTC+0`
 
 cambia la zona horaria de otra persona
