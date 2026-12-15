@@ -28,7 +28,24 @@ describe('aliases repository', () => {
       alias: 'Red Fox 🦊',
       phone: '5215511111111',
     });
-    expect(repositories.aliases.findByAlias('red fox 🦊')).toBeUndefined();
+  });
+
+  it('finds an alias case-insensitively and returns the stored casing', () => {
+    repositories.aliases.set('Red Fox 🦊', '5215511111111');
+
+    expect(repositories.aliases.findByAlias('red fox 🦊')).toEqual({
+      alias: 'Red Fox 🦊',
+      phone: '5215511111111',
+    });
+  });
+
+  it('replaces the stored casing when the same alias is set again differently', () => {
+    repositories.aliases.set('Red Fox', '5215511111111');
+    repositories.aliases.set('red fox', '5215511111111');
+
+    expect(repositories.aliases.list()).toEqual([
+      { alias: 'red fox', phone: '5215511111111' },
+    ]);
   });
 
   it('lists every alias in alphabetical order', () => {

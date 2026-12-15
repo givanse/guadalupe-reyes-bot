@@ -1,4 +1,4 @@
-import { and, asc, eq, ne } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import type {
   AliasRecord,
   AliasesRepository,
@@ -12,7 +12,11 @@ export function createAliasesRepository(
   const { orm } = database;
 
   function findByAlias(alias: string): AliasRecord | undefined {
-    const row = orm.select().from(aliases).where(eq(aliases.alias, alias)).get();
+    const row = orm
+      .select()
+      .from(aliases)
+      .where(sql`${aliases.alias} = ${alias} collate nocase`)
+      .get();
     if (row === undefined) {
       return undefined;
     }
@@ -21,8 +25,21 @@ export function createAliasesRepository(
 
   function set(alias: string, phone: string): void {
     orm.transaction((tx) => {
+      const prior = tx
+        .select()
+        .from(aliases)
+        .where(sql`${aliases.alias} = ${alias} collate nocase`)
+        .get();
+      if (prior !== undefined && prior.alias !== alias) {
+        tx.delete(aliases).where(eq(aliases.alias, prior.alias)).run();
+      }
       tx.delete(aliases)
-        .where(and(eq(aliases.phone, phone), ne(aliases.alias, alias)))
+        .where(
+          and(
+            eq(aliases.phone, phone),
+            sql`${aliases.alias} != ${alias} collate nocase`,
+          ),
+        )
         .run();
       tx.insert(aliases)
         .values({ alias, phone })

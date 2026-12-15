@@ -8,8 +8,6 @@ import { createHarness } from './harness.js';
 import type { Harness } from './harness.js';
 
 const NOW = new Date('2026-12-12T12:00:00.000Z');
-const REFUSED =
-  'El apodo "rojo" ya apunta a otro número. Solo un administrador puede cambiarlo.';
 
 describe('alias command', () => {
   let harness: Harness;
@@ -36,11 +34,26 @@ describe('alias command', () => {
     );
   });
 
+  it('matches an alias in a command without regard to case', async () => {
+    await harness.say('Ana', '!alias Red Fox');
+    await harness.say('Admin', '!excusar red fox hoy');
+
+    expect(harness.lastDirectReply('Admin')).toBe(
+      'Listo: Ana queda excusado el 2026-12-12. Su racha no se rompe.',
+    );
+
+    await harness.say('Ana', '!ranking');
+
+    expect(harness.lastGroupReply()).toContain('Red Fox');
+  });
+
   it('refuses a non-admin retarget and lets an admin change it', async () => {
     await harness.say('Ana', '!alias rojo');
-    await harness.say('Beto', '!alias rojo');
+    await harness.say('Beto', '!alias ROJO');
 
-    expect(harness.lastReply()).toBe(REFUSED);
+    expect(harness.lastReply()).toBe(
+      'El apodo "ROJO" ya apunta a otro número. Solo un administrador puede cambiarlo.',
+    );
 
     await harness.say('Admin', '!excusar rojo hoy');
 
