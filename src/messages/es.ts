@@ -27,7 +27,7 @@ export const RELATIVE_DATE_WORDS = {
   yesterday: 'ayer',
 } as const;
 
-const DATE_PLACEHOLDER = 'fecha';
+const DATE_PLACEHOLDER = 'yyyy-mm-dd';
 
 const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: '!listo',

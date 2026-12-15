@@ -97,6 +97,17 @@ describe('help', () => {
     );
   });
 
+  it('shows yyyy-mm-dd as the date format on admin member-date commands', () => {
+    const text = help(true, ChatKind.Group);
+
+    expect(text).toContain('`!excusar @persona yyyy-mm-dd`');
+    expect(text).toContain('`!excusar nombre yyyy-mm-dd`');
+    expect(text).toContain('`!agregar @persona yyyy-mm-dd`');
+    expect(text).toContain('`!agregar nombre yyyy-mm-dd`');
+    expect(text).toContain('`!borrar @persona yyyy-mm-dd`');
+    expect(text).toContain('`!borrar nombre yyyy-mm-dd`');
+  });
+
   it('shows the admin form of !zona only to admins', () => {
     expect(help(true, ChatKind.Group)).toContain(
       '`!zona @persona zona_horaria`\ncambia la zona horaria de otra persona',
