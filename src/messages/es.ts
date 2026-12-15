@@ -52,8 +52,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.RankingCsv]: 'la tabla de rachas en un archivo CSV',
   [CommandKind.TimeZone]: 'cambia tu zona horaria',
   [CommandKind.Help]: 'esta ayuda',
-  [CommandKind.Alias]:
-    'vincula un apodo a tu número, a otro número o a alguien mencionado',
+  [CommandKind.Alias]: 'vincula un apodo a tu número, a otro número o a alguien mencionado',
   [CommandKind.Excuse]: 'excusa un día sin romper la racha',
   [CommandKind.AddSubmission]: 'registra un día a mano',
   [CommandKind.RemoveSubmission]: 'borra el registro de un día',
