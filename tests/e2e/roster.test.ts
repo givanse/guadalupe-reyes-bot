@@ -24,8 +24,11 @@ describe('group roster', () => {
     expect(harness.lastGroupReply()).toBe(
       [
         '🏆 Ranking – día 1 / 26',
-        `1. 0 total 0 racha ${harness.phone('Ana')}`,
-        `2. 0 total 0 racha ${harness.phone('Beto')}`,
+        '```',
+        '    ✅  🔥',
+        ` 1  0   0  ${harness.phone('Ana')}`,
+        ` 2  0   0  ${harness.phone('Beto')}`,
+        '```',
       ].join('\n'),
     );
   });
@@ -35,15 +38,13 @@ describe('group roster', () => {
     await harness.say('Beto', '!listo');
     await harness.say('Beto', '!ranking');
 
-    expect(harness.lastGroupReply().split('\n')[2]).toMatch(
-      /^2\. 0 total 0 racha \d+$/,
-    );
+    expect(harness.lastGroupReply()).toMatch(/^ 2 {2}0 {3}0 {2}\d+$/m);
 
     await harness.say('Ana', 'hola a todos');
     await harness.say('Ana', '!ranking');
 
     expect(harness.lastGroupReply()).toContain(
-      `0 total 0 racha ${harness.phone('Ana')}`,
+      ` 0   0  ${harness.phone('Ana')}`,
     );
   });
 
@@ -54,7 +55,7 @@ describe('group roster', () => {
     await harness.say('Beto', '!ranking');
 
     expect(harness.lastGroupReply()).toContain(
-      `1. 1 total 1 racha ${harness.phone('Ana')}`,
+      ` 1  1   1  ${harness.phone('Ana')}`,
     );
     expect(harness.lastGroupReply()).not.toContain('Another Name');
   });
@@ -64,7 +65,7 @@ describe('group roster', () => {
     await harness.say('Beto', '!ranking');
 
     expect(harness.lastGroupReply()).toContain(
-      `0 total 0 racha ${harness.phone('Ceci')}`,
+      ` 0   0  ${harness.phone('Ceci')}`,
     );
   });
 
@@ -75,7 +76,7 @@ describe('group roster', () => {
     await harness.say('Ana', '!ranking');
 
     expect(harness.lastGroupReply()).toContain(
-      `0 total 0 racha ${harness.phone('Dani')}`,
+      ` 0   0  ${harness.phone('Dani')}`,
     );
   });
 });

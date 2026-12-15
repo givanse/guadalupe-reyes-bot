@@ -46,9 +46,12 @@ describe('streaks', () => {
     expect(harness.lastReply()).toBe(
       [
         '🏆 Ranking – día 1 / 26',
-        `1. 3 total 3 racha ${harness.phone('Ana')}`,
-        `2. 2 total 2 racha ${harness.phone('Ceci')}`,
-        `3. 2 total 1 racha ${harness.phone('Beto')}`,
+        '```',
+        '    ✅  🔥',
+        ` 1  3   3  ${harness.phone('Ana')}`,
+        ` 2  2   2  ${harness.phone('Ceci')}`,
+        ` 3  2   1  ${harness.phone('Beto')}`,
+        '```',
       ].join('\n'),
     );
   });

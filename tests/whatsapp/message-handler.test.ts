@@ -322,8 +322,8 @@ describe('message handler', () => {
     await handle(message({ text: '!ranking' }));
 
     expect(repositories.members.findById(BETO)?.displayName).toBe('Beto');
-    expect(lastReply()).toContain(`1. 1 total 1 racha ${jidDigits(ANA)}`);
-    expect(lastReply()).toContain(`2. 0 total 0 racha ${jidDigits(BETO)}`);
+    expect(lastReply()).toContain(` 1  1   1  ${jidDigits(ANA)}`);
+    expect(lastReply()).toContain(` 2  0   0  ${jidDigits(BETO)}`);
   });
 
   it('records a late message on the local day of sentAt, not the clock', async () => {

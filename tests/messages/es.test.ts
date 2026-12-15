@@ -10,7 +10,9 @@ import {
   help,
   invalidCommand,
   noAttendanceYet,
+  NO_MEMBERS_YET,
   plural,
+  ranking,
   streakStatus,
   timeZoneChanged,
   timeZoneLabel,
@@ -23,7 +25,12 @@ import {
   CommandKind,
   CommandParseError,
 } from '../../src/types/command-types.js';
-import type { LocalDate } from '../../src/types/identifiers.js';
+import type {
+  LocalDate,
+  MemberId,
+  TimeZoneId,
+} from '../../src/types/identifiers.js';
+import type { RankingEntry } from '../../src/types/stats-types.js';
 import { ChatKind } from '../../src/types/whatsapp-types.js';
 
 describe('help', () => {
@@ -246,5 +253,112 @@ describe('attendance', () => {
     expect(noAttendanceYet('Ana')).toBe(
       'Ana todavía no tiene días registrados.',
     );
+  });
+});
+
+function rankingEntry(
+  label: string,
+  total: number,
+  current: number,
+): RankingEntry {
+  return {
+    member: {
+      id: 'x@s.whatsapp.net' as MemberId,
+      displayName: label,
+      timeZone: 'UTC' as TimeZoneId,
+    },
+    label,
+    current,
+    longest: current,
+    total,
+    submittedToday: false,
+  };
+}
+
+describe('ranking', () => {
+  it('returns the empty-roster message with no table', () => {
+    expect(ranking([], 4)).toBe(NO_MEMBERS_YET);
+  });
+
+  it('renders a monospace table with emoji columns and padded ranks', () => {
+    const text = ranking(
+      [
+        rankingEntry('el zorro gris', 3, 3),
+        rankingEntry('red fox', 3, 3),
+        rankingEntry('White Mouse', 3, 3),
+        rankingEntry('berita', 3, 3),
+        rankingEntry('batman', 3, 3),
+        rankingEntry('Güeris', 3, 3),
+        rankingEntry('goita', 3, 3),
+        rankingEntry('master', 3, 3),
+        rankingEntry('raccoon', 3, 3),
+        rankingEntry('rata blanca', 3, 3),
+        rankingEntry('chichitón', 2, 2),
+        rankingEntry('tortuguita', 2, 2),
+        rankingEntry('splinter', 2, 2),
+        rankingEntry('slappy', 2, 2),
+        rankingEntry('magic owl', 2, 2),
+        rankingEntry('Gastón', 2, 1),
+        rankingEntry('little neck', 1, 1),
+        rankingEntry('richard', 1, 0),
+      ],
+      4,
+    );
+
+    expect(text).toBe(
+      [
+        '🏆 Ranking – día 4 / 26',
+        '```',
+        '    ✅  🔥',
+        ' 1  3   3  el zorro gris',
+        ' 2  3   3  red fox',
+        ' 3  3   3  White Mouse',
+        ' 4  3   3  berita',
+        ' 5  3   3  batman',
+        ' 6  3   3  Güeris',
+        ' 7  3   3  goita',
+        ' 8  3   3  master',
+        ' 9  3   3  raccoon',
+        '10  3   3  rata blanca',
+        '11  2   2  chichitón',
+        '12  2   2  tortuguita',
+        '13  2   2  splinter',
+        '14  2   2  slappy',
+        '15  2   2  magic owl',
+        '16  2   1  Gastón',
+        '17  1   1  little neck',
+        '18  1   0  richard',
+        '```',
+      ].join('\n'),
+    );
+    expect(text).not.toMatch(/total|racha|nombre/);
+    expect(text).not.toMatch(/\d+\./);
+  });
+
+  it('widens stat columns when a total or streak needs two digits', () => {
+    expect(
+      ranking([rankingEntry('ana', 26, 10), rankingEntry('beto', 3, 1)], 4),
+    ).toBe(
+      [
+        '🏆 Ranking – día 4 / 26',
+        '```',
+        '    ✅   🔥',
+        ' 1  26   10  ana',
+        ' 2   3    1  beto',
+        '```',
+      ].join('\n'),
+    );
+  });
+
+  it('widens the position column from the roster size', () => {
+    const entries = Array.from({ length: 100 }, (_unused, index) => {
+      return rankingEntry(`p${index + 1}`, 1, 1);
+    });
+    const lines = ranking(entries, 4).split('\n');
+
+    expect(lines[2]).toBe('     ✅  🔥');
+    expect(lines[3]).toBe('  1  1   1  p1');
+    expect(lines[102]).toBe('100  1   1  p100');
+    expect(lines.at(-1)).toBe('```');
   });
 });
