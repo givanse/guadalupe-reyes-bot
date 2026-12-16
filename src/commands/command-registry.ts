@@ -16,12 +16,14 @@ import { helpCommand } from './handlers/help.js';
 import { rankingCommand } from './handlers/ranking.js';
 import { rankingCsvCommand } from './handlers/ranking-csv.js';
 import { streakCommand } from './handlers/streak.js';
+import { summaryCommand } from './handlers/summary.js';
 import { timeZoneCommand } from './handlers/timezone.js';
 
 export const commandRegistry: CommandRegistry = {
   [CommandKind.CheckIn]: checkInCommand,
   [CommandKind.Streak]: streakCommand,
   [CommandKind.Ranking]: rankingCommand,
+  [CommandKind.Summary]: summaryCommand,
   [CommandKind.RankingCsv]: rankingCsvCommand,
   [CommandKind.TimeZone]: timeZoneCommand,
   [CommandKind.Help]: helpCommand,

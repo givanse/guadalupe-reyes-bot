@@ -7,6 +7,7 @@ export enum CommandKind {
   CheckIn = 'check_in',
   Streak = 'streak',
   Ranking = 'ranking',
+  Summary = 'summary',
   RankingCsv = 'ranking_csv',
   TimeZone = 'timezone',
   Help = 'help',
@@ -83,6 +84,7 @@ export interface CommandArguments {
   [CommandKind.CheckIn]: NoArguments;
   [CommandKind.Streak]: NoArguments;
   [CommandKind.Ranking]: NoArguments;
+  [CommandKind.Summary]: NoArguments;
   [CommandKind.RankingCsv]: NoArguments;
   [CommandKind.TimeZone]: TimeZoneArguments;
   [CommandKind.Help]: NoArguments;

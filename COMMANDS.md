@@ -16,6 +16,10 @@ tu racha actual, por mensaje privado
 
 la tabla de rachas
 
+`!resumen`
+
+el resumen del día por zona horaria
+
 `!ranking-csv`
 
 la tabla de rachas en un archivo CSV

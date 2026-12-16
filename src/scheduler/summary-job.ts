@@ -1,23 +1,18 @@
 import cron from 'node-cron';
 import type { Clock } from '../clock.js';
 import { loadSnapshots } from '../commands/handlers/ranking.js';
+import { buildSummaryText } from '../commands/handlers/summary.js';
 import type { Config } from '../config.js';
 import type { Repositories } from '../db/create-repositories.js';
-import { buildDailyStatus, buildRanking } from '../domain/stats.js';
-import { utcOffsetLabel } from '../domain/utc-offset.js';
 import type { Logger } from '../logger.js';
-import { summary } from '../messages/es.js';
 import type { TimeZoneId } from '../types/identifiers.js';
-import type { MemberSnapshot } from '../types/stats-types.js';
 import type { WhatsAppTransport } from '../types/whatsapp-types.js';
-
-const TOP_STREAKS = 3;
 
 export interface SummaryDeps {
   repositories: Repositories;
   clock: Clock;
   sender: Pick<WhatsAppTransport, 'sendText'>;
-  config: Pick<Config, 'groupId' | 'summaryTimeZone'>;
+  config: Pick<Config, 'groupId'>;
   logger: Logger;
 }
 
@@ -30,25 +25,6 @@ export interface ScheduledSummary {
   stop(): void;
 }
 
-export function buildSummaryText(
-  snapshots: readonly MemberSnapshot[],
-  now: Date,
-  summaryTimeZone: TimeZoneId,
-): string {
-  const status = buildDailyStatus(snapshots, now);
-  const topStreaks = buildRanking(snapshots, now)
-    .filter((entry) => {
-      return entry.current > 0;
-    })
-    .slice(0, TOP_STREAKS);
-  return summary(
-    status.done,
-    status.pending,
-    topStreaks,
-    utcOffsetLabel(summaryTimeZone, now),
-  );
-}
-
 export async function runSummary(deps: SummaryDeps): Promise<void> {
   const snapshots = loadSnapshots(deps.repositories);
   if (snapshots.length === 0) {
@@ -57,11 +33,7 @@ export async function runSummary(deps: SummaryDeps): Promise<void> {
   }
   await deps.sender.sendText(
     deps.config.groupId,
-    buildSummaryText(
-      snapshots,
-      deps.clock.now(),
-      deps.config.summaryTimeZone,
-    ),
+    buildSummaryText(snapshots, deps.clock.now()),
   );
   deps.logger.info({ members: snapshots.length }, 'posted daily summary');
 }

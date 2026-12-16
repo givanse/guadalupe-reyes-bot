@@ -66,6 +66,7 @@ describe('parseCommand', () => {
   it.each([
     ['!racha', CommandKind.Streak],
     ['!ranking', CommandKind.Ranking],
+    ['!resumen', CommandKind.Summary],
     ['!ayuda', CommandKind.Help],
   ])('parses %s', (text, kind) => {
     expect(parseCommand(text)).toEqual({

@@ -21,3 +21,11 @@ export interface DailyStatus {
   done: RankingEntry[];
   pending: RankingEntry[];
 }
+
+export interface ZoneSummary {
+  offsetLabel: string;
+  day: number;
+  hoursLeft: number;
+  done: RankingEntry[];
+  pending: RankingEntry[];
+}

@@ -4,13 +4,14 @@ import { AttendanceStatus } from '../types/attendance-types.js';
 import type { AttendanceDay } from '../types/attendance-types.js';
 import { CommandKind, CommandParseError } from '../types/command-types.js';
 import type { LocalDate, TimeZoneId } from '../types/identifiers.js';
-import type { RankingEntry } from '../types/stats-types.js';
+import type { RankingEntry, ZoneSummary } from '../types/stats-types.js';
 import { ChatKind } from '../types/whatsapp-types.js';
 
 export const COMMAND_NAMES: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: 'listo',
   [CommandKind.Streak]: 'racha',
   [CommandKind.Ranking]: 'ranking',
+  [CommandKind.Summary]: 'resumen',
   [CommandKind.RankingCsv]: 'ranking-csv',
   [CommandKind.TimeZone]: 'zona',
   [CommandKind.Help]: 'ayuda',
@@ -34,6 +35,7 @@ const COMMAND_SYNTAX: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: '!listo',
   [CommandKind.Streak]: '!racha',
   [CommandKind.Ranking]: '!ranking',
+  [CommandKind.Summary]: '!resumen',
   [CommandKind.RankingCsv]: '!ranking-csv',
   [CommandKind.TimeZone]: `!zona ${UTC_OFFSET_PLACEHOLDER}`,
   [CommandKind.Help]: '!ayuda',
@@ -49,6 +51,7 @@ const COMMAND_DESCRIPTIONS: Record<CommandKind, string> = {
   [CommandKind.CheckIn]: 'registra tu ejercicio de hoy',
   [CommandKind.Streak]: 'tu racha actual, por mensaje privado',
   [CommandKind.Ranking]: 'la tabla de rachas',
+  [CommandKind.Summary]: 'el resumen del día por zona horaria',
   [CommandKind.RankingCsv]: 'la tabla de rachas en un archivo CSV',
   [CommandKind.TimeZone]: 'cambia tu zona horaria',
   [CommandKind.Help]: 'esta ayuda',
@@ -64,6 +67,7 @@ const MEMBER_COMMANDS = [
   CommandKind.CheckIn,
   CommandKind.Streak,
   CommandKind.Ranking,
+  CommandKind.Summary,
   CommandKind.RankingCsv,
   CommandKind.TimeZone,
   CommandKind.Alias,
@@ -81,13 +85,6 @@ const ADMIN_COMMANDS = [
 export const ADMIN_ONLY = 'Ese comando es solo para administradores.';
 
 export const NO_MEMBERS_YET = 'Todavía no hay nadie registrado.';
-
-export const NO_STREAKS_YET =
-  'Nadie tiene racha todavía. ¡Hoy es buen día para empezar!';
-
-export const SUMMARY_NOBODY_DONE = 'Nadie ha reportado todavía.';
-
-export const SUMMARY_NOBODY_PENDING = '¡Todos cumplieron hoy! 🎉';
 
 export function plural(
   count: number,
@@ -404,45 +401,35 @@ export function ranking(entries: readonly RankingEntry[], day: number): string {
   ].join('\n');
 }
 
-export function summary(
-  done: readonly RankingEntry[],
-  pending: readonly RankingEntry[],
-  topStreaks: readonly RankingEntry[],
-  timeZoneLabel: string,
-): string {
-  const memberCount = done.length + pending.length;
-  const doneLines =
-    done.length === 0
-      ? [SUMMARY_NOBODY_DONE]
-      : done.map((entry) => {
-          return `• ${entry.label} (${days(entry.current)})`;
-        });
-  const pendingLine =
-    pending.length === 0
-      ? SUMMARY_NOBODY_PENDING
-      : pending
-          .map((entry) => {
-            return entry.label;
-          })
-          .join(', ');
-  const topLines =
-    topStreaks.length === 0
-      ? [NO_STREAKS_YET]
-      : topStreaks.map((entry, index) => {
-          return `${index + 1}. ${entry.label}: ${days(entry.current)}`;
-        });
-  return [
-    `📋 Resumen del día – ${timeZoneLabel}`,
-    '',
-    `✅ Ya cumplieron (${done.length} de ${memberCount}):`,
-    ...doneLines,
-    '',
-    '⏳ Pendientes:',
-    pendingLine,
-    '',
-    '🔥 Mejores rachas:',
-    ...topLines,
-  ].join('\n');
+function hoursLeftLine(hours: number): string {
+  const verb = hours === 1 ? 'queda' : 'quedan';
+  return `⏳ Les ${verb} ${plural(hours, 'hora', 'horas')}:`;
+}
+
+function zoneSummaryBlock(zone: ZoneSummary): string[] {
+  const memberCount = zone.done.length + zone.pending.length;
+  const lines = [
+    `\`${zone.offsetLabel}\` Día ${zone.day}`,
+    `✅ Ya cumplieron (${zone.done.length} de ${memberCount})`,
+  ];
+  if (zone.pending.length > 0) {
+    lines.push(
+      hoursLeftLine(zone.hoursLeft),
+      zone.pending
+        .map((entry) => {
+          return entry.label;
+        })
+        .join(', '),
+    );
+  }
+  return lines;
+}
+
+export function summary(zones: readonly ZoneSummary[]): string {
+  const blocks = zones.map((zone) => {
+    return zoneSummaryBlock(zone).join('\n');
+  });
+  return ['📋 Resumen del día', ...blocks].join('\n\n');
 }
 
 export function aliasPointsTo(alias: string, phone: string): string {

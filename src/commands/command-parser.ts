@@ -228,6 +228,7 @@ function parseArguments(
     case CommandKind.CheckIn:
     case CommandKind.Streak:
     case CommandKind.Ranking:
+    case CommandKind.Summary:
     case CommandKind.RankingCsv:
     case CommandKind.Info:
     case CommandKind.Help: {

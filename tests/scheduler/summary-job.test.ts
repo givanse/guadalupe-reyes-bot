@@ -10,8 +10,8 @@ import {
   parseLocalDate,
   parseTimeZoneId,
 } from '../../src/domain/identifiers.js';
+import { buildSummaryText } from '../../src/commands/handlers/summary.js';
 import {
-  buildSummaryText,
   runSummary,
   scheduleSummary,
 } from '../../src/scheduler/summary-job.js';
@@ -81,68 +81,48 @@ describe('buildSummaryText', () => {
   const ana = member('5215511111111@s.whatsapp.net', 'Ana');
   const beto = member('5215522222222@s.whatsapp.net', 'Beto');
   const carla = member('5215533333333@s.whatsapp.net', 'Carla');
-  const dani = member('5215544444444@s.whatsapp.net', 'Dani');
   const kenji = member('819011111111@s.whatsapp.net', 'Kenji', TOKYO);
 
-  it('lists who is done with streaks, who is pending and the top 3 streaks', () => {
+  it('summarizes one block per time zone with counts and hours left', () => {
     const text = buildSummaryText(
       [
-        snapshot(ana, ['2026-12-10', '2026-12-11', '2026-12-12']),
-        snapshot(beto, [
-          '2026-12-08',
-          '2026-12-09',
-          '2026-12-10',
-          '2026-12-11',
-        ]),
-        snapshot(carla, ['2026-12-12']),
-        snapshot(dani, ['2026-12-11', '2026-12-12']),
+        snapshot(ana, ['2026-12-12']),
+        snapshot(beto, []),
+        snapshot(carla, []),
+        snapshot(kenji, ['2026-12-13']),
       ],
       now,
-      MEXICO,
     );
 
-    expect(text).toContain('📋 Resumen del día – UTC-6');
-
-    const done = section(text, '✅');
-    expect(done).toContain('3 de 4');
-    expect(done).toContain('Ana (3 días)');
-    expect(done).toContain('Carla (1 día)');
-    expect(done).toContain('Dani (2 días)');
-    expect(done).not.toContain('Beto');
-
-    const pending = section(text, '⏳');
-    expect(pending).toContain('Beto');
-    expect(pending).not.toMatch(/Ana|Carla|Dani/);
-
-    const top = section(text, '🔥').split('\n').slice(1);
-    expect(top).toEqual([
-      '1. Beto: 4 días',
-      '2. Ana: 3 días',
-      '3. Dani: 2 días',
-    ]);
+    expect(text).toBe(
+      [
+        '📋 Resumen del día',
+        '',
+        '`UTC-6` Día 1',
+        '✅ Ya cumplieron (1 de 3)',
+        '⏳ Les quedan 12 horas:',
+        'Beto, Carla',
+        '',
+        '`UTC+9` Día 2',
+        '✅ Ya cumplieron (1 de 1)',
+      ].join('\n'),
+    );
   });
 
-  it('uses each member zone to decide what today is', () => {
+  it('scores each member on their own local today', () => {
     const text = buildSummaryText(
       [snapshot(ana, ['2026-12-12']), snapshot(kenji, ['2026-12-12'])],
       now,
-      MEXICO,
     );
 
-    expect(section(text, '✅')).toContain('Ana');
-    expect(section(text, '⏳')).toContain('Kenji');
+    expect(section(text, '`UTC-6`')).toContain('✅ Ya cumplieron (1 de 1)');
+    expect(section(text, '`UTC+9`')).toContain('Kenji');
   });
 
-  it('leaves out members without a current streak from the top', () => {
-    const text = buildSummaryText(
-      [snapshot(ana, []), snapshot(beto, [])],
-      now,
-      MEXICO,
-    );
+  it('does not list the best streaks', () => {
+    const text = buildSummaryText([snapshot(ana, ['2026-12-12'])], now);
 
-    const top = section(text, '🔥');
-    expect(top).not.toMatch(/Ana|Beto/);
-    expect(section(text, '⏳')).toContain('Ana, Beto');
+    expect(text).not.toContain('Mejores rachas');
   });
 });
 
@@ -170,7 +150,7 @@ describe('runSummary', () => {
       repositories,
       clock,
       sender,
-      config: { groupId: GROUP, summaryTimeZone: MEXICO },
+      config: { groupId: GROUP },
       logger: pino({ level: 'silent' }),
     };
   });
@@ -195,17 +175,17 @@ describe('runSummary', () => {
     expect(sender.sent).toHaveLength(1);
     expect(sender.sent[0]?.chatId).toBe(GROUP);
     const text = sender.sent[0]?.text ?? '';
-    expect(text).toContain('📋 Resumen del día – UTC-6');
-    expect(section(text, '✅')).toContain('5215511111111 (1 día)');
-    expect(section(text, '⏳')).toContain('5215522222222');
+    expect(text).toContain('📋 Resumen del día');
+    expect(section(text, '`UTC-6`')).toContain('✅ Ya cumplieron (1 de 2)');
+    expect(section(text, '`UTC-6`')).toContain('5215522222222');
   });
 
-  it('uses a registered alias in the posted summary', async () => {
-    const ana = register('5215511111111@s.whatsapp.net', 'Ana');
-    register('5215522222222@s.whatsapp.net', 'Beto');
+  it('uses a registered alias for pending members in the posted summary', async () => {
+    register('5215511111111@s.whatsapp.net', 'Ana');
+    const beto = register('5215522222222@s.whatsapp.net', 'Beto');
     repositories.aliases.set('Red Fox', '5215511111111');
     repositories.submissions.record({
-      memberId: ana,
+      memberId: beto,
       localDate: day('2026-12-12'),
       messageId: asMessageId('m1'),
       submittedAt: clock.now(),
@@ -214,8 +194,8 @@ describe('runSummary', () => {
     await runSummary(deps);
 
     const text = sender.sent[0]?.text ?? '';
-    expect(section(text, '✅')).toContain('Red Fox (1 día)');
-    expect(section(text, '⏳')).toContain('5215522222222');
+    expect(section(text, '⏳')).toContain('Red Fox');
+    expect(text).not.toContain('5215511111111');
   });
 
   it('does not post when the group has no members', async () => {

@@ -43,24 +43,21 @@ describe('daily summary', () => {
 
     expect(harness.replies().slice(before)).toEqual([
       [
-        '📋 Resumen del día – UTC-6',
+        '📋 Resumen del día',
         '',
-        '✅ Ya cumplieron (1 de 2):',
-        `• ${harness.phone('Ana')} (2 días)`,
+        '`UTC+0` Día 1',
+        '✅ Ya cumplieron (1 de 1)',
         '',
-        '⏳ Pendientes:',
+        '`UTC+4` Día 2',
+        '✅ Ya cumplieron (0 de 1)',
+        '⏳ Les quedan 24 horas:',
         harness.phone('Beto'),
-        '',
-        '🔥 Mejores rachas:',
-        `1. ${harness.phone('Ana')}: 2 días`,
-        `2. ${harness.phone('Beto')}: 1 día`,
       ].join('\n'),
     ]);
   });
 
-  it('shows registered aliases in the summary', async () => {
+  it('shows registered aliases for pending members in the summary', async () => {
     harness.clock.set(new Date('2026-12-12T18:00:00.000Z'));
-    await harness.say('Ana', '!listo');
     await harness.say('Ana', '!alias Red Fox');
     await harness.say('Beto', '!listo');
 
@@ -69,18 +66,12 @@ describe('daily summary', () => {
 
     expect(harness.replies().slice(before)).toEqual([
       [
-        '📋 Resumen del día – UTC-6',
+        '📋 Resumen del día',
         '',
-        '✅ Ya cumplieron (2 de 2):',
-        '• Red Fox (1 día)',
-        `• ${harness.phone('Beto')} (1 día)`,
-        '',
-        '⏳ Pendientes:',
-        '¡Todos cumplieron hoy! 🎉',
-        '',
-        '🔥 Mejores rachas:',
-        '1. Red Fox: 1 día',
-        `2. ${harness.phone('Beto')}: 1 día`,
+        '`UTC+0` Día 1',
+        '✅ Ya cumplieron (1 de 2)',
+        '⏳ Les quedan 6 horas:',
+        'Red Fox',
       ].join('\n'),
     ]);
   });
@@ -111,18 +102,32 @@ describe('daily summary', () => {
 
     expect(harness.replies().slice(before)).toEqual([
       [
-        '📋 Resumen del día – UTC-6',
+        '📋 Resumen del día',
         '',
-        '✅ Ya cumplieron (1 de 3):',
-        `• ${harness.phone('Ana')} (1 día)`,
-        '',
-        '⏳ Pendientes:',
+        '`UTC+0` Día 1',
+        '✅ Ya cumplieron (1 de 3)',
+        '⏳ Les quedan 6 horas:',
         `${harness.phone('Beto')}, ${harness.phone('Carla')}`,
-        '',
-        '🔥 Mejores rachas:',
-        `1. ${harness.phone('Ana')}: 1 día`,
-        `2. ${harness.phone('Beto')}: 1 día`,
       ].join('\n'),
     ]);
+  });
+
+  it('!resumen answers in the group with the current summary', async () => {
+    harness.clock.set(new Date('2026-12-12T18:00:00.000Z'));
+    await harness.say('Ana', '!listo');
+    await harness.say('Beto', 'hola');
+
+    await harness.say('Beto', '!resumen');
+
+    expect(harness.lastGroupReply()).toBe(
+      [
+        '📋 Resumen del día',
+        '',
+        '`UTC+0` Día 1',
+        '✅ Ya cumplieron (1 de 2)',
+        '⏳ Les quedan 6 horas:',
+        harness.phone('Beto'),
+      ].join('\n'),
+    );
   });
 });
