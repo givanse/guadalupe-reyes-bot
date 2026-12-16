@@ -45,13 +45,11 @@ describe('daily summary', () => {
       [
         '📋 Resumen del día',
         '',
-        '`UTC+0` Día 1',
-        '✅ Ya cumplieron (1 de 1)',
+        'Día 1 `UTC+0` 💪 1/1',
         '',
-        '`UTC+4` Día 2',
-        '✅ Ya cumplieron (0 de 1)',
-        '⏳ Les quedan 24 horas:',
-        harness.phone('Beto'),
+        'Día 2 `UTC+4` 24hrs restantes',
+        '💪 0/1 ya cumplieron',
+        `⏳ faltan: ${harness.phone('Beto')}`,
       ].join('\n'),
     ]);
   });
@@ -68,10 +66,9 @@ describe('daily summary', () => {
       [
         '📋 Resumen del día',
         '',
-        '`UTC+0` Día 1',
-        '✅ Ya cumplieron (1 de 2)',
-        '⏳ Les quedan 6 horas:',
-        'Red Fox',
+        'Día 1 `UTC+0` 6hrs restantes',
+        '💪 1/2 ya cumplieron',
+        '⏳ faltan: Red Fox',
       ].join('\n'),
     ]);
   });
@@ -104,10 +101,9 @@ describe('daily summary', () => {
       [
         '📋 Resumen del día',
         '',
-        '`UTC+0` Día 1',
-        '✅ Ya cumplieron (1 de 3)',
-        '⏳ Les quedan 6 horas:',
-        `${harness.phone('Beto')}, ${harness.phone('Carla')}`,
+        'Día 1 `UTC+0` 6hrs restantes',
+        '💪 1/3 ya cumplieron',
+        `⏳ faltan: ${harness.phone('Beto')}, ${harness.phone('Carla')}`,
       ].join('\n'),
     ]);
   });
@@ -123,10 +119,9 @@ describe('daily summary', () => {
       [
         '📋 Resumen del día',
         '',
-        '`UTC+0` Día 1',
-        '✅ Ya cumplieron (1 de 2)',
-        '⏳ Les quedan 6 horas:',
-        harness.phone('Beto'),
+        'Día 1 `UTC+0` 6hrs restantes',
+        '💪 1/2 ya cumplieron',
+        `⏳ faltan: ${harness.phone('Beto')}`,
       ].join('\n'),
     );
   });

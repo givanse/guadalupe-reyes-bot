@@ -401,34 +401,27 @@ export function ranking(entries: readonly RankingEntry[], day: number): string {
   ].join('\n');
 }
 
-function hoursLeftLine(hours: number): string {
-  const verb = hours === 1 ? 'queda' : 'quedan';
-  return `⏳ Les ${verb} ${plural(hours, 'hora', 'horas')}:`;
-}
-
-function zoneSummaryBlock(zone: ZoneSummary): string[] {
+function zoneSummaryBlock(zone: ZoneSummary): string {
   const memberCount = zone.done.length + zone.pending.length;
-  const lines = [
-    `\`${zone.offsetLabel}\` Día ${zone.day}`,
-    `✅ Ya cumplieron (${zone.done.length} de ${memberCount})`,
-  ];
-  if (zone.pending.length > 0) {
-    lines.push(
-      hoursLeftLine(zone.hoursLeft),
-      zone.pending
-        .map((entry) => {
-          return entry.label;
-        })
-        .join(', '),
-    );
+  const heading = `Día ${zone.day} \`${zone.offsetLabel}\``;
+  const counts = `💪 ${zone.done.length}/${memberCount}`;
+  if (zone.pending.length === 0) {
+    return `${heading} ${counts}`;
   }
-  return lines;
+  const names = zone.pending
+    .map((entry) => {
+      return entry.label;
+    })
+    .join(', ');
+  return [
+    `${heading} ${zone.hoursLeft}hrs restantes`,
+    `${counts} ya cumplieron`,
+    `⏳ faltan: ${names}`,
+  ].join('\n');
 }
 
 export function summary(zones: readonly ZoneSummary[]): string {
-  const blocks = zones.map((zone) => {
-    return zoneSummaryBlock(zone).join('\n');
-  });
+  const blocks = zones.map(zoneSummaryBlock);
   return ['📋 Resumen del día', ...blocks].join('\n\n');
 }
 

@@ -98,13 +98,11 @@ describe('buildSummaryText', () => {
       [
         '📋 Resumen del día',
         '',
-        '`UTC-6` Día 1',
-        '✅ Ya cumplieron (1 de 3)',
-        '⏳ Les quedan 12 horas:',
-        'Beto, Carla',
+        'Día 1 `UTC-6` 12hrs restantes',
+        '💪 1/3 ya cumplieron',
+        '⏳ faltan: Beto, Carla',
         '',
-        '`UTC+9` Día 2',
-        '✅ Ya cumplieron (1 de 1)',
+        'Día 2 `UTC+9` 💪 1/1',
       ].join('\n'),
     );
   });
@@ -115,8 +113,8 @@ describe('buildSummaryText', () => {
       now,
     );
 
-    expect(section(text, '`UTC-6`')).toContain('✅ Ya cumplieron (1 de 1)');
-    expect(section(text, '`UTC+9`')).toContain('Kenji');
+    expect(section(text, 'Día 1')).toBe('Día 1 `UTC-6` 💪 1/1');
+    expect(section(text, 'Día 2')).toContain('⏳ faltan: Kenji');
   });
 
   it('does not list the best streaks', () => {
@@ -176,8 +174,8 @@ describe('runSummary', () => {
     expect(sender.sent[0]?.chatId).toBe(GROUP);
     const text = sender.sent[0]?.text ?? '';
     expect(text).toContain('📋 Resumen del día');
-    expect(section(text, '`UTC-6`')).toContain('✅ Ya cumplieron (1 de 2)');
-    expect(section(text, '`UTC-6`')).toContain('5215522222222');
+    expect(text).toContain('💪 1/2 ya cumplieron');
+    expect(text).toContain('⏳ faltan: 5215522222222');
   });
 
   it('uses a registered alias for pending members in the posted summary', async () => {
@@ -194,7 +192,7 @@ describe('runSummary', () => {
     await runSummary(deps);
 
     const text = sender.sent[0]?.text ?? '';
-    expect(section(text, '⏳')).toContain('Red Fox');
+    expect(text).toContain('⏳ faltan: Red Fox');
     expect(text).not.toContain('5215511111111');
   });
 
