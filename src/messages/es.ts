@@ -139,6 +139,8 @@ export function invalidCommand(
 export const UNSUPPORTED_IN_DIRECT =
   'Eso no se puede usar por mensaje privado.';
 
+export const CHECK_IN_GROUP_ONLY = '`!listo` solo se puede usar en el grupo.';
+
 interface HelpEntry {
   syntax: string;
   description: string;
@@ -194,16 +196,14 @@ function markdownSection(title: string, entries: readonly HelpEntry[]): string {
 }
 
 export function help(isAdmin: boolean, chatKind: ChatKind): string {
-  const memberOnlyDirect = chatKind === ChatKind.Direct && !isAdmin;
+  const isDirect = chatKind === ChatKind.Direct;
   const sections = [
-    memberOnlyDirect
+    isDirect
       ? '*¡Hola!* Por mensaje privado puedo hacer esto:'
       : '*¡Hola!* Para registrar tu ejercicio del día, manda `!listo`.',
     helpSection(
       'Comandos',
-      helpEntriesFor(
-        memberOnlyDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS,
-      ),
+      helpEntriesFor(isDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS),
     ),
   ];
   if (isAdmin) {

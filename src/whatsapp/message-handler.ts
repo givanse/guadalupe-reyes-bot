@@ -11,15 +11,17 @@ import type { Repositories } from '../db/create-repositories.js';
 import { asDirectChatId } from '../domain/identifiers.js';
 import { jidDigits } from '../domain/jid.js';
 import type { Logger } from '../logger.js';
-import { invalidCommand, unsupportedInDirect } from '../messages/es.js';
 import {
+  CHECK_IN_GROUP_ONLY,
+  invalidCommand,
+  unsupportedInDirect,
+} from '../messages/es.js';
+import {
+  CommandKind,
   CommandParseResultKind,
   SkippedCommandReason,
 } from '../types/command-types.js';
-import type {
-  CommandKind,
-  CommandParseResult,
-} from '../types/command-types.js';
+import type { CommandParseResult } from '../types/command-types.js';
 import type { ChatId, MemberId } from '../types/identifiers.js';
 import type { Member } from '../types/member-types.js';
 import { ChatKind } from '../types/whatsapp-types.js';
@@ -172,6 +174,15 @@ export function createMessageHandler(
       return;
     }
     const kind = commandKindOf(parsed);
+    if (isDirect && kind === CommandKind.CheckIn) {
+      logSkippedCommand(
+        logger,
+        message,
+        SkippedCommandReason.UnsupportedInDirect,
+      );
+      await sender.sendText(message.chatId, CHECK_IN_GROUP_ONLY);
+      return;
+    }
     if (
       isDirect &&
       !isAdmin &&

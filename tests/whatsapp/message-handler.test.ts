@@ -16,6 +16,7 @@ import type { Logger } from '../../src/logger.js';
 import {
   ADMIN_ONLY,
   alreadyCheckedIn,
+  CHECK_IN_GROUP_ONLY,
   futureDate,
   help,
   memberNotFound,
@@ -709,17 +710,28 @@ describe('message handler', () => {
       expect(lastReply()).toContain('🏆 Ranking');
     });
 
-    it('says !listo is unsupported in a direct message from a non-admin member and shows the help', async () => {
+    it('says !listo is only available in the group for a non-admin member in a direct message', async () => {
       await handle(message({ text: '!listo' }));
       sender.sent.length = 0;
       sender.reactions.length = 0;
 
       await handle(direct(ANA, '!listo', { senderName: 'Ana' }));
 
+      expect(sender.sent).toEqual([{ chatId: ANA, text: CHECK_IN_GROUP_ONLY }]);
+      expect(sender.reactions).toEqual([]);
+    });
+
+    it('says !listo is only available in the group for an admin in a direct message', async () => {
+      await handle(direct(ADMIN, '!listo'));
+
+      expect(submittedDates(ADMIN)).toEqual([]);
       expect(sender.sent).toEqual([
-        { chatId: ANA, text: unsupportedInDirect(false) },
+        { chatId: ADMIN, text: CHECK_IN_GROUP_ONLY },
       ]);
       expect(sender.reactions).toEqual([]);
+      expect(skippedCommands()).toEqual([
+        { reason: 'unsupported_in_direct', text: '!listo' },
+      ]);
     });
 
     it.each(['!excusar Ana hoy', '!agregar Ana ayer', '!borrar Ana hoy'])(
@@ -778,9 +790,7 @@ describe('message handler', () => {
       await handle(direct(ANA, '!listo', { senderName: 'Ana' }));
 
       expect(submittedDates(ANA)).toEqual([]);
-      expect(sender.sent).toEqual([
-        { chatId: ANA, text: unsupportedInDirect(false) },
-      ]);
+      expect(sender.sent).toEqual([{ chatId: ANA, text: CHECK_IN_GROUP_ONLY }]);
     });
 
     it('shows a member the direct message help for !ayuda', async () => {

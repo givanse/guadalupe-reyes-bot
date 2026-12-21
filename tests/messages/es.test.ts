@@ -55,10 +55,10 @@ describe('help', () => {
     expect(text).not.toContain('!excusar');
   });
 
-  it('lists every command for an admin in a direct message', () => {
+  it('omits !listo and lists admin commands for an admin in a direct message', () => {
     const text = help(true, ChatKind.Direct);
 
-    expect(text).toContain('!listo');
+    expect(text).not.toContain('!listo');
     expect(text).toContain('!excusar');
   });
 
