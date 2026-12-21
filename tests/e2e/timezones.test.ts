@@ -111,7 +111,11 @@ describe('time zones', () => {
     await harness.say('Ana', '!listo');
     await harness.say('Beto', '!listo');
 
-    expect(harness.transport.reactions).toHaveLength(3);
+    expect(
+      harness.transport.reactions.map((reaction) => {
+        return reaction.emoji;
+      }),
+    ).toEqual(['💪', '💪', '💪', '🦉']);
     expect(harness.lastReply()).toBe(alreadyCheckedInReply('Beto', 1));
 
     await harness.say('Ana', '!racha');
@@ -152,7 +156,11 @@ describe('time zones', () => {
 
     await harness.say('Beto', '!listo');
 
-    expect(harness.transport.reactions).toHaveLength(3);
+    expect(
+      harness.transport.reactions.map((reaction) => {
+        return reaction.emoji;
+      }),
+    ).toEqual(['💪', '💪', '🦉', '💪']);
 
     await harness.say('Beto', '!racha');
 

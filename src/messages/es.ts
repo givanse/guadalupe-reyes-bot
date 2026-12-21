@@ -251,6 +251,7 @@ export function memberInfo(rows: readonly MemberInfoRow[]): string {
 }
 
 export const CHECK_IN_REACTION = '💪';
+export const ALREADY_CHECKED_IN_REACTION = '🦉';
 
 export function streakStatus(name: string, currentStreak: number): string {
   return `¡Bien, ${name}! 💪 Llevas ${days(currentStreak)} de racha.`;

@@ -1,5 +1,9 @@
 import { toLocalDate } from '../../domain/day-boundary.js';
-import { alreadyCheckedIn, CHECK_IN_REACTION } from '../../messages/es.js';
+import {
+  ALREADY_CHECKED_IN_REACTION,
+  alreadyCheckedIn,
+  CHECK_IN_REACTION,
+} from '../../messages/es.js';
 import type {
   CommandDefinition,
   CommandKind,
@@ -25,6 +29,7 @@ export const checkInCommand: CommandDefinition<CommandKind.CheckIn> = {
         return null;
       }
       case SubmissionRecordResult.AlreadySubmittedForDay: {
+        context.react(ALREADY_CHECKED_IN_REACTION);
         return alreadyCheckedIn(
           sender.displayName,
           currentStreak(repositories, sender.id, localDate),

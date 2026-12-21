@@ -202,7 +202,11 @@ describe('message handler', () => {
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
     expect(sender.texts()).toEqual([alreadyCheckedIn('Ana', 1)]);
-    expect(sender.reactions).toHaveLength(1);
+    expect(
+      sender.reactions.map((reaction) => {
+        return reaction.emoji;
+      }),
+    ).toEqual(['💪', '🦉']);
   });
 
   it('stays silent when the same message id is delivered again', async () => {
@@ -517,13 +521,33 @@ describe('message handler', () => {
       ]);
     });
 
-    it('does not react to a repeated check-in on the same day', async () => {
+    it('reacts with an owl to every repeated check-in on the same day', async () => {
       await handle(message({ text: '!listo' }));
       sender.reactions.length = 0;
 
-      await handle(message({ text: '!listo' }));
+      const second = message({ text: '!listo' });
+      const third = message({ text: '!listo otra vez' });
+      await handle(second);
+      await handle(third);
 
-      expect(sender.reactions).toEqual([]);
+      expect(sender.reactions).toEqual([
+        {
+          target: {
+            messageId: second.messageId,
+            chatId: GROUP,
+            participant: ANA,
+          },
+          emoji: '🦉',
+        },
+        {
+          target: {
+            messageId: third.messageId,
+            chatId: GROUP,
+            participant: ANA,
+          },
+          emoji: '🦉',
+        },
+      ]);
     });
 
     it('does not react to other commands', async () => {

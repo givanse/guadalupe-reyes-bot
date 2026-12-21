@@ -38,9 +38,11 @@ describe('submission flow', () => {
     await harness.say('Maria', '!listo');
     await harness.say('Maria', '!listo');
 
-    expect(harness.transport.reactions).toHaveLength(1);
+    expect(harness.transport.reactions).toHaveLength(2);
     expect(harness.transport.reactions[0]?.emoji).toBe('💪');
     expect(harness.transport.reactions[0]?.target.chatId).toBe(harness.groupId);
+    expect(harness.transport.reactions[1]?.emoji).toBe('🦉');
+    expect(harness.transport.reactions[1]?.target.chatId).toBe(harness.groupId);
   });
 
   it('registers a first !listo, counts it, and reacts without replying', async () => {
@@ -60,7 +62,11 @@ describe('submission flow', () => {
     await harness.say('Maria', '!listo hice pesas');
 
     expect(harness.replies()).toEqual([alreadyCheckedInReply('Maria', 1)]);
-    expect(harness.transport.reactions).toHaveLength(1);
+    expect(
+      harness.transport.reactions.map((reaction) => {
+        return reaction.emoji;
+      }),
+    ).toEqual(['💪', '🦉']);
 
     await harness.say('Maria', '!racha');
 
