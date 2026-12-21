@@ -14,6 +14,7 @@ import type {
 } from '@whiskeysockets/baileys';
 import qrcode from 'qrcode-terminal';
 import type { Logger } from '../logger.js';
+import { SkippedCommandReason } from '../types/command-types.js';
 import type { ChatId, GroupId } from '../types/identifiers.js';
 import { SessionAlertKind } from '../types/session-alert-types.js';
 import type { Notifier } from '../types/session-alert-types.js';
@@ -32,6 +33,7 @@ import {
   mentionedJidsOf,
 } from './baileys-message-mapper.js';
 import { SessionMonitor } from './session-monitor.js';
+import { logSkippedCommand } from './skipped-command.js';
 import type { FatalSessionAlertKind } from './session-monitor.js';
 
 export interface BaileysTransportOptions {
@@ -49,6 +51,9 @@ export enum DisconnectAction {
 const BASE_RECONNECT_DELAY_MS = 1_000;
 const MAX_RECONNECT_DELAY_MS = 60_000;
 const SEND_OPEN_TIMEOUT_MS = 30_000;
+// Baileys pings every 30 s, so a dead socket can sit on messages for up to
+// two intervals before WhatsApp reports the close.
+const HELD_BEFORE_CLOSE_MS = 60_000;
 const ROSTER_ACTIONS: ReadonlySet<string> = new Set([
   'add',
   'remove',
@@ -157,6 +162,7 @@ export class BaileysTransport implements WhatsAppTransport {
   private open: OpenSignal = createOpenSignal();
   private reconnectTimer: NodeJS.Timeout | null = null;
   private attempt = 0;
+  private disconnectedAtMs: number | null = null;
   private stopped = false;
   private deliveries: Promise<void> = Promise.resolve();
   private readonly rosterListeners: RosterChangeListener[] = [];
@@ -321,6 +327,9 @@ export class BaileysTransport implements WhatsAppTransport {
       return;
     }
     this.socket = null;
+    if (this.attempt === 0) {
+      this.disconnectedAtMs = Date.now();
+    }
     if (this.open.settled) {
       this.open = createOpenSignal();
     }
@@ -386,12 +395,17 @@ export class BaileysTransport implements WhatsAppTransport {
   }
 
   private handleUpsert(upsert: BaileysEventMap['messages.upsert']): void {
-    if (upsert.type !== 'notify') {
-      return;
-    }
+    const live = upsert.type === 'notify';
     for (const raw of upsert.messages) {
-      this.enqueue(raw);
+      this.enqueue(raw, live);
     }
+  }
+
+  private wasHeldDuringDisconnect(message: IncomingMessage): boolean {
+    return (
+      this.disconnectedAtMs !== null &&
+      message.sentAt.getTime() >= this.disconnectedAtMs - HELD_BEFORE_CLOSE_MS
+    );
   }
 
   private async phoneJidsByLid(
@@ -429,7 +443,7 @@ export class BaileysTransport implements WhatsAppTransport {
     }
   }
 
-  private enqueue(raw: WAMessage): void {
+  private enqueue(raw: WAMessage, live: boolean): void {
     const handler = this.onMessage;
     if (handler === null) {
       return;
@@ -437,6 +451,14 @@ export class BaileysTransport implements WhatsAppTransport {
     this.deliveries = this.deliveries.then(async () => {
       const message = await this.mapSafely(raw);
       if (message === null) {
+        return;
+      }
+      if (!live && !this.wasHeldDuringDisconnect(message)) {
+        logSkippedCommand(
+          this.logger,
+          message,
+          SkippedCommandReason.StaleAppend,
+        );
         return;
       }
       try {

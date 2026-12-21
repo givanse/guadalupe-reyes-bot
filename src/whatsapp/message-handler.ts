@@ -12,7 +12,10 @@ import { asDirectChatId } from '../domain/identifiers.js';
 import { jidDigits } from '../domain/jid.js';
 import type { Logger } from '../logger.js';
 import { invalidCommand, unsupportedInDirect } from '../messages/es.js';
-import { CommandParseResultKind } from '../types/command-types.js';
+import {
+  CommandParseResultKind,
+  SkippedCommandReason,
+} from '../types/command-types.js';
 import type {
   CommandKind,
   CommandParseResult,
@@ -21,6 +24,7 @@ import type { ChatId, MemberId } from '../types/identifiers.js';
 import type { Member } from '../types/member-types.js';
 import { ChatKind } from '../types/whatsapp-types.js';
 import type { AdminRegistry } from './admin-registry.js';
+import { logSkippedCommand } from './skipped-command.js';
 import type {
   FileAttachment,
   IncomingMessage,
@@ -152,12 +156,14 @@ export function createMessageHandler(
       return;
     }
     if (!isAccepted(message)) {
+      logSkippedCommand(logger, message, SkippedCommandReason.IgnoredChat);
       return;
     }
     const isAdmin = admins.isAdmin(message.senderId);
     const isDirect = message.chatKind === ChatKind.Direct;
     const parsed = parseCommand(message.text);
     if (parsed.kind === CommandParseResultKind.NotACommand) {
+      logSkippedCommand(logger, message, SkippedCommandReason.UnknownCommand);
       if (isDirect) {
         await sender.sendText(message.chatId, unsupportedInDirect(isAdmin));
       } else {
@@ -172,8 +178,18 @@ export function createMessageHandler(
       !isAdminOnly(kind) &&
       !MEMBER_DIRECT_COMMANDS.includes(kind)
     ) {
+      logSkippedCommand(
+        logger,
+        message,
+        SkippedCommandReason.UnsupportedInDirect,
+      );
       await sender.sendText(message.chatId, unsupportedInDirect(isAdmin));
       return;
+    }
+    if (parsed.kind === CommandParseResultKind.Invalid) {
+      logSkippedCommand(logger, message, SkippedCommandReason.InvalidArguments);
+    } else if (isAdminOnly(kind) && !isAdmin) {
+      logSkippedCommand(logger, message, SkippedCommandReason.AdminOnly);
     }
     const member = registerSender(message);
     const effects: CommandEffects = { reactions: [], files: [] };

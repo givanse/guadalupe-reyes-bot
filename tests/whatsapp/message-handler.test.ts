@@ -70,6 +70,8 @@ interface LogLine {
   level: number;
   msg: string;
   groupId?: string;
+  reason?: string;
+  text?: string;
 }
 
 class FailingSender {
@@ -127,6 +129,16 @@ describe('message handler', () => {
 
   function lastReply(): string {
     return sender.texts().at(-1) ?? '';
+  }
+
+  function skippedCommands(): Pick<LogLine, 'reason' | 'text'>[] {
+    return logLines
+      .filter((line) => {
+        return line.msg === 'command not executed';
+      })
+      .map((line) => {
+        return { reason: line.reason, text: line.text };
+      });
   }
 
   beforeEach(() => {
@@ -807,5 +819,43 @@ describe('message handler', () => {
 
       expect(sender.sent).toEqual([]);
     });
+
+    it('logs a !listo a member sends in a direct message', async () => {
+      await handle(message({ text: 'hola' }));
+      await handle(direct(ANA, '!listo', { senderName: 'Ana' }));
+
+      expect(skippedCommands()).toEqual([
+        { reason: 'unsupported_in_direct', text: '!listo' },
+      ]);
+    });
+  });
+
+  describe('skipped command log', () => {
+    it.each([
+      ['!vamos', 'unknown_command'],
+      ['!alias', 'invalid_arguments'],
+      ['!agregar Ana hoy', 'admin_only'],
+    ])('logs "%s" from the group as %s', async (text, reason) => {
+      await handle(message({ text }));
+
+      expect(skippedCommands()).toEqual([{ reason, text }]);
+    });
+
+    it('logs a command from a group that is not GROUP_ID', async () => {
+      await handle(message({ chatId: OTHER_GROUP }));
+
+      expect(skippedCommands()).toEqual([
+        { reason: 'ignored_chat', text: '!listo' },
+      ]);
+    });
+
+    it.each(['!listo', '!racha', 'hola a todos'])(
+      'logs nothing for "%s"',
+      async (text) => {
+        await handle(message({ text }));
+
+        expect(skippedCommands()).toEqual([]);
+      },
+    );
   });
 });

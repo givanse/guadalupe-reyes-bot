@@ -269,12 +269,15 @@ function argumentTokens(rest: string): string[] {
   });
 }
 
+export function looksLikeCommand(text: string): boolean {
+  return text.trim().startsWith(COMMAND_PREFIX);
+}
+
 export function parseCommand(text: string): CommandParseResult {
-  const trimmed = text.trim();
-  if (!trimmed.startsWith(COMMAND_PREFIX)) {
+  if (!looksLikeCommand(text)) {
     return { kind: CommandParseResultKind.NotACommand };
   }
-  const body = trimmed.slice(COMMAND_PREFIX.length);
+  const body = text.trim().slice(COMMAND_PREFIX.length);
   const name = commandName(body);
   if (name === null) {
     return { kind: CommandParseResultKind.NotACommand };

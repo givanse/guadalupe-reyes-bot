@@ -117,6 +117,15 @@ export enum CommandParseResultKind {
   Invalid = 'invalid',
 }
 
+export enum SkippedCommandReason {
+  UnknownCommand = 'unknown_command',
+  InvalidArguments = 'invalid_arguments',
+  AdminOnly = 'admin_only',
+  UnsupportedInDirect = 'unsupported_in_direct',
+  IgnoredChat = 'ignored_chat',
+  StaleAppend = 'stale_append',
+}
+
 export type CommandParseResult =
   | { kind: CommandParseResultKind.NotACommand }
   | { kind: CommandParseResultKind.Parsed; command: Command }
