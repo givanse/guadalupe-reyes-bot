@@ -89,6 +89,23 @@ describe('submission flow', () => {
     expect(harness.replies()).toEqual([]);
   });
 
+  it('checks in when !listo is in the middle or at the end of the text or caption', async () => {
+    await harness.say('Maria', 'Basket 2 hrs. !listo');
+
+    expect(harness.replies()).toEqual([]);
+    expect(harness.transport.reactions).toHaveLength(1);
+    expect(harness.transport.reactions[0]?.emoji).toBe('💪');
+
+    await harness.say('Beto', 'ya terminé !listo hoy');
+
+    expect(harness.transport.reactions).toHaveLength(2);
+
+    await harness.sayMedia('Ana', 'pesas 45 min !listo');
+
+    expect(harness.transport.reactions).toHaveLength(3);
+    expect(harness.replies()).toEqual([]);
+  });
+
   it('ignores traffic from another group', async () => {
     const otherGroup = asGroupId('otro-grupo@g.us');
     await harness.transport.receive({
