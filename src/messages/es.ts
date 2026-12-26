@@ -200,7 +200,7 @@ export function help(isAdmin: boolean, chatKind: ChatKind): string {
   const sections = [
     isDirect
       ? '*¡Hola!* Por mensaje privado puedo hacer esto:'
-      : '*¡Hola!* Para registrar tu ejercicio del día, manda `!listo`.',
+      : '*¡Hola!* Para registrar tu ejercicio del día, manda `!listo`. Puede ir al inicio, en medio o al final del mensaje.',
     helpSection(
       'Comandos',
       helpEntriesFor(isDirect ? MEMBER_DIRECT_COMMANDS : MEMBER_COMMANDS),

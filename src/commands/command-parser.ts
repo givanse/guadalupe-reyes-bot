@@ -269,24 +269,22 @@ function argumentTokens(rest: string): string[] {
   });
 }
 
-export function looksLikeCommand(text: string): boolean {
-  return text.trim().startsWith(COMMAND_PREFIX);
+function knownKindFromToken(token: string): CommandKind | null {
+  if (!token.startsWith(COMMAND_PREFIX)) {
+    return null;
+  }
+  const name = commandName(token.slice(COMMAND_PREFIX.length));
+  if (name === null) {
+    return null;
+  }
+  return KINDS_BY_NAME.get(name.toLowerCase()) ?? null;
 }
 
-export function parseCommand(text: string): CommandParseResult {
-  if (!looksLikeCommand(text)) {
-    return { kind: CommandParseResultKind.NotACommand };
-  }
-  const body = text.trim().slice(COMMAND_PREFIX.length);
-  const name = commandName(body);
-  if (name === null) {
-    return { kind: CommandParseResultKind.NotACommand };
-  }
-  const kind = KINDS_BY_NAME.get(name.toLowerCase());
-  if (kind === undefined) {
-    return { kind: CommandParseResultKind.NotACommand };
-  }
-  const result = parseArguments(kind, argumentTokens(body.slice(name.length)));
+function parseKnownCommand(
+  kind: CommandKind,
+  argumentText: string,
+): CommandParseResult {
+  const result = parseArguments(kind, argumentTokens(argumentText));
   if (!result.ok) {
     return {
       kind: CommandParseResultKind.Invalid,
@@ -295,6 +293,60 @@ export function parseCommand(text: string): CommandParseResult {
     };
   }
   return { kind: CommandParseResultKind.Parsed, command: result.command };
+}
+
+function parseCommandAtStart(trimmed: string): CommandParseResult {
+  const body = trimmed.slice(COMMAND_PREFIX.length);
+  const name = commandName(body);
+  if (name === null) {
+    return { kind: CommandParseResultKind.NotACommand };
+  }
+  const kind = KINDS_BY_NAME.get(name.toLowerCase());
+  if (kind === undefined) {
+    return { kind: CommandParseResultKind.NotACommand };
+  }
+  return parseKnownCommand(kind, body.slice(name.length));
+}
+
+function parseCommandLater(tokens: readonly string[]): CommandParseResult {
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token === undefined) {
+      continue;
+    }
+    const kind = knownKindFromToken(token);
+    const name = commandName(token.slice(COMMAND_PREFIX.length));
+    if (kind === null || name === null) {
+      continue;
+    }
+    const restOfToken = token.slice(COMMAND_PREFIX.length + name.length);
+    const following = tokens.slice(index + 1);
+    return parseKnownCommand(kind, [restOfToken, ...following].join(' '));
+  }
+  return { kind: CommandParseResultKind.NotACommand };
+}
+
+export function looksLikeCommand(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed.startsWith(COMMAND_PREFIX)) {
+    return true;
+  }
+  return argumentTokens(trimmed).some((token) => {
+    return knownKindFromToken(token) !== null;
+  });
+}
+
+export function parseCommand(text: string): CommandParseResult {
+  const trimmed = text.trim();
+  const tokens = argumentTokens(trimmed);
+  if (trimmed.startsWith(COMMAND_PREFIX)) {
+    const atStart = parseCommandAtStart(trimmed);
+    if (atStart.kind !== CommandParseResultKind.NotACommand) {
+      return atStart;
+    }
+    return parseCommandLater(tokens.slice(1));
+  }
+  return parseCommandLater(tokens);
 }
 
 export function resolveCommandDate(

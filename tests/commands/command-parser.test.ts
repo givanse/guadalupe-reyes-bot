@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { parseCommand } from '../../src/commands/command-parser.js';
+import {
+  looksLikeCommand,
+  parseCommand,
+} from '../../src/commands/command-parser.js';
 import {
   CommandDateKind,
   AliasTargetKind,
@@ -435,9 +438,90 @@ describe('parseCommand', () => {
     '!vamos',
     '!yo',
     '!stats',
+    'Basket 2 hrs. !listos',
+    'Basket 2 hrs. !vamos',
+    'hola !yo',
+    '!ranking-unknown por favor',
   ])('treats "%s" as not a command', (text) => {
     expect(parseCommand(text)).toEqual({
       kind: CommandParseResultKind.NotACommand,
     });
   });
+
+  it.each([
+    '!listo',
+    'Basket 2 hrs. !listo',
+    'ya terminé !listo hoy',
+    '!listo Basket 2 hrs.',
+    '  Basket 2 hrs. !LISTO  ',
+    'foto de la bici !listo💪',
+  ])('parses "%s" as a check-in wherever the command sits', (text) => {
+    expect(parseCommand(text)).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: { kind: CommandKind.CheckIn },
+    });
+  });
+
+  it('uses the words after a later !zona as the zone', () => {
+    expect(parseCommand('porfa !zona America/Mexico_City')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.TimeZone,
+        timeZone: 'America/Mexico_City',
+        target: { kind: TimeZoneTargetKind.Sender },
+      },
+    });
+  });
+
+  it('keeps words before a later !zona out of the arguments', () => {
+    expect(parseCommand('mi zona es !zona America/Mexico_City')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.TimeZone,
+        timeZone: 'America/Mexico_City',
+        target: { kind: TimeZoneTargetKind.Sender },
+      },
+    });
+  });
+
+  it('requires a zone after !zona when the command is last', () => {
+    expect(parseCommand('America/Mexico_City !zona')).toEqual({
+      kind: CommandParseResultKind.Invalid,
+      error: CommandParseError.MissingArguments,
+      commandKind: CommandKind.TimeZone,
+    });
+  });
+
+  it('parses a later !asistencia with the member named after it', () => {
+    expect(parseCommand('oye !asistencia white mouse')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: {
+        kind: CommandKind.Attendance,
+        member: { kind: MemberTargetKind.Reference, reference: 'white mouse' },
+      },
+    });
+  });
+
+  it('finds a known command after an unknown !token at the start', () => {
+    expect(parseCommand('!vamos !listo')).toEqual({
+      kind: CommandParseResultKind.Parsed,
+      command: { kind: CommandKind.CheckIn },
+    });
+  });
+});
+
+describe('looksLikeCommand', () => {
+  it.each(['!vamos', '!listo', 'Basket 2 hrs. !listo', 'porfa !zona UTC-6'])(
+    'treats "%s" as command-like',
+    (text) => {
+      expect(looksLikeCommand(text)).toBe(true);
+    },
+  );
+
+  it.each(['hola a todos', 'Basket 2 hrs. !listos', 'hoy corrí 5k !yo', ''])(
+    'treats "%s" as ordinary text',
+    (text) => {
+      expect(looksLikeCommand(text)).toBe(false);
+    },
+  );
 });

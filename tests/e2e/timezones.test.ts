@@ -36,6 +36,12 @@ describe('time zones', () => {
     expect(harness.transport.reactions).toHaveLength(2);
   });
 
+  it('sets the sender zone when !zona is not the first word', async () => {
+    await harness.say('Ana', 'porfa !zona America/Mexico_City');
+
+    expect(harness.lastDirectReply('Ana')).toContain('America/Mexico_City');
+  });
+
   it('lets an admin set the time zone of a member named by alias', async () => {
     harness.clock.set(new Date('2026-12-12T22:00:00.000Z'));
     await harness.say('Beto', '!listo');

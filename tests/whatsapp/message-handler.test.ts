@@ -195,6 +195,19 @@ describe('message handler', () => {
     expect(sender.reactions).toHaveLength(1);
   });
 
+  it.each([
+    'Basket 2 hrs. !listo',
+    'ya terminé !listo hoy',
+    '!listo Basket 2 hrs.',
+  ])('counts "%s" as a check-in and reacts', async (text) => {
+    await handle(message({ text }));
+
+    expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+    expect(sender.texts()).toEqual([]);
+    expect(sender.reactions).toHaveLength(1);
+    expect(sender.reactions[0]?.emoji).toBe('💪');
+  });
+
   it('replies that today is already recorded and does not double count', async () => {
     await handle(message({ text: '!listo' }));
     clock.advanceMs(60 * 60 * 1000);
@@ -230,6 +243,16 @@ describe('message handler', () => {
   it('counts a photo whose caption is !listo plus text', async () => {
     await handle(
       message({ kind: MessageKind.Media, text: '!listo 45 min de bici' }),
+    );
+
+    expect(submittedDates(ANA)).toEqual(['2026-12-12']);
+    expect(sender.texts()).toEqual([]);
+    expect(sender.reactions).toHaveLength(1);
+  });
+
+  it('counts a photo whose caption has !listo after other words', async () => {
+    await handle(
+      message({ kind: MessageKind.Media, text: 'Basket 2 hrs. !listo' }),
     );
 
     expect(submittedDates(ANA)).toEqual(['2026-12-12']);
@@ -320,7 +343,14 @@ describe('message handler', () => {
     },
   );
 
-  it.each(['hola a todos', '!listos', '!vamos', '!!! qué bien'])(
+  it.each([
+    'hola a todos',
+    '!listos',
+    '!vamos',
+    '!!! qué bien',
+    'Basket 2 hrs. !listos',
+    'hoy corrí 5k !yo',
+  ])(
     'registers the sender of "%s" without recording a day or replying',
     async (text) => {
       await handle(message({ text }));
